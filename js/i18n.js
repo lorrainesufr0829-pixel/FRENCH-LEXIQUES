@@ -4,7 +4,7 @@
     zh: {
       "French Vocabulary Learning Platform":"法语词汇学习平台",
       "Words Learned":"已掌握词汇","Today's Review":"今日复习","Memory Streak":"连续学习","Level":"学习等级",
-      "HOME":"首页","LIBRARY":"词库","STUDY":"学习","IMPORT":"导入","STATISTICS":"学习统计","SETTINGS":"设置",
+      "HOME":"首页","LIBRARY":"词库","EXAM COLLECTIONS":"考试词书","STUDY":"学习","IMPORT":"导入","STATISTICS":"学习统计","SETTINGS":"设置",
       "Today's Featured Word":"今日精选词汇","Category:":"分类：",
       "Settings":"设置","Appearance":"外观","Language":"语言","Display":"显示","Learning":"学习",
       "Synchronization":"数据同步","Library":"词库","About":"关于","Theme":"主题","Light":"浅色","Dark":"深色",
@@ -245,7 +245,7 @@
     fr: {
       "French Vocabulary Learning Platform":"Plateforme d’apprentissage du vocabulaire français",
       "Words Learned":"Mots maîtrisés","Today's Review":"Révisions du jour","Memory Streak":"Série d’apprentissage","Level":"Niveau",
-      "HOME":"ACCUEIL","LIBRARY":"LEXIQUE","STUDY":"APPRENTISSAGE","IMPORT":"IMPORTER","STATISTICS":"STATISTIQUES","SETTINGS":"PARAMÈTRES",
+      "HOME":"ACCUEIL","LIBRARY":"LEXIQUE","EXAM COLLECTIONS":"COLLECTIONS D’EXAMEN","STUDY":"APPRENTISSAGE","IMPORT":"IMPORTER","STATISTICS":"STATISTIQUES","SETTINGS":"PARAMÈTRES",
       "Today's Featured Word":"Mot du jour","Settings":"Paramètres","Appearance":"Apparence","Language":"Langue","Display":"Affichage",
       "Learning":"Apprentissage","Synchronization":"Synchronisation","Library":"Lexique","About":"À propos",
       "Theme":"Thème","Light":"Clair","Dark":"Sombre","Accent Color":"Couleur d’accentuation",
