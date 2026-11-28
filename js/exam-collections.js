@@ -17,7 +17,7 @@
   const copy = {
    en: {
     loading:"Loading published collections…", count:n=>n+" collections", empty:"No published exam collections yet. New vocabulary books will appear here after the LEXIQUE team publishes them.",
-    error:"Unable to load Exam Collections. Please refresh the page.", open:"View vocabulary", words:n=>n+" words",
+    error:"Unable to load Exam Collections. Please refresh the page.", noCollections:"No collections match these filters.", open:"View vocabulary", words:n=>n+" words",
     none:"No vocabulary has been added to this collection yet.", searchEmpty:"No words match your search.",
     add:"＋ Add to Library", added:"Added to your Library.", duplicate:"Already in your Library.", login:"Please sign in to add words to your Library.",
     addError:"Could not add this word. Please try again.", loadingWords:"Loading vocabulary…", close:"Close ×",
@@ -27,7 +27,7 @@
    },
    zh: {
     loading:"正在加载已发布的词书…", count:n=>n+" 本词书", empty:"目前还没有已发布的考试词书。LEXIQUE 管理员发布新词书后，将会在这里显示。",
-    error:"无法加载考试词书，请刷新页面重试。", open:"查看词汇", words:n=>n+" 个单词",
+    error:"无法加载考试词书，请刷新页面重试。", noCollections:"没有符合当前筛选条件的词书。", open:"查看词汇", words:n=>n+" 个单词",
     none:"这本词书暂时还没有词汇。", searchEmpty:"没有找到符合搜索条件的单词。",
     add:"＋ 加入我的词库", added:"已成功加入你的词库。", duplicate:"这个单词已存在于你的词库中。", login:"请先登录，再将单词加入个人词库。",
     addError:"添加失败，请稍后重试。", loadingWords:"正在加载词汇…", close:"关闭 ×",
@@ -37,7 +37,7 @@
    },
    fr: {
     loading:"Chargement des collections publiées…", count:n=>n+" collections", empty:"Aucune collection d’examen n’est encore publiée. Les nouveaux ouvrages apparaîtront ici après leur publication.",
-    error:"Impossible de charger les collections. Veuillez actualiser la page.", open:"Voir le vocabulaire", words:n=>n+" mots",
+    error:"Impossible de charger les collections. Veuillez actualiser la page.", noCollections:"Aucune collection ne correspond à ces filtres.", open:"Voir le vocabulaire", words:n=>n+" mots",
     none:"Aucun mot n’a encore été ajouté à cette collection.", searchEmpty:"Aucun mot ne correspond à votre recherche.",
     add:"＋ Ajouter à ma bibliothèque", added:"Ajouté à votre bibliothèque.", duplicate:"Ce mot figure déjà dans votre bibliothèque.", login:"Connectez-vous pour ajouter des mots à votre bibliothèque.",
     addError:"Impossible d’ajouter ce mot. Veuillez réessayer.", loadingWords:"Chargement du vocabulaire…", close:"Fermer ×",
@@ -96,7 +96,7 @@
    });
    el("exam-collection-count").textContent=t("count")(filtered.length);
    if(!filtered.length){
-    grid.innerHTML='<div class="exam-state-card">'+esc(collections.length?t("searchEmpty"):t("empty"))+'</div>';
+    grid.innerHTML='<div class="exam-state-card">'+esc(collections.length?t("noCollections"):t("empty"))+'</div>';
     return;
    }
    grid.innerHTML=filtered.map(item=>`
