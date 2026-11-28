@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LEXIQUE - Exam Collections</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/theme.css?v=20261128-fontfix1">
+  <link rel="stylesheet" href="css/exam-collections.css?v=20261128-1">
+</head>
+<body>
+  <header class="site-header">
+    <h1>LEXIQUE</h1>
+    <p>French Vocabulary Learning Platform</p>
+  </header>
+
+  <nav class="main-navigation" aria-label="Main navigation">
+    <ul>
+      <li><a href="index.html">HOME</a></li>
+      <li><a href="library.html">LIBRARY</a></li>
+      <li><a href="exam-collections.html" aria-current="page">EXAM COLLECTIONS</a></li>
+      <li><a href="study.html">STUDY</a></li>
+      <li><a href="import.html">IMPORT</a></li>
+      <li><a href="statistics.html">STATISTICS</a></li>
+      <li><a href="settings.html">SETTINGS</a></li>
+    </ul>
+  </nav>
+
+  <main class="exam-page" id="exam-collections-root" data-no-translate>
+    <section class="exam-hero">
+      <div class="exam-hero-copy">
+        <p class="exam-eyebrow">YOUR NEXT FRENCH MILESTONE</p>
+        <h2>EXAM<br><span>COLLECTIONS</span></h2>
+        <p class="exam-intro">Choose a structured vocabulary path for DELF, DALF or advanced French. Browse by exam level or by the vocabulary book you want to follow.</p>
+        <div class="exam-hero-tags">
+          <span>DELF A1–B2</span><span>DALF C1–C2</span><span>BOOK-BASED LEARNING</span>
+        </div>
+      </div>
+      <div class="exam-hero-art" aria-hidden="true">
+        <span class="exam-art-sticker">OBJECTIF<br>RÉUSSITE</span>
+        <span class="exam-art-big">A+</span>
+        <span class="exam-art-caption">LEARN WITH A PLAN</span>
+      </div>
+    </section>
+
+    <section class="exam-toolbar" aria-label="Collection filters">
+      <div class="exam-toolbar-heading">
+        <div>
+          <p class="exam-eyebrow">FIND YOUR LEARNING PATH</p>
+          <h2>Explore vocabulary collections</h2>
+        </div>
+        <span id="exam-collection-count" class="exam-count">Loading…</span>
+      </div>
+      <div class="exam-filters">
+        <label>
+          <span>Exam level</span>
+          <select id="exam-level-filter">
+            <option value="all">All levels</option>
+            <option value="DELF A1">DELF A1</option>
+            <option value="DELF A2">DELF A2</option>
+            <option value="DELF B1">DELF B1</option>
+            <option value="DELF B2">DELF B2</option>
+            <option value="DALF C1">DALF C1</option>
+            <option value="DALF C2">DALF C2</option>
+          </select>
+        </label>
+        <label>
+          <span>Collection type</span>
+          <select id="exam-type-filter">
+            <option value="all">All types</option>
+            <option value="progressive">Progressive vocabulary</option>
+            <option value="media">Media & current affairs</option>
+            <option value="exam-prep">Exam preparation</option>
+            <option value="other">Other</option>
+          </select>
+        </label>
+        <label class="exam-search-label">
+          <span>Search</span>
+          <input id="exam-search" type="search" placeholder="Search books, topics or levels…">
+        </label>
+      </div>
+    </section>
+
+    <section class="exam-catalog-layout">
+      <div class="exam-catalog-main">
+        <div id="exam-collection-grid" class="exam-collection-grid" aria-live="polite">
+          <div class="exam-state-card">Loading published collections…</div>
+        </div>
+      </div>
+      <aside class="exam-path-aside">
+        <p class="exam-eyebrow">NOT SURE WHERE TO START?</p>
+        <h3>Choose your level first.</h3>
+        <p>Start with the exam level you are preparing for. You can then choose a vocabulary book that matches your goals.</p>
+        <div class="exam-level-guide">
+          <div><strong>A1–A2</strong><span>Build essential vocabulary</span></div>
+          <div><strong>B1–B2</strong><span>Expand everyday and academic expression</span></div>
+          <div><strong>C1–C2</strong><span>Develop precise, nuanced vocabulary</span></div>
+        </div>
+        <a href="library.html" class="exam-library-link">Go to my Library <span>→</span></a>
+      </aside>
+    </section>
+
+    <section id="exam-detail" class="exam-detail" hidden aria-live="polite">
+      <div class="exam-detail-heading">
+        <div>
+          <p class="exam-eyebrow">COLLECTION CONTENT</p>
+          <h2 id="exam-detail-title">Vocabulary list</h2>
+          <p id="exam-detail-description"></p>
+        </div>
+        <button id="exam-close-detail" class="exam-close-button" type="button">Close ×</button>
+      </div>
+      <div class="exam-word-toolbar">
+        <span id="exam-word-count">0 words</span>
+        <input id="exam-word-search" type="search" placeholder="Search in this collection…">
+      </div>
+      <div id="exam-word-list" class="exam-word-list"></div>
+    </section>
+
+    <p id="exam-page-status" class="exam-page-status" role="status" aria-live="polite"></p>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/auth-nav.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/i18n.js?v=20261128-6"></script>
+  <script src="js/settings.js?v=20261128-fontfix1"></script>
+  <script src="js/exam-collections.js?v=20261128-1"></script>
+</body>
+</html>
