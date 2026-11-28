@@ -175,14 +175,7 @@
           if (insertError) throw insertError;
           vocabularyId = inserted.id;
         }
-        // Ensure the selected Library categories exist before linking the word.
-        const { error: ensureCategoryError } = await window.supabaseClient
-          .from("vocabulary_categories")
-          .upsert([
-            { name: category, category_type: "collection" },
-            { name: level, category_type: "level" }
-          ], { onConflict: "name,category_type", ignoreDuplicates: true });
-        if (ensureCategoryError) throw ensureCategoryError;
+        // Shared categories are seeded by a database migration; the browser only reads them.
         const { data: categoryRows, error: categoryError } = await window.supabaseClient
           .from("vocabulary_categories").select("id,name,category_type").in("name", [category, level]);
         if (categoryError) throw categoryError;
