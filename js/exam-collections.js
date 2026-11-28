@@ -56,6 +56,27 @@
    el("exam-search").placeholder=t("search");
    el("exam-word-search").placeholder=t("wordSearch");
    el("exam-close-detail").textContent=t("close");
+   const s = {
+    en:{heroEyebrow:"YOUR NEXT FRENCH MILESTONE",heroIntro:"Choose a structured vocabulary path for DELF, DALF or advanced French. Browse by exam level or by the vocabulary book you want to follow.",toolbarEyebrow:"FIND YOUR LEARNING PATH",toolbarTitle:"Explore vocabulary collections",level:"Exam level",type:"Collection type",search:"Search",asideEyebrow:"NOT SURE WHERE TO START?",asideTitle:"Choose your level first.",asideText:"Start with the exam level you are preparing for. You can then choose a vocabulary book that matches your goals.",a:"Build essential vocabulary",b:"Expand everyday and academic expression",c:"Develop precise, nuanced vocabulary",library:"Go to my Library"},
+    zh:{heroEyebrow:"你的下一個法语学习目标",heroIntro:"为 DELF、DALF 或高级法语选择系统化词汇路线。你可以按考试等级筛选，也可以直接选择希望跟读的词汇书。",toolbarEyebrow:"找到适合你的学习路径",toolbarTitle:"探索考试词书",level:"考试等级",type:"词书类型",search:"搜索",asideEyebrow:"还不确定从哪里开始？",asideTitle:"先确定你的目标等级。",asideText:"先选择正在准备的考试等级，再挑选符合学习目标的词汇书。",a:"建立基础词汇",b:"拓展日常与学术表达",c:"提升精准、细腻的表达能力",library:"前往我的词库"},
+    fr:{heroEyebrow:"VOTRE PROCHAIN OBJECTIF EN FRANÇAIS",heroIntro:"Choisissez un parcours de vocabulaire structuré pour le DELF, le DALF ou le français avancé. Parcourez les collections par niveau ou par ouvrage.",toolbarEyebrow:"TROUVEZ VOTRE PARCOURS",toolbarTitle:"Explorer les collections",level:"Niveau d’examen",type:"Type de collection",search:"Recherche",asideEyebrow:"VOUS NE SAVEZ PAS PAR OÙ COMMENCER ?",asideTitle:"Commencez par choisir votre niveau.",asideText:"Sélectionnez d’abord le niveau de l’examen préparé, puis choisissez un ouvrage adapté à vos objectifs.",a:"Construire le vocabulaire essentiel",b:"Élargir l’expression quotidienne et académique",c:"Développer un vocabulaire précis et nuancé",library:"Accéder à ma bibliothèque"}
+   }[language];
+   root.querySelector(".exam-hero .exam-eyebrow").textContent=s.heroEyebrow;
+   root.querySelector(".exam-intro").textContent=s.heroIntro;
+   root.querySelector(".exam-toolbar-heading .exam-eyebrow").textContent=s.toolbarEyebrow;
+   root.querySelector(".exam-toolbar-heading h2").textContent=s.toolbarTitle;
+   const labels=root.querySelectorAll(".exam-filters label span");
+   labels[0].textContent=s.level;labels[1].textContent=s.type;labels[2].textContent=s.search;
+   root.querySelector(".exam-path-aside .exam-eyebrow").textContent=s.asideEyebrow;
+   root.querySelector(".exam-path-aside h3").textContent=s.asideTitle;
+   root.querySelector(".exam-path-aside>p:not(.exam-eyebrow)").textContent=s.asideText;
+   const guide=root.querySelectorAll(".exam-level-guide span");
+   guide[0].textContent=s.a;guide[1].textContent=s.b;guide[2].textContent=s.c;
+   root.querySelector(".exam-library-link").firstChild.textContent=s.library+" ";
+   el("exam-level-filter").options[0].textContent=t("allLevels");
+   el("exam-type-filter").options[0].textContent=t("allTypes");
+   const typeOptions=el("exam-type-filter").options;
+   for(let i=1;i<typeOptions.length;i++)typeOptions[i].textContent=typeLabel(typeOptions[i].value);
   }
 
   function renderCollections(){
@@ -87,7 +108,7 @@
   async function loadCollections(){
    grid.innerHTML='<div class="exam-state-card">'+esc(t("loading"))+'</div>';
    const {data,error}=await db.from("exam_collections")
-    .select("id,title,subtitle,description,level,book_type,publisher,word_count,sort_order")
+    .select("id,title,subtitle,description,level,book_type,publisher,cover_url,word_count,sort_order")
     .eq("is_published",true).order("sort_order",{ascending:true}).order("title",{ascending:true});
    if(error){console.error("Exam collections load failed:",error);grid.innerHTML='<div class="exam-state-card">'+esc(t("error"))+'</div>';el("exam-collection-count").textContent="—";return;}
    collections=data||[];
@@ -104,7 +125,7 @@
    wordList.innerHTML='<div class="exam-state-card">'+esc(t("loadingWords"))+'</div>';
    detail.scrollIntoView({behavior:"smooth",block:"start"});
    const {data,error}=await db.from("exam_collection_words")
-    .select("id,word,meaning_zh,meaning_en,part_of_speech,example_fr,example_translation,topic,sort_order")
+    .select("id,word,meaning_zh,meaning_en,meaning_fr,part_of_speech,example_fr,example_translation,topic,sort_order")
     .eq("collection_id",id).order("sort_order",{ascending:true}).order("word",{ascending:true});
    if(error){console.error("Exam collection words load failed:",error);wordList.innerHTML='<div class="exam-state-card">'+esc(t("error"))+'</div>';return;}
    activeWords=data||[];
@@ -137,7 +158,7 @@
    const user=sessionData?.session?.user;
    if(sessionError||!user){status.textContent=t("login");window.location.href="auth.html?redirect=exam-collections.html";return;}
    button.disabled=true;
-   const {data:existing,error:checkError}=await db.from("vocabulary").select("id").eq("user_id",user.id).eq("word",item.word).maybeSingle();
+   const {data:existing,error:checkError}=await db.from("vocabulary").select("id").eq("user_id",user.id).eq("word",item.word).limit(1).maybeSingle();
    if(checkError){console.error(checkError);button.disabled=false;status.textContent=t("addError");return;}
    if(existing){button.textContent=t("duplicate");status.textContent=t("duplicate");return;}
    const meaning=[item.meaning_zh,item.meaning_en].filter(Boolean).join(" / ") || item.word;
