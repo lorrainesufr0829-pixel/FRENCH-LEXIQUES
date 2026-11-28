@@ -175,12 +175,20 @@
           if (insertError) throw insertError;
           vocabularyId = inserted.id;
         }
+        // Ensure the selected Library categories exist before linking the word.
+        const { error: ensureCategoryError } = await window.supabaseClient
+          .from("vocabulary_categories")
+          .upsert([
+            { name: category, category_type: "collection" },
+            { name: level, category_type: "level" }
+          ], { onConflict: "name,category_type", ignoreDuplicates: true });
+        if (ensureCategoryError) throw ensureCategoryError;
         const { data: categoryRows, error: categoryError } = await window.supabaseClient
           .from("vocabulary_categories").select("id,name,category_type").in("name", [category, level]);
         if (categoryError) throw categoryError;
         const categoryId = categoryRows?.find(x => x.name === category && x.category_type === "collection")?.id;
         const levelId = categoryRows?.find(x => x.name === level && x.category_type === "level")?.id;
-        if (!categoryId || !levelId) throw new Error("The selected Library category or level could not be found.");
+        if (!categoryId || !levelId) throw new Error("Library categories could not be created or retrieved. Check category table permissions.");
         const links = [{vocabulary_id:vocabularyId,category_id:categoryId},{vocabulary_id:vocabularyId,category_id:levelId}];
         const {error: linkError} = await window.supabaseClient.from("vocabulary_category_links")
           .upsert(links,{onConflict:"vocabulary_id,category_id",ignoreDuplicates:true});
