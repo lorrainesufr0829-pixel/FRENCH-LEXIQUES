@@ -3211,3 +3211,23 @@ body[data-theme="dark"] .daily-content-entry h3 {
         padding: 22px 20px;
     }
 }
+
+
+/* Header — distinguish administrator entry while keeping it beside login */
+.account-admin-login {
+    padding-left: 13px;
+    border-left: 1px solid var(--lexique-border, #d8d8d8);
+    white-space: nowrap;
+}
+.account-admin-login:hover {
+    color: var(--lexique-accent, #1d8f5a);
+}
+@media (max-width: 480px) {
+    .account-nav {
+        gap: 8px;
+        font-size: 9px;
+    }
+    .account-admin-login {
+        padding-left: 8px;
+    }
+}
