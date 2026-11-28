@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exam Collections Admin · LEXIQUE</title>
+<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/theme.css"><link rel="stylesheet" href="css/admin-reading.css"><link rel="stylesheet" href="css/admin-exam-collections.css"></head>
+<body><header class="site-header"><h1>LEXIQUE</h1><p>Exam Collections Administration</p></header>
+<nav class="main-navigation"><ul><li><a href="index.html">HOME</a></li><li><a href="exam-collections.html">EXAM COLLECTIONS</a></li><li><a href="admin-reading.html">DAILY READING ADMIN</a></li></ul></nav>
+<main class="admin-page">
+<section id="admin-gate" class="admin-panel"><h2>Administrator access</h2><p id="admin-status">Checking administrator permissions…</p><a href="auth.html?redirect=admin-exam-collections.html">Log in / switch account</a></section>
+<div id="admin-workspace" hidden>
+<section class="admin-panel"><div class="admin-heading"><div><p class="admin-kicker">LEXIQUE CONTENT STUDIO</p><h2 id="form-heading">Create your first vocabulary book</h2><p>Only the administrator can create, edit, import or publish exam vocabulary collections. Save as draft first; publish when the content is ready.</p></div><span class="admin-lock">ADMIN ONLY</span></div>
+<form id="collection-form"><div class="admin-form-grid">
+<div class="admin-field"><label for="book-title">Book title *</label><input id="book-title" required placeholder="e.g. Vocabulaire progressif du français – Avancé"></div>
+<div class="admin-field"><label for="book-subtitle">Subtitle</label><input id="book-subtitle" placeholder="e.g. Niveau C1"></div>
+<div class="admin-field"><label for="book-level">Exam level *</label><select id="book-level" required><option value="DELF A1">DELF A1</option><option value="DELF A2">DELF A2</option><option value="DELF B1">DELF B1</option><option value="DELF B2">DELF B2</option><option value="DALF C1" selected>DALF C1</option><option value="DALF C2">DALF C2</option></select></div>
+<div class="admin-field"><label for="book-type">Collection type *</label><select id="book-type"><option value="progressive">Progressive vocabulary</option><option value="media">Media & current affairs</option><option value="exam-prep">Exam preparation</option><option value="other">Other</option></select></div>
+<div class="admin-field"><label for="book-publisher">Publisher / source</label><input id="book-publisher" placeholder="Publisher or original editorial source"></div>
+<div class="admin-field"><label for="book-cover">Cover image URL (optional)</label><input id="book-cover" type="url" placeholder="https://…"></div>
+<div class="admin-field full"><label for="book-description">Description</label><textarea id="book-description" placeholder="Describe the learning objectives, vocabulary scope and intended learner."></textarea></div>
+<div class="admin-field"><label for="book-order">Display order</label><input id="book-order" type="number" value="100"></div>
+<div class="admin-field"><label for="book-status">Publication status</label><select id="book-status"><option value="false">Draft — only visible to admin</option><option value="true">Published — visible to all users</option></select></div>
+</div>
+<section class="admin-panel inner-panel"><div class="vocab-editor-heading"><div><h3>Vocabulary entries</h3><p class="vocab-help">Add words manually or import a CSV. Required columns: word, meaning_zh. Optional: meaning_en, meaning_fr, part_of_speech, example_fr, example_translation, topic.</p></div><button id="add-book-word" type="button" class="vocab-add-button">＋ Add a word</button></div>
+<div class="import-row"><label class="csv-upload">Import CSV <input id="book-csv" type="file" accept=".csv,text/csv"></label><a href="data:text/csv;charset=utf-8,word%2Cmeaning_zh%2Cmeaning_en%2Cmeaning_fr%2Cpart_of_speech%2Cexample_fr%2Cexample_translation%2Ctopic%0Aenjeu%2C%E9%87%8D%E5%A4%A7%E8%AE%AE%E9%A2%98%2Cstake%2Cenjeu%2Cnom%2C%C3%80%20l%E2%80%99%C3%A9chelle%20europ%C3%A9enne%2C%E5%9C%A8%E6%AC%A7%E6%B4%B2%E5%B1%82%E9%9D%A2%2Cpolitique" download="exam-collection-template.csv">Download CSV template</a></div>
+<div id="book-vocab-editor" class="vocab-editor"><p class="vocab-empty">No words added yet.</p></div></section>
+<div class="admin-actions"><button type="submit" id="save-book">Save collection</button><button type="button" id="new-book" class="secondary-action">New book / clear</button></div></form><p id="admin-message" role="status" aria-live="polite"></p></section>
+<section class="admin-panel"><h2>Existing vocabulary books</h2><div id="collection-list">Loading…</div></section>
+</div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/supabase.js"></script><script src="js/auth-nav.js"></script><script src="js/admin-exam-collections.js"></script></body></html>
