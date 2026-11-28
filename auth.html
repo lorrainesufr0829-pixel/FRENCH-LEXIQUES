@@ -73,7 +73,7 @@
         const message = document.getElementById("auth-message");
         const allowedRedirects = new Set([
             "index.html", "library.html", "study.html",
-            "import.html", "statistics.html", "settings.html", "exam-collections.html", "admin-reading.html"
+            "import.html", "statistics.html", "settings.html", "exam-collections.html", "admin-reading.html", "admin-exam-collections.html"
         ]);
         const requestedRedirect = new URLSearchParams(window.location.search).get("redirect");
         const postAuthDestination = allowedRedirects.has(requestedRedirect)
