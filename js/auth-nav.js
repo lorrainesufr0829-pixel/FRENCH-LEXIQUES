@@ -16,7 +16,7 @@
     function renderSignedOut() {
         accountControl.innerHTML = `
             <a class="account-login" href="auth.html">LOG IN / SIGN UP</a>
-            <a class="account-login account-admin-login" href="auth.html?redirect=admin-reading.html">ADMIN LOGIN</a>
+            <a class="account-login account-admin-login" href="auth.html?redirect=admin-exam-collections.html">ADMIN LOGIN</a>
         `;
     }
 
@@ -35,6 +35,11 @@
             adminLink.href = "admin-reading.html";
             adminLink.textContent = "DAILY READING ADMIN";
             accountControl.insertBefore(adminLink, accountControl.querySelector(".account-logout"));
+            const examAdminLink = document.createElement("a");
+            examAdminLink.className = "account-login";
+            examAdminLink.href = "admin-exam-collections.html";
+            examAdminLink.textContent = "EXAM COLLECTIONS ADMIN";
+            accountControl.insertBefore(examAdminLink, accountControl.querySelector(".account-logout"));
         }
         accountControl.querySelector(".account-logout").addEventListener("click", async () => {
             const button = accountControl.querySelector(".account-logout");
