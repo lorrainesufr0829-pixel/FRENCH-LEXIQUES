@@ -14,7 +14,10 @@
     header.appendChild(accountControl);
 
     function renderSignedOut() {
-        accountControl.innerHTML = '<a class="account-login" href="auth.html">LOG IN / SIGN UP</a>';
+        accountControl.innerHTML = `
+            <a class="account-login" href="auth.html">LOG IN / SIGN UP</a>
+            <a class="account-login account-admin-login" href="auth.html?redirect=admin-reading.html">ADMIN LOGIN</a>
+        `;
     }
 
     function renderSignedIn(user) {
