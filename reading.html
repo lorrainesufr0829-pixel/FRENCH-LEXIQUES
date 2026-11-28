@@ -73,11 +73,7 @@ async function addWordToLibrary(item,category,level,button,status){
    if(insertError)throw insertError;
    vocabularyId=inserted.id;
   }
-  // Create missing category records first; existing records are left unchanged.
-  const {error:ensureCategoryError}=await window.supabaseClient.from("vocabulary_categories")
-   .upsert([{name:category,category_type:"collection"},{name:level,category_type:"level"}],
-    {onConflict:"name,category_type",ignoreDuplicates:true});
-  if(ensureCategoryError)throw ensureCategoryError;
+  // Shared categories are seeded by a database migration; the browser only reads them.
   const {data:categoryRows,error:categoryError}=await window.supabaseClient.from("vocabulary_categories")
    .select("id,name,category_type").in("name",[category,level]);
   if(categoryError)throw categoryError;
