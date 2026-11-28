@@ -175,11 +175,21 @@
           if (insertError) throw insertError;
           vocabularyId = inserted.id;
         }
+        // The UI may localize collection labels; resolve them to the canonical DB names.
+        const categoryNameMap = {
+          "日常法语": "Daily French",
+          "商务法语": "Business French",
+          "法律法语": "Legal French",
+          "Français quotidien": "Daily French",
+          "Français des affaires": "Business French",
+          "Français juridique": "Legal French"
+        };
+        const categoryName = categoryNameMap[category] || category;
         // Shared categories are seeded by a database migration; the browser only reads them.
         const { data: categoryRows, error: categoryError } = await window.supabaseClient
-          .from("vocabulary_categories").select("id,name,category_type").in("name", [category, level]);
+          .from("vocabulary_categories").select("id,name,category_type").in("name", [categoryName, level]);
         if (categoryError) throw categoryError;
-        const categoryId = categoryRows?.find(x => x.name === category && x.category_type === "collection")?.id;
+        const categoryId = categoryRows?.find(x => x.name === categoryName && x.category_type === "collection")?.id;
         const levelId = categoryRows?.find(x => x.name === level && x.category_type === "level")?.id;
         if (!categoryId || !levelId) throw new Error("Library categories could not be created or retrieved. Check category table permissions.");
         const links = [{vocabulary_id:vocabularyId,category_id:categoryId},{vocabulary_id:vocabularyId,category_id:levelId}];
