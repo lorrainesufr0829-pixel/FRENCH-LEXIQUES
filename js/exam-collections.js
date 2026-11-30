@@ -160,14 +160,14 @@
     return;
    }
    status.textContent=language==="zh"?"正在载入整本词书…":language==="fr"?"Chargement de l’ouvrage…":"Loading the complete vocabulary book…";
-   const {data:words,error}=await db.from("exam_collection_words")
-    .select("id,word,meaning_zh,meaning_en,meaning_fr,part_of_speech,example_fr,example_translation,topic,sort_order")
-    .eq("collection_id",id).order("sort_order",{ascending:true}).order("word",{ascending:true});
-   if(error){console.error("Unable to start collection training:",error);status.textContent=language==="zh"?"词书载入失败，请稍后重试。":t("error");return;}
-   if(!words?.length){status.textContent=language==="zh"?"这本词书暂时没有可训练的单词。":language==="fr"?"Cet ouvrage ne contient aucun mot à étudier.":"This book has no vocabulary entries to study yet.";return;}
    const config={mode:"flashcards",focus:"all",category:"all",count:"all",collectionId:item.id,collectionTitle:item.title,collectionLevel:item.level};
-   sessionStorage.setItem("lexique_study_session",JSON.stringify(config));
-   window.location.href="study-session.html";
+   try{
+    sessionStorage.setItem("lexique_study_session",JSON.stringify(config));
+    window.location.href="study-session.html";
+   }catch(error){
+    console.error("Unable to open collection training:",error);
+    status.textContent=language==="zh"?"无法启动训练，请刷新页面后重试。":"Unable to start training. Please refresh and try again.";
+   }
   }
 
   grid.addEventListener("click",event=>{
