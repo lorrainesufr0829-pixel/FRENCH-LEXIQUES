@@ -17,6 +17,46 @@ $("book-vocab-editor").addEventListener("input",e=>{const field=e.target.dataset
 $("book-vocab-editor").addEventListener("click",e=>{const b=e.target.closest("[data-remove-word]");if(b){words.splice(Number(b.dataset.removeWord),1);renderWords()}});
 $("book-csv").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;try{const parsed=parseCSV(await file.text());if(!parsed.length)throw Error("No valid rows found. CSV needs word and meaning_zh columns.");words.push(...parsed);renderWords();say("Imported "+parsed.length+" vocabulary entries. Review them before saving.")}catch(err){say(err.message)}e.target.value=""});
 $("new-book").onclick=reset;
-$("collection-form").addEventListener("submit",async e=>{e.preventDefault();const payload=readForm();if(!payload.title){say("Please enter a book title.");return}if(words.some(w=>!w.word.trim()||!w.meaning_zh.trim())){say("Every word needs a French word and Chinese meaning.");return}const {data:userData}=await db.auth.getUser();let collectionId=editingId;if(editingId){const {error}=await db.from("exam_collections").update(payload).eq("id",editingId);if(error){say("Update failed: "+error.message);return}}else{const {data,error}=await db.from("exam_collections").insert({...payload,created_by:userData.user.id}).select("id").single();if(error){say("Create failed: "+error.message);return}collectionId=data.id;editingId=collectionId}if(words.length){const records=words.map((w,i)=>({collection_id:collectionId,word:w.word.trim(),meaning_zh:w.meaning_zh.trim(),meaning_en:w.meaning_en.trim()||null,meaning_fr:w.meaning_fr.trim()||null,part_of_speech:w.part_of_speech.trim()||null,example_fr:w.example_fr.trim()||null,example_translation:w.example_translation.trim()||null,topic:w.topic.trim()||null,sort_order:i+1}));const {error}=await db.from("exam_collection_words").upsert(records,{onConflict:"collection_id,word"});if(error){say("Book details saved, but vocabulary import failed: "+error.message);await loadList();return}}say("Vocabulary book saved successfully. "+(payload.is_published?"It is now visible to users.":"It remains a private draft."));reset();await loadList()});
+$("collection-form").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const button=$("save-book");
+ if(button.disabled)return;
+ button.disabled=true;
+ button.textContent="Saving…";
+ say("Saving collection… Please wait.");
+ try{
+  const payload=readForm();
+  if(!payload.title)throw new Error("Please enter a book title.");
+  if(words.some(w=>!String(w.word||"").trim()||!String(w.meaning_zh||"").trim()))throw new Error("Every word needs a French word and Chinese meaning.");
+  const {data:userData,error:userError}=await db.auth.getUser();
+  if(userError)throw new Error("Unable to verify administrator session: "+userError.message);
+  if(!userData?.user)throw new Error("Your session has expired. Please log in again.");
+  let collectionId=editingId;
+  if(editingId){
+   const {error}=await db.from("exam_collections").update(payload).eq("id",editingId);
+   if(error)throw new Error("Update failed: "+error.message);
+  }else{
+   const {data,error}=await db.from("exam_collections").insert({...payload,created_by:userData.user.id}).select("id").single();
+   if(error)throw new Error("Create failed: "+error.message);
+   if(!data?.id)throw new Error("The database did not return the new collection ID.");
+   collectionId=data.id;
+   editingId=collectionId;
+  }
+  if(words.length){
+   const records=words.map((w,i)=>({collection_id:collectionId,word:String(w.word).trim(),meaning_zh:String(w.meaning_zh).trim(),meaning_en:String(w.meaning_en||"").trim()||null,meaning_fr:String(w.meaning_fr||"").trim()||null,part_of_speech:String(w.part_of_speech||"").trim()||null,example_fr:String(w.example_fr||"").trim()||null,example_translation:String(w.example_translation||"").trim()||null,topic:String(w.topic||"").trim()||null,sort_order:i+1}));
+   const {error}=await db.from("exam_collection_words").upsert(records,{onConflict:"collection_id,word"});
+   if(error)throw new Error("Collection details were saved, but vocabulary import failed: "+error.message);
+  }
+  say("Vocabulary book saved successfully. "+(payload.is_published?"It is now visible to users.":"It remains a private draft."));
+  reset();
+  await loadList();
+ }catch(err){
+  console.error("[LEXIQUE Exam Collections] Save failed:",err);
+  say("Save failed: "+(err?.message||String(err)));
+ }finally{
+  button.disabled=false;
+  button.textContent=editingId?"Update collection":"Save collection";
+ }
+});
 init();
 })();
