@@ -79,11 +79,28 @@
         try {
             // Vocabulary and review schedules are independent reads. Start both
             // together so page readiness is not delayed by sequential round trips.
+            const collectionMode = Boolean(sessionConfig?.collectionId);
             const [loadedVocabulary, reviewResult] = await Promise.all([
-                getVocabulary(),
-                getStudyReviewStates()
-                    .then(data => ({ data }))
-                    .catch(error => ({ error }))
+                collectionMode
+                    ? supabaseClient.from("exam_collection_words")
+                        .select("id,word,meaning_zh,meaning_en,meaning_fr,part_of_speech,example_fr,example_translation,topic,sort_order")
+                        .eq("collection_id", sessionConfig.collectionId)
+                        .order("sort_order", { ascending: true })
+                        .order("word", { ascending: true })
+                        .then(({data,error}) => {
+                            if (error) throw error;
+                            return (data || []).map(item => ({
+                                ...item,
+                                meaning: [item.meaning_zh, item.meaning_en].filter(Boolean).join(" / ") || item.meaning_fr || item.word,
+                                level: sessionConfig.collectionLevel || "",
+                                category: sessionConfig.collectionTitle || "Exam Collection",
+                                category_names: [sessionConfig.collectionTitle || "Exam Collection"]
+                            }));
+                        })
+                    : getVocabulary(),
+                collectionMode
+                    ? Promise.resolve({})
+                    : getStudyReviewStates().then(data => ({ data })).catch(error => ({ error }))
             ]);
 
             vocabulary = (loadedVocabulary || []).filter(word =>
@@ -153,12 +170,13 @@
             window.location.replace("study.html");
             return;
         }
+        const collectionMode = Boolean(sessionConfig.collectionId);
         const category = sessionConfig.category || "all";
         const focus = sessionConfig.focus || "all";
-        let filtered = vocabulary.filter(word => category === "all" || wordCategories(word).some(name => name.toLowerCase() === category.toLowerCase()));
-        if (focus === "due") filtered = filtered.filter(isDue);
-        if (focus === "new") filtered = filtered.filter(isNew);
-        if (focus === "weak") filtered = filtered.filter(isWeak);
+        let filtered = collectionMode ? [...vocabulary] : vocabulary.filter(word => category === "all" || wordCategories(word).some(name => name.toLowerCase() === category.toLowerCase()));
+        if (!collectionMode && focus === "due") filtered = filtered.filter(isDue);
+        if (!collectionMode && focus === "new") filtered = filtered.filter(isNew);
+        if (!collectionMode && focus === "weak") filtered = filtered.filter(isWeak);
         if (getMode() === "choice") {
             filtered = filtered.filter(word => String(word.meaning || "").trim());
             const distinctMeanings = new Set(vocabulary.map(word => normalize(word.meaning)).filter(Boolean));
@@ -197,9 +215,12 @@
         sessionRatings = { again: 0, hard: 0, good: 0, easy: 0 };
         startedAt = Date.now();
 
-        $("session-category-label").textContent = (category === "all" ? "ALL VOCABULARY" : category.toUpperCase());
+        $("session-category-label").textContent = collectionMode
+            ? String(sessionConfig.collectionTitle || "EXAM COLLECTION").toUpperCase()
+            : (category === "all" ? "ALL VOCABULARY" : category.toUpperCase());
         const modeNames = { flashcards: "Flashcards", choice: "Multiple choice", recall: "Active recall", listening: "Listening" };
         $("session-mode-title").textContent = modeNames[getMode()] || "Vocabulary practice";
+        if (collectionMode && loadMessage) loadMessage.hidden = true;
         if (setup) setup.hidden = true;
         complete.hidden = true;
         session.hidden = false;
@@ -602,15 +623,17 @@
         renderCard();
 
         try {
-            if (scheduleReady) {
-                const state = await saveSpacedRepetitionReview(reviewed, rating);
-                reviewStates[reviewed.id] = state;
-            }
-            await recordStudyReview(reviewed, rating);
-            if (typeof window.updateProgress === "function") {
-                Promise.resolve(window.updateProgress()).catch(error =>
-                    console.warn("Background study progress refresh failed:", error)
-                );
+            if (!sessionConfig?.collectionId) {
+                if (scheduleReady) {
+                    const state = await saveSpacedRepetitionReview(reviewed, rating);
+                    reviewStates[reviewed.id] = state;
+                }
+                await recordStudyReview(reviewed, rating);
+                if (typeof window.updateProgress === "function") {
+                    Promise.resolve(window.updateProgress()).catch(error =>
+                        console.warn("Background study progress refresh failed:", error)
+                    );
+                }
             }
         } catch (error) {
             console.error("Unable to save study review:", error);
@@ -636,7 +659,9 @@
         const elapsed = Math.max(1, Math.round((Date.now() - startedAt) / 60000));
         $("study-complete-summary").textContent =
             "Ratings: " + ratings.map(key => ratingLabels[key] + " " + sessionRatings[key]).join(" · ") +
-            (scheduleReady ? ". Your next reviews have been scheduled." : ". Run the database migration to save review schedules.");
+            (sessionConfig?.collectionId
+                ? ". This was a book-only session; your personal Library was not changed."
+                : (scheduleReady ? ". Your next reviews have been scheduled." : ". Run the database migration to save review schedules."));
         $("study-result-accuracy").textContent = accuracy === null ? "—" : accuracy + "%";
         $("study-result-reviewed").textContent = total;
         $("study-result-time").textContent = elapsed + "m";
@@ -647,7 +672,7 @@
         stopListeningAudio();
         session.hidden = true;
         complete.hidden = true;
-        window.location.href = "study.html";
+        window.location.href = sessionConfig?.collectionId ? "exam-collections.html" : "study.html";
     }
 
     if (startButton) startButton.addEventListener("click", startSession);
