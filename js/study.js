@@ -129,7 +129,7 @@
             if (loadMessage && scheduleReady) {
                 const due = vocabulary.filter(isDue).length;
                 loadMessage.textContent = vocabulary.length + " words available · " + due + " due for review";
-            } else if (loadMessage && !loadMessage.textContent.startsWith("Vocabulary loaded")) {
+            } else if (loadMessage && !sessionConfig?.collectionId && !loadMessage.textContent.startsWith("Vocabulary loaded")) {
                 loadMessage.textContent = vocabulary.length + " words available";
             }
         } catch (error) {
