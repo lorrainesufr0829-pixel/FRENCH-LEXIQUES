@@ -17,7 +17,7 @@
   const copy = {
    en: {
     loading:"Loading published collections…", count:n=>n+" collections", empty:"No published exam collections yet. New vocabulary books will appear here after the LEXIQUE team publishes them.",
-    error:"Unable to load Exam Collections. Please refresh the page.", noCollections:"No collections match these filters.", open:"View vocabulary", words:n=>n+" words",
+    error:"Unable to load Exam Collections. Please refresh the page.", start:"Start learning", noCollections:"No collections match these filters.", open:"View vocabulary", words:n=>n+" words",
     none:"No vocabulary has been added to this collection yet.", searchEmpty:"No words match your search.",
     add:"＋ Add to Library", added:"Added to your Library.", duplicate:"Already in your Library.", login:"Please sign in to add words to your Library.",
     addError:"Could not add this word. Please try again.", loadingWords:"Loading vocabulary…", close:"Close ×",
@@ -27,7 +27,7 @@
    },
    zh: {
     loading:"正在加载已发布的词书…", count:n=>n+" 本词书", empty:"目前还没有已发布的考试词书。LEXIQUE 管理员发布新词书后，将会在这里显示。",
-    error:"无法加载考试词书，请刷新页面重试。", noCollections:"没有符合当前筛选条件的词书。", open:"查看词汇", words:n=>n+" 个单词",
+    error:"无法加载考试词书，请刷新页面重试。", start:"开始整本词书训练", noCollections:"没有符合当前筛选条件的词书。", open:"查看词汇", words:n=>n+" 个单词",
     none:"这本词书暂时还没有词汇。", searchEmpty:"没有找到符合搜索条件的单词。",
     add:"＋ 加入我的词库", added:"已成功加入你的词库。", duplicate:"这个单词已存在于你的词库中。", login:"请先登录，再将单词加入个人词库。",
     addError:"添加失败，请稍后重试。", loadingWords:"正在加载词汇…", close:"关闭 ×",
@@ -37,7 +37,7 @@
    },
    fr: {
     loading:"Chargement des collections publiées…", count:n=>n+" collections", empty:"Aucune collection d’examen n’est encore publiée. Les nouveaux ouvrages apparaîtront ici après leur publication.",
-    error:"Impossible de charger les collections. Veuillez actualiser la page.", noCollections:"Aucune collection ne correspond à ces filtres.", open:"Voir le vocabulaire", words:n=>n+" mots",
+    error:"Impossible de charger les collections. Veuillez actualiser la page.", start:"Commencer l’apprentissage", noCollections:"Aucune collection ne correspond à ces filtres.", open:"Voir le vocabulaire", words:n=>n+" mots",
     none:"Aucun mot n’a encore été ajouté à cette collection.", searchEmpty:"Aucun mot ne correspond à votre recherche.",
     add:"＋ Ajouter à ma bibliothèque", added:"Ajouté à votre bibliothèque.", duplicate:"Ce mot figure déjà dans votre bibliothèque.", login:"Connectez-vous pour ajouter des mots à votre bibliothèque.",
     addError:"Impossible d’ajouter ce mot. Veuillez réessayer.", loadingWords:"Chargement du vocabulaire…", close:"Fermer ×",
@@ -106,7 +106,7 @@
      ${item.subtitle?'<p class="exam-book-subtitle">'+esc(item.subtitle)+'</p>':''}
      <p class="exam-book-description">${esc(item.description || "")}</p>
      <div class="exam-book-meta"><span>${esc(item.publisher || t("publisher"))}</span><strong>${Number(item.word_count || 0)} ${language==="zh"?"词":language==="fr"?"mots":"words"}</strong></div>
-     <div class="exam-book-actions"><button type="button" data-open-collection="${esc(item.id)}">${esc(t("open"))} →</button></div>
+     <div class="exam-book-actions"><button type="button" data-start-collection="${esc(item.id)}">${esc(t("start"))} →</button></div>
     </article>`).join("");
   }
 
@@ -145,54 +145,34 @@
    if(!filtered.length){wordList.innerHTML='<div class="exam-state-card">'+esc(activeWords.length?t("searchEmpty"):t("none"))+'</div>';return;}
    wordList.innerHTML=filtered.map(item=>{
     const meaning=language==="zh"?(item.meaning_zh||item.meaning_en):(language==="fr"?(item.meaning_fr||item.meaning_en||item.meaning_zh):(item.meaning_en||item.meaning_zh));
-    return `<article class="exam-word-row">
-     <div class="exam-word-main">
-      <h3>${esc(item.word)}${item.part_of_speech?'<span class="exam-word-pos">'+esc(item.part_of_speech)+'</span>':''}</h3>
-      <p class="exam-word-meaning">${esc(meaning||"")}</p>
-      ${item.example_fr?'<p class="exam-word-example">'+esc(item.example_fr)+(item.example_translation?' · '+esc(item.example_translation):'')+'</p>':''}
-     </div>
-     <button class="exam-add-word" type="button" data-add-word="${esc(item.id)}">${esc(t("add"))}</button>
-    </article>`;
+    return '<article class="exam-word-row"><div class="exam-word-main"><h3>'+esc(item.word)+(item.part_of_speech?'<span class="exam-word-pos">'+esc(item.part_of_speech)+'</span>':'')+'</h3><p class="exam-word-meaning">'+esc(meaning||'')+'</p>'+(item.example_fr?'<p class="exam-word-example">'+esc(item.example_fr)+(item.example_translation?' · '+esc(item.example_translation):'')+'</p>':'')+'</div></article>';
    }).join("");
   }
 
-  async function addWordToLibrary(wordId,button){
-   const item=activeWords.find(row=>row.id===wordId);
-   if(!item||!activeCollection)return;
+  async function startCollectionTraining(id){
+   const item=collections.find(row=>row.id===id);
+   if(!item)return;
    const {data:sessionData,error:sessionError}=await window.lexiqueAuth.getSession();
    const user=sessionData?.session?.user;
-   if(sessionError||!user){status.textContent=t("login");window.location.href="auth.html?redirect=exam-collections.html";return;}
-   button.disabled=true;
-   const {data:existing,error:checkError}=await db.from("vocabulary").select("id").eq("user_id",user.id).eq("word",item.word).limit(1).maybeSingle();
-   if(checkError){console.error(checkError);button.disabled=false;status.textContent=t("addError");return;}
-   if(existing){button.textContent=t("duplicate");status.textContent=t("duplicate");return;}
-   const meaning=[item.meaning_zh,item.meaning_en].filter(Boolean).join(" / ") || item.word;
-   const {data:inserted,error:insertError}=await db.from("vocabulary").insert({
-    user_id:user.id,word:item.word,meaning,category:"Exam Collections",level:activeCollection.level
-   }).select("id").single();
-   if(insertError||!inserted){
-    console.error("Add exam word failed:",insertError);button.disabled=false;status.textContent=t("addError");return;
+   if(sessionError||!user){
+    status.textContent=language==="zh"?"请先登录，再开始词书训练。":language==="fr"?"Connectez-vous pour commencer cette collection.":"Please sign in to start this vocabulary book.";
+    window.location.href="auth.html?redirect=exam-collections.html";
+    return;
    }
-   const {data:categories,error:categoryError}=await db.from("vocabulary_categories")
-    .select("id,name,category_type").in("name",["Exam Collections",activeCollection.level]);
-   if(categoryError){console.error(categoryError);status.textContent=t("added");button.textContent="✓";return;}
-   const ids=(categories||[]).filter(row=>(row.name==="Exam Collections"&&row.category_type==="collection")||(row.name===activeCollection.level&&row.category_type==="level")).map(row=>row.id);
-   if(ids.length){
-    const links=ids.map(category_id=>({vocabulary_id:inserted.id,category_id}));
-    const {error:linkError}=await db.from("vocabulary_category_links").upsert(links,{onConflict:"vocabulary_id,category_id",ignoreDuplicates:true});
-    if(linkError)console.warn("Exam vocabulary category links failed:",linkError);
-   }
-   button.textContent="✓";
-   status.textContent=t("added");
+   status.textContent=language==="zh"?"正在载入整本词书…":language==="fr"?"Chargement de l’ouvrage…":"Loading the complete vocabulary book…";
+   const {data:words,error}=await db.from("exam_collection_words")
+    .select("id,word,meaning_zh,meaning_en,meaning_fr,part_of_speech,example_fr,example_translation,topic,sort_order")
+    .eq("collection_id",id).order("sort_order",{ascending:true}).order("word",{ascending:true});
+   if(error){console.error("Unable to start collection training:",error);status.textContent=language==="zh"?"词书载入失败，请稍后重试。":t("error");return;}
+   if(!words?.length){status.textContent=language==="zh"?"这本词书暂时没有可训练的单词。":language==="fr"?"Cet ouvrage ne contient aucun mot à étudier.":"This book has no vocabulary entries to study yet.";return;}
+   const config={mode:"flashcards",focus:"all",category:"all",count:"all",collectionId:item.id,collectionTitle:item.title,collectionLevel:item.level};
+   sessionStorage.setItem("lexique_study_session",JSON.stringify(config));
+   window.location.href="study-session.html";
   }
 
   grid.addEventListener("click",event=>{
-   const button=event.target.closest("[data-open-collection]");
-   if(button)openCollection(button.dataset.openCollection);
-  });
-  wordList.addEventListener("click",event=>{
-   const button=event.target.closest("[data-add-word]");
-   if(button)addWordToLibrary(button.dataset.addWord,button);
+   const button=event.target.closest("[data-start-collection]");
+   if(button)startCollectionTraining(button.dataset.startCollection);
   });
   ["exam-level-filter","exam-type-filter","exam-search"].forEach(id=>el(id).addEventListener(id==="exam-search"?"input":"change",renderCollections));
   el("exam-word-search").addEventListener("input",renderWords);
