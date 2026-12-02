@@ -62,3 +62,8 @@
 @media(max-width:850px){.exam-catalog-layout{grid-template-columns:1fr}.exam-path-aside{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}.exam-path-aside .exam-eyebrow,.exam-path-aside h3,.exam-path-aside>p,.exam-library-link{grid-column:1/-1}.exam-level-guide{grid-template-columns:repeat(3,1fr);gap:10px}.exam-level-guide div{border-bottom:0}}
 @media(max-width:650px){.exam-page{width:min(100% - 30px,1160px);padding-top:24px}.exam-hero{grid-template-columns:1fr;padding:25px;gap:18px}.exam-hero-art{min-height:155px}.exam-art-big{font-size:110px}.exam-toolbar-heading{align-items:start;flex-direction:column}.exam-filters{grid-template-columns:1fr}.exam-collection-grid{grid-template-columns:1fr}.exam-path-aside{display:block}.exam-level-guide{grid-template-columns:1fr}.exam-level-guide div{border-bottom:1px solid var(--lexique-border)}.exam-detail{padding:19px}.exam-detail-heading{flex-direction:column}.exam-word-row{grid-template-columns:1fr}.exam-add-word{justify-self:start}.exam-word-toolbar{align-items:stretch;flex-direction:column}.exam-word-toolbar input{max-width:none}}
 @media(prefers-reduced-motion:reduce){.exam-book-card,.exam-book-actions button,.exam-add-word{transition:none}}
+
+/* Separate reading and full-book training actions */
+.exam-book-actions{flex-wrap:wrap}
+.exam-book-actions .exam-read-button{background:var(--lexique-accent-soft);color:var(--lexique-accent);border:1px solid var(--lexique-accent)}
+.exam-book-actions .exam-read-button:hover{filter:brightness(.96)}
