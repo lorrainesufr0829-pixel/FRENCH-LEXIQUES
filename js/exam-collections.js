@@ -106,7 +106,7 @@
      ${item.subtitle?'<p class="exam-book-subtitle">'+esc(item.subtitle)+'</p>':''}
      <p class="exam-book-description">${esc(item.description || "")}</p>
      <div class="exam-book-meta"><span>${esc(item.publisher || t("publisher"))}</span><strong>${Number(item.word_count || 0)} ${language==="zh"?"词":language==="fr"?"mots":"words"}</strong></div>
-     <div class="exam-book-actions"><button type="button" data-start-collection="${esc(item.id)}">${esc(t("start"))} →</button></div>
+     <div class="exam-book-actions"><button type="button" class="exam-read-button" data-open-collection="${esc(item.id)}">${esc(t("open"))}</button><button type="button" data-start-collection="${esc(item.id)}">${esc(t("start"))} →</button></div>
     </article>`).join("");
   }
 
@@ -171,8 +171,10 @@
   }
 
   grid.addEventListener("click",event=>{
-   const button=event.target.closest("[data-start-collection]");
-   if(button)startCollectionTraining(button.dataset.startCollection);
+   const readButton=event.target.closest("[data-open-collection]");
+   if(readButton){openCollection(readButton.dataset.openCollection);return;}
+   const startButton=event.target.closest("[data-start-collection]");
+   if(startButton)startCollectionTraining(startButton.dataset.startCollection);
   });
   ["exam-level-filter","exam-type-filter","exam-search"].forEach(id=>el(id).addEventListener(id==="exam-search"?"input":"change",renderCollections));
   el("exam-word-search").addEventListener("input",renderWords);
