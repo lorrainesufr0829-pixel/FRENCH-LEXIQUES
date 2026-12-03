@@ -1,13 +1,14 @@
 /* LEXIQUE mascot: shared navigation transition */
 (function(){
  if(window.__lexiqueBrandLoaderReady)return;window.__lexiqueBrandLoaderReady=true;
- const mascot='assets/lexique-mascot.webp';
+ let mascot='';
+ fetch('assets/lexique-mascot.webp.b64').then(r=>r.ok?r.text():'').then(data=>{if(!data)return;mascot='data:image/webp;base64,'+data.trim();document.querySelectorAll('.lx-mascot-mark,.lx-loader-mascot').forEach(img=>img.src=mascot)}).catch(()=>{});
  const header=document.querySelector('.site-header');
  if(header&&!header.querySelector('.lx-mascot-mark')){
-  const mark=document.createElement('img');mark.className='lx-mascot-mark';mark.src=mascot;mark.alt='LEXIQUE mascot';mark.setAttribute('aria-hidden','true');header.appendChild(mark);
+  const mark=document.createElement('img');mark.className='lx-mascot-mark';mark.src=mascot||'';mark.alt='LEXIQUE mascot';mark.setAttribute('aria-hidden','true');header.appendChild(mark);
  }
  const overlay=document.createElement('div');overlay.className='lx-page-loader';overlay.setAttribute('role','status');overlay.setAttribute('aria-live','polite');
- overlay.innerHTML='<span class="lx-loader-sparkle one" aria-hidden="true">✦</span><span class="lx-loader-sparkle two" aria-hidden="true">✧</span><div class="lx-loader-card"><img class="lx-loader-mascot" src="'+mascot+'" alt=""><p class="lx-loader-title">UN PETIT INSTANT !</p><p class="lx-loader-copy">On prépare votre prochaine étape…</p><span class="lx-loader-track" aria-hidden="true"></span></div>';
+ overlay.innerHTML='<span class="lx-loader-sparkle one" aria-hidden="true">✦</span><span class="lx-loader-sparkle two" aria-hidden="true">✧</span><div class="lx-loader-card"><img class="lx-loader-mascot" src="" alt=""><p class="lx-loader-title">UN PETIT INSTANT !</p><p class="lx-loader-copy">On prépare votre prochaine étape…</p><span class="lx-loader-track" aria-hidden="true"></span></div>';
  document.body.appendChild(overlay);
  let hideTimer;
  function hide(){overlay.classList.remove('is-visible');document.body.classList.remove('lx-is-leaving');clearTimeout(hideTimer)}
