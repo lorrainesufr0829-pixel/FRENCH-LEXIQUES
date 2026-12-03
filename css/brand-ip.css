@@ -26,3 +26,15 @@ body[data-theme=dark] .lx-loader-copy{color:#c8ad97}
 body[data-theme=dark] .lx-loader-track{background:#514239}
 @media(max-width:760px){.site-header .lx-mascot-mark{left:12px;top:12px;width:39px;height:39px;transform:none}.lx-loader-card{padding:24px 20px;border-radius:22px}.lx-loader-mascot{width:124px;height:124px}}
 @media(prefers-reduced-motion:reduce){.lx-loader-mascot,.lx-loader-track:after,.lx-loader-sparkle{animation:none!important}.lx-page-loader{transition:none}}
+
+/* Soft comic polish — restrained so existing layouts and study controls remain intact */
+button,.primary-button,.settings-tab,.study-mode-card,.exam-collection-card{transition:transform .2s ease,box-shadow .2s ease,background-color .2s ease,border-color .2s ease}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid color-mix(in srgb,var(--lexique-accent,#b77b4d) 48%,transparent);outline-offset:3px}
+.primary-button,.import-card,.statistics-module,.settings-content,.study-setup,.study-flashcard,.study-complete,.word-card,.daily-content-entry,.exam-collection-card{border-radius:18px}
+.primary-button{box-shadow:0 5px 0 color-mix(in srgb,var(--lexique-accent,#1d8f5a) 72%,#49352b)}
+.primary-button:hover{transform:translateY(-2px);box-shadow:0 8px 0 color-mix(in srgb,var(--lexique-accent,#1d8f5a) 72%,#49352b),0 12px 22px rgba(62,42,29,.12)}
+.primary-button:active{transform:translateY(2px);box-shadow:0 2px 0 color-mix(in srgb,var(--lexique-accent,#1d8f5a) 72%,#49352b)}
+.import-card,.statistics-module,.settings-content,.study-setup,.study-flashcard,.study-complete{box-shadow:0 8px 26px rgba(62,42,29,.055);transition:transform .22s ease,box-shadow .22s ease}
+.import-card:hover,.statistics-module:hover{transform:translateY(-3px);box-shadow:0 13px 32px rgba(62,42,29,.09)}
+body[data-theme=dark] .import-card,body[data-theme=dark] .statistics-module,body[data-theme=dark] .settings-content,body[data-theme=dark] .study-setup,body[data-theme=dark] .study-flashcard,body[data-theme=dark] .study-complete{box-shadow:0 8px 28px rgba(0,0,0,.2)}
+@media(prefers-reduced-motion:reduce){button,.primary-button,.settings-tab,.study-mode-card,.exam-collection-card,.import-card,.statistics-module{transition:none!important}}
