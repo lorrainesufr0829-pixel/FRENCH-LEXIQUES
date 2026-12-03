@@ -322,6 +322,8 @@ body[data-theme="dark"] .vocabulary-card {
     background: var(--lexique-surface);
     color: var(--lexique-text);
     border-color: var(--lexique-border);
+}
+
 body[data-theme="dark"] .activity-grid > div,
 body[data-theme="dark"] .plan-item,
 body[data-theme="dark"] .vocabulary-card {
@@ -338,6 +340,8 @@ body[data-theme="dark"] .word-info p,
 body[data-theme="dark"] .site-header p,
 body[data-theme="dark"] .progress-item span {
     color: var(--lexique-muted);
+}
+
 body[data-theme="dark"] .site-header p,
 body[data-theme="dark"] .progress-item span {
     color: var(--lexique-muted);
