@@ -32,9 +32,19 @@
     <li><a href="statistics.html">STATISTICS</a></li>
     <li><a href="settings.html">SETTINGS</a></li>
 </ul>
+</ul>
 </nav>
 
 <main class="study-container">
+  <section class="study-launch-panel" aria-label="Study training setup">
+  <section class="study-heading" aria-labelledby="study-page-title">
+    <div class="study-heading-stamp" aria-hidden="true">LEARN<br>BY DOING</div>
+    <p class="study-eyebrow">LEXIQUE PRESENTS · YOUR DAILY PRACTICE</p>
+    <h2 id="study-page-title">VOCABULARY<br><span>TRAINING!</span></h2>
+    <p>One session. A handful of words. A stronger French vocabulary.</p>
+    <div class="study-heading-meta" aria-label="Study session highlights">
+      <span>THINK</span><i aria-hidden="true"></i><span>REMEMBER</span><i aria-hidden="true"></i><span>MASTER</span>
+    </div>
   <section class="study-launch-panel" aria-label="Study training setup">
   <section class="study-heading" aria-labelledby="study-page-title">
     <div class="study-heading-stamp" aria-hidden="true">LEARN<br>BY DOING</div>
@@ -52,7 +62,15 @@
       <span class="study-setup-kicker">MISSION CONTROL</span>
       <span class="study-setup-tag">SET YOUR SESSION</span>
     </div>
+  <section class="study-setup" id="study-setup" aria-labelledby="study-setup-title">
+    <div class="study-setup-topline">
+      <span class="study-setup-index">01</span>
+      <span class="study-setup-kicker">MISSION CONTROL</span>
+      <span class="study-setup-tag">SET YOUR SESSION</span>
+    </div>
     <div class="study-setup-copy">
+      <h3 id="study-setup-title">Ready for a new challenge?</h3>
+      <p>Choose what to practise and how many words to take on.</p>
       <h3 id="study-setup-title">Ready for a new challenge?</h3>
       <p>Choose what to practise and how many words to take on.</p>
     </div>
@@ -96,7 +114,12 @@
       <button class="study-primary-button" id="start-study-btn" type="button">
         <span>START TRAINING</span><span class="study-button-arrow" aria-hidden="true">→</span>
       </button>
+      <button class="study-primary-button" id="start-study-btn" type="button">
+        <span>START TRAINING</span><span class="study-button-arrow" aria-hidden="true">→</span>
+      </button>
     </div>
+    <p class="study-message" id="study-load-message" role="status" aria-live="polite">Loading your vocabulary…</p>
+  </section>
     <p class="study-message" id="study-load-message" role="status" aria-live="polite">Loading your vocabulary…</p>
   </section>
   </section>
@@ -105,6 +128,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/supabase.js"></script>
+<script src="js/auth-nav.js"></script>
 <script src="js/auth-nav.js"></script>
 <script src="js/storage.js"></script>
 <script src="js/app.js"></script>
