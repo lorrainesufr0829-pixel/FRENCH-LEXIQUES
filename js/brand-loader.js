@@ -4,7 +4,7 @@
   window.__lexiqueBrandLoaderReady = true;
 
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let mascot = '';
+  const mascot = new URL('assets/mascot/mascot-default.png', document.baseURI).href;
   let navigating = false;
   let phraseTimer = null;
 
@@ -29,18 +29,9 @@
     '</section>';
   document.body.appendChild(overlay);
 
-  function applyMascot(data) {
-    if (!data) return;
-    mascot = 'data:image/webp;base64,' + data.trim();
-    document.querySelectorAll('.lx-mascot-mark, .lx-loader-mascot').forEach(function (img) {
-      img.src = mascot;
-    });
-  }
-
-  fetch(new URL('assets/lexique-mascot.webp.b64', document.baseURI).href, { cache: 'force-cache' })
-    .then(function (response) { return response.ok ? response.text() : ''; })
-    .then(applyMascot)
-    .catch(function () { /* The transition remains usable if the mascot file is unavailable. */ });
+  document.querySelectorAll('.lx-mascot-mark, .lx-loader-mascot').forEach(function (img) {
+    img.src = mascot;
+  });
 
   const header = document.querySelector('.site-header');
   if (header && !header.querySelector('.lx-mascot-mark')) {
@@ -48,7 +39,7 @@
     mark.className = 'lx-mascot-mark';
     mark.alt = 'LEXIQUE mascot';
     mark.setAttribute('aria-hidden', 'true');
-    if (mascot) mark.src = mascot;
+    mark.src = mascot;
     header.appendChild(mark);
   }
 
