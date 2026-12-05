@@ -127,21 +127,26 @@
   });
 
 
-  // Add a page-specific mascot companion without changing existing page content.
+  // Add a page-specific mascot companion across the main learning areas.
   const pagePath = window.location.pathname.toLowerCase();
-  const companionConfig = pagePath.endsWith('/library.html')
-    ? { image: 'assets/mascot-thinking.png', alt: 'LEXIQUE mascot thinking' }
-    : pagePath.endsWith('/study.html')
-      ? { image: 'assets/mascot-studying.png', alt: 'LEXIQUE mascot studying' }
-      : pagePath.endsWith('/index.html') || pagePath.endsWith('/')
-        ? { image: 'assets/mascot-happy.png', alt: 'LEXIQUE mascot smiling' }
-        : null;
+  const companionPages = [
+    { match: '/library.html', host: '.library-container', image: 'assets/mascot-thinking.png', alt: 'LEXIQUE mascot thinking', message: 'Let’s explore your words.' },
+    { match: '/study.html', host: '.study-container', image: 'assets/mascot-studying.png', alt: 'LEXIQUE mascot studying', message: 'Ready for today’s practice?' },
+    { match: '/import.html', host: '.import-container', image: 'assets/mascot-thinking.png', alt: 'LEXIQUE mascot preparing vocabulary', message: 'Let’s add some new words.' },
+    { match: '/statistics.html', host: '.statistics-main', image: 'assets/mascot-happy.png', alt: 'LEXIQUE mascot celebrating progress', message: 'Every word counts. Look how far you’ve come!' },
+    { match: '/settings.html', host: '.main-content', image: 'assets/mascot-resting.png', alt: 'LEXIQUE mascot resting', message: 'Make your learning space yours.' },
+    { match: '/exam-collections.html', host: '.exam-page', image: 'assets/mascot-thinking.png', alt: 'LEXIQUE mascot exploring exam collections', message: 'Choose your next challenge.' },
+    { match: '/index.html', host: '.main-content', image: 'assets/mascot-happy.png', alt: 'LEXIQUE mascot smiling', message: 'Bonjour ! Let’s learn French.' }
+  ];
+  const companionConfig = companionPages.find(function (item) {
+    return pagePath.endsWith(item.match);
+  }) || (pagePath.endsWith('/') ? {
+    host: '.main-content', image: 'assets/mascot-happy.png',
+    alt: 'LEXIQUE mascot smiling', message: 'Bonjour ! Let’s learn French.'
+  } : null);
 
   if (companionConfig && !document.querySelector('.lx-mascot-companion')) {
-    const host = document.querySelector(
-      pagePath.endsWith('/library.html') ? '.library-container' :
-      pagePath.endsWith('/study.html') ? '.study-container' : '.main-content'
-    );
+    const host = document.querySelector(companionConfig.host);
     if (host) {
       const companion = document.createElement('aside');
       companion.className = 'lx-mascot-companion';
@@ -151,7 +156,7 @@
           '<img src="' + new URL(companionConfig.image, document.baseURI).href + '" alt="' + companionConfig.alt + '" loading="eager" decoding="async">' +
           '<span class="lx-companion-spark" aria-hidden="true">✦</span>' +
         '</div>' +
-        '<div class="lx-companion-bubble" aria-hidden="true"><span>Bonjour&nbsp;!</span><i>🐾</i></div>';
+        '<div class="lx-companion-bubble" aria-hidden="true"><span>' + companionConfig.message + '</span><i>🐾</i></div>';
       host.insertBefore(companion, host.firstChild);
     }
   }
