@@ -34,14 +34,35 @@
   });
 
   const header = document.querySelector('.site-header');
-  if (header && !header.querySelector('.lx-mascot-mark')) {
-    const mark = document.createElement('img');
-    mark.className = 'lx-mascot-mark';
-    mark.alt = 'LEXIQUE mascot';
-    mark.setAttribute('aria-hidden', 'true');
-    mark.src = mascot;
-    header.appendChild(mark);
+  if (header) {
+    const heading = header.querySelector('h1');
+    const logo = document.createElement('img');
+    logo.className = 'lx-brand-dog';
+    logo.src = mascot;
+    logo.alt = '';
+    logo.setAttribute('aria-hidden', 'true');
+    if (heading && !heading.querySelector('.lx-brand-dog')) {
+      heading.insertBefore(logo, heading.firstChild);
+      heading.classList.add('lx-brand-wordmark');
+    } else if (!heading && !header.querySelector('.lx-brand-dog')) {
+      header.insertBefore(logo, header.firstChild);
+    }
   }
+
+  // A small paw-print response on every interactive control.
+  document.addEventListener('click', function (event) {
+    const target = event.target.closest &&
+      event.target.closest('button, a[href], [role="button"], .primary-button, .secondary-button, .study-primary-button, input[type="submit"]');
+    if (!target || target.disabled || target.getAttribute('aria-disabled') === 'true') return;
+    const paw = document.createElement('span');
+    paw.className = 'lx-click-paw';
+    paw.textContent = '🐾';
+    paw.setAttribute('aria-hidden', 'true');
+    paw.style.left = event.clientX + 'px';
+    paw.style.top = event.clientY + 'px';
+    document.body.appendChild(paw);
+    window.setTimeout(function () { paw.remove(); }, 720);
+  }, true);
 
   const copy = overlay.querySelector('.lx-loader-copy');
   const phrases = [
