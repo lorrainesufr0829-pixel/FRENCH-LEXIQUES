@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/theme.css?v=20261128-fontfix1">
 <link rel="stylesheet" href="css/study-enhancements.css?v=20261126-4">
-    <link rel="stylesheet" href="css/brand-ip.css?v=20261205-companion1">
+<link rel="stylesheet" href="css/brand-ip.css?v=20261205-companion1">
 </head>
 <body>
 <header class="site-header">
@@ -15,120 +15,95 @@
   <p>French Vocabulary Learning Platform</p>
 </header>
 
-<section class="learning-progress">
+<section class="learning-progress" aria-label="Your learning progress">
   <div class="progress-item"><span>Words Learned</span><strong id="words-learned">0</strong></div>
   <div class="progress-item"><span>Today's Review</span><strong id="today-review">0 Words</strong></div>
   <div class="progress-item"><span>Memory Streak</span><strong id="memory-streak">0 Days</strong></div>
   <div class="progress-item"><span>Level</span><strong id="current-level">A1</strong></div>
 </section>
 
-<nav class="main-navigation">
+<nav class="main-navigation" aria-label="Main navigation">
   <ul>
     <li><a href="index.html">HOME</a></li>
     <li><a href="library.html">LIBRARY</a></li>
-<li><a href="exam-collections.html">EXAM COLLECTIONS</a></li>
+    <li><a href="exam-collections.html">EXAM COLLECTIONS</a></li>
     <li><a href="study.html" aria-current="page">STUDY</a></li>
     <li><a href="import.html">IMPORT</a></li>
     <li><a href="statistics.html">STATISTICS</a></li>
     <li><a href="settings.html">SETTINGS</a></li>
-</ul>
-</ul>
+  </ul>
 </nav>
 
 <main class="study-container">
   <section class="study-launch-panel" aria-label="Study training setup">
-  <section class="study-heading" aria-labelledby="study-page-title">
-    <div class="study-heading-stamp" aria-hidden="true">LEARN<br>BY DOING</div>
-    <p class="study-eyebrow">LEXIQUE PRESENTS · YOUR DAILY PRACTICE</p>
-    <h2 id="study-page-title">VOCABULARY<br><span>TRAINING!</span></h2>
-    <p>One session. A handful of words. A stronger French vocabulary.</p>
-    <div class="study-heading-meta" aria-label="Study session highlights">
-      <span>THINK</span><i aria-hidden="true"></i><span>REMEMBER</span><i aria-hidden="true"></i><span>MASTER</span>
-    </div>
-  <section class="study-launch-panel" aria-label="Study training setup">
-  <section class="study-heading" aria-labelledby="study-page-title">
-    <div class="study-heading-stamp" aria-hidden="true">LEARN<br>BY DOING</div>
-    <p class="study-eyebrow">LEXIQUE PRESENTS · YOUR DAILY PRACTICE</p>
-    <h2 id="study-page-title">VOCABULARY<br><span>TRAINING!</span></h2>
-    <p>One session. A handful of words. A stronger French vocabulary.</p>
-    <div class="study-heading-meta" aria-label="Study session highlights">
-      <span>THINK</span><i aria-hidden="true"></i><span>REMEMBER</span><i aria-hidden="true"></i><span>MASTER</span>
-    </div>
-  </section>
+    <section class="study-heading" aria-labelledby="study-page-title">
+      <div class="study-heading-stamp" aria-hidden="true">LEARN<br>BY DOING</div>
+      <p class="study-eyebrow">LEXIQUE PRESENTS · YOUR DAILY PRACTICE</p>
+      <h2 id="study-page-title">VOCABULARY<br><span>TRAINING!</span></h2>
+      <p>One session. A handful of words. A stronger French vocabulary.</p>
+      <div class="study-heading-meta" aria-label="Study session highlights">
+        <span>THINK</span><i aria-hidden="true"></i><span>REMEMBER</span><i aria-hidden="true"></i><span>MASTER</span>
+      </div>
+    </section>
 
-  <section class="study-setup" id="study-setup" aria-labelledby="study-setup-title">
-    <div class="study-setup-topline">
-      <span class="study-setup-index">01</span>
-      <span class="study-setup-kicker">MISSION CONTROL</span>
-      <span class="study-setup-tag">SET YOUR SESSION</span>
-    </div>
-  <section class="study-setup" id="study-setup" aria-labelledby="study-setup-title">
-    <div class="study-setup-topline">
-      <span class="study-setup-index">01</span>
-      <span class="study-setup-kicker">MISSION CONTROL</span>
-      <span class="study-setup-tag">SET YOUR SESSION</span>
-    </div>
-    <div class="study-setup-copy">
-      <h3 id="study-setup-title">Ready for a new challenge?</h3>
-      <p>Choose what to practise and how many words to take on.</p>
-      <h3 id="study-setup-title">Ready for a new challenge?</h3>
-      <p>Choose what to practise and how many words to take on.</p>
-    </div>
-    <div class="study-setup-controls">
-      <div class="study-field study-mode-field">
-        <label for="study-mode"><span class="study-field-number">0</span> Training mode</label>
-        <select id="study-mode">
-          <option value="flashcards">Flashcards · Recognition</option>
-          <option value="choice">Multiple choice</option>
-          <option value="recall">Active recall · Type the word</option>
-          <option value="listening">Listening · Identify the word</option>
-        </select>
+    <section class="study-setup" id="study-setup" aria-labelledby="study-setup-title">
+      <div class="study-setup-topline">
+        <span class="study-setup-index">01</span>
+        <span class="study-setup-kicker">MISSION CONTROL</span>
+        <span class="study-setup-tag">SET YOUR SESSION</span>
       </div>
-      <div class="study-field">
-        <label for="study-focus"><span class="study-field-number">C</span> Study focus</label>
-        <select id="study-focus">
-          <option value="all">All words</option>
-          <option value="due">Due for review</option>
-          <option value="new">New words</option>
-          <option value="weak">Needs practice</option>
-        </select>
+      <div class="study-setup-copy">
+        <h3 id="study-setup-title">Ready for a new challenge?</h3>
+        <p>Choose what to practise and how many words to take on.</p>
       </div>
-      <div class="study-field">
-        <label for="study-category"><span class="study-field-number">A</span> Collection</label>
-        <select id="study-category">
-          <option value="all">All Vocabulary</option>
-          <option value="Business French">Business French</option>
-          <option value="Legal French">Legal French</option>
-          <option value="Daily French">Daily French</option>
-          <option value="Exam Collections">Exam Collections</option>
-        </select>
+      <div class="study-setup-controls">
+        <div class="study-field study-mode-field">
+          <label for="study-mode"><span class="study-field-number">0</span> Training mode</label>
+          <select id="study-mode">
+            <option value="flashcards">Flashcards · Recognition</option>
+            <option value="choice">Multiple choice</option>
+            <option value="recall">Active recall · Type the word</option>
+            <option value="listening">Listening · Identify the word</option>
+          </select>
+        </div>
+        <div class="study-field">
+          <label for="study-focus"><span class="study-field-number">C</span> Study focus</label>
+          <select id="study-focus">
+            <option value="all">All words</option>
+            <option value="due">Due for review</option>
+            <option value="new">New words</option>
+            <option value="weak">Needs practice</option>
+          </select>
+        </div>
+        <div class="study-field">
+          <label for="study-category"><span class="study-field-number">A</span> Collection</label>
+          <select id="study-category">
+            <option value="all">All Vocabulary</option>
+            <option value="Business French">Business French</option>
+            <option value="Legal French">Legal French</option>
+            <option value="Daily French">Daily French</option>
+            <option value="Exam Collections">Exam Collections</option>
+          </select>
+        </div>
+        <div class="study-field">
+          <label for="study-count"><span class="study-field-number">B</span> Words per session</label>
+          <select id="study-count">
+            <option value="10">10 words</option>
+            <option value="20" selected>20 words</option>
+            <option value="all">All available words</option>
+          </select>
+        </div>
+        <button class="study-primary-button" id="start-study-btn" type="button">
+          <span>START TRAINING</span><span class="study-button-arrow" aria-hidden="true">→</span>
+        </button>
       </div>
-      <div class="study-field">
-        <label for="study-count"><span class="study-field-number">B</span> Words per session</label>
-        <select id="study-count">
-          <option value="10">10 words</option>
-          <option value="20" selected>20 words</option>
-          <option value="all">All available words</option>
-        </select>
-      </div>
-      <button class="study-primary-button" id="start-study-btn" type="button">
-        <span>START TRAINING</span><span class="study-button-arrow" aria-hidden="true">→</span>
-      </button>
-      <button class="study-primary-button" id="start-study-btn" type="button">
-        <span>START TRAINING</span><span class="study-button-arrow" aria-hidden="true">→</span>
-      </button>
-    </div>
-    <p class="study-message" id="study-load-message" role="status" aria-live="polite">Loading your vocabulary…</p>
+      <p class="study-message" id="study-load-message" role="status" aria-live="polite">Loading your vocabulary…</p>
+    </section>
   </section>
-    <p class="study-message" id="study-load-message" role="status" aria-live="polite">Loading your vocabulary…</p>
-  </section>
-  </section>
-
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/supabase.js"></script>
-<script src="js/auth-nav.js"></script>
 <script src="js/auth-nav.js"></script>
 <script src="js/storage.js"></script>
 <script src="js/app.js"></script>
