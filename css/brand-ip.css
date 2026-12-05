@@ -119,3 +119,29 @@ body[data-theme=dark] .lx-loader-track{background:rgba(255,255,255,.13)}
   .site-header .lx-brand-dog{width:44px;height:44px}
 }
 @media(prefers-reduced-motion:reduce){.lx-click-paw{animation:none;opacity:.75}}
+
+
+/* Page-specific mascot companion — same character, distinct learning moods */
+.lx-mascot-companion{
+  position:relative;display:flex;align-items:center;justify-content:center;gap:clamp(12px,2vw,22px);
+  width:min(100%,980px);min-height:116px;margin:0 auto clamp(18px,3vw,30px);
+  padding:10px clamp(14px,3vw,28px);overflow:hidden;
+  border:1px solid rgba(183,123,77,.18);border-radius:24px;
+  background:linear-gradient(105deg,rgba(255,249,240,.96),rgba(255,255,255,.86) 58%,rgba(245,229,210,.72));
+  box-shadow:0 8px 24px rgba(73,53,43,.055);
+}
+.lx-companion-art{position:relative;display:grid;place-items:center;flex:0 0 auto;width:104px;height:104px}
+.lx-companion-art img{position:relative;z-index:1;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 7px 5px rgba(73,53,43,.13))}
+.lx-companion-spark{position:absolute;top:2px;right:1px;color:#c58b55;font-size:23px;animation:lx-twinkle 2.4s ease-in-out infinite}
+.lx-companion-bubble{position:relative;display:flex;align-items:center;gap:12px;min-width:0;padding:12px 19px;border:2px solid rgba(183,123,77,.22);border-radius:18px;background:#fffdf9;color:#76543b;font-family:Georgia,"Times New Roman",serif;font-size:clamp(17px,2vw,22px);font-weight:700;letter-spacing:.02em;box-shadow:0 4px 0 rgba(183,123,77,.08)}
+.lx-companion-bubble:before{content:"";position:absolute;left:-8px;top:50%;width:13px;height:13px;border-left:2px solid rgba(183,123,77,.22);border-bottom:2px solid rgba(183,123,77,.22);background:#fffdf9;transform:translateY(-50%) rotate(45deg)}
+.lx-companion-bubble i{font-family:inherit;font-size:17px;font-style:normal;opacity:.72}
+body[data-theme=dark] .lx-mascot-companion{border-color:rgba(225,183,142,.16);background:linear-gradient(105deg,rgba(56,47,41,.96),rgba(43,38,35,.92) 58%,rgba(65,50,39,.8));box-shadow:0 8px 24px rgba(0,0,0,.16)}
+body[data-theme=dark] .lx-companion-bubble{border-color:rgba(225,183,142,.24);background:#342d28;color:#f1d6b8;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+body[data-theme=dark] .lx-companion-bubble:before{border-color:rgba(225,183,142,.24);background:#342d28}
+@media(max-width:600px){
+  .lx-mascot-companion{justify-content:flex-start;min-height:88px;margin-bottom:16px;padding:7px 12px;border-radius:18px}
+  .lx-companion-art{width:78px;height:78px}
+  .lx-companion-bubble{padding:9px 14px;font-size:17px}
+}
+@media(prefers-reduced-motion:reduce){.lx-companion-spark{animation:none}}
