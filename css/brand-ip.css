@@ -91,3 +91,31 @@ body[data-theme=dark] .lx-loader-track{background:rgba(255,255,255,.13)}
   .lx-loader-mascot,.lx-loader-track:after,.lx-loader-sparkle{animation:none!important}
   .lx-page-loader{transition:none}
 }
+
+
+/* LEXIQUE mascot wordmark — one consistent identity across the site */
+.site-header .lx-brand-wordmark{
+  display:flex;align-items:center;justify-content:center;gap:14px;
+  width:max-content;max-width:calc(100% - 28px);margin:0 auto;
+  letter-spacing:.12em;
+}
+.site-header .lx-brand-dog{
+  display:block;flex:0 0 auto;width:clamp(48px,5vw,66px);height:clamp(48px,5vw,66px);
+  object-fit:contain;filter:drop-shadow(0 5px 5px rgba(80,48,24,.14));
+}
+.site-header .lx-brand-wordmark + p{margin-top:8px}
+.lx-click-paw{
+  position:fixed;z-index:100000;pointer-events:none;transform:translate(-50%,-50%) scale(.45) rotate(-18deg);
+  font-size:25px;line-height:1;opacity:0;filter:drop-shadow(0 2px 2px rgba(73,53,43,.18));
+  animation:lx-paw-pop .68s cubic-bezier(.16,.8,.3,1) forwards;
+}
+@keyframes lx-paw-pop{
+  0%{opacity:0;transform:translate(-50%,-35%) scale(.35) rotate(-22deg)}
+  25%{opacity:.92;transform:translate(-50%,-75%) scale(1.12) rotate(8deg)}
+  100%{opacity:0;transform:translate(-50%,-125%) scale(.82) rotate(18deg)}
+}
+@media(max-width:600px){
+  .site-header .lx-brand-wordmark{gap:9px;letter-spacing:.08em}
+  .site-header .lx-brand-dog{width:44px;height:44px}
+}
+@media(prefers-reduced-motion:reduce){.lx-click-paw{animation:none;opacity:.75}}
