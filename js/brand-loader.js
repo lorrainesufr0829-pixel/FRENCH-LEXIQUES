@@ -125,4 +125,35 @@
     stopPhrases();
     navigating = false;
   });
+
+
+  // Add a page-specific mascot companion without changing existing page content.
+  const pagePath = window.location.pathname.toLowerCase();
+  const companionConfig = pagePath.endsWith('/library.html')
+    ? { image: 'assets/mascot-thinking.png', alt: 'LEXIQUE mascot thinking' }
+    : pagePath.endsWith('/study.html')
+      ? { image: 'assets/mascot-studying.png', alt: 'LEXIQUE mascot studying' }
+      : pagePath.endsWith('/index.html') || pagePath.endsWith('/')
+        ? { image: 'assets/mascot-happy.png', alt: 'LEXIQUE mascot smiling' }
+        : null;
+
+  if (companionConfig && !document.querySelector('.lx-mascot-companion')) {
+    const host = document.querySelector(
+      pagePath.endsWith('/library.html') ? '.library-container' :
+      pagePath.endsWith('/study.html') ? '.study-container' : '.main-content'
+    );
+    if (host) {
+      const companion = document.createElement('aside');
+      companion.className = 'lx-mascot-companion';
+      companion.setAttribute('aria-label', 'LEXIQUE mascot');
+      companion.innerHTML =
+        '<div class="lx-companion-art">' +
+          '<img src="' + new URL(companionConfig.image, document.baseURI).href + '" alt="' + companionConfig.alt + '" loading="eager" decoding="async">' +
+          '<span class="lx-companion-spark" aria-hidden="true">✦</span>' +
+        '</div>' +
+        '<div class="lx-companion-bubble" aria-hidden="true"><span>Bonjour&nbsp;!</span><i>🐾</i></div>';
+      host.insertBefore(companion, host.firstChild);
+    }
+  }
+
 })();
