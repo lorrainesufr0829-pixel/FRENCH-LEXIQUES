@@ -4,7 +4,7 @@
   window.__lexiqueBrandLoaderReady = true;
 
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const mascot = new URL('assets/mascot/mascot-default.png', document.baseURI).href;
+  const mascot = new URL('assets/mascot-default.png', document.baseURI).href;
   let navigating = false;
   let phraseTimer = null;
 
