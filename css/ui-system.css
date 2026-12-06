@@ -2,6 +2,8 @@
    Presentation-only layer. Keep application markup, data and interaction logic intact. */
 :root{
   --lx-forest:#173f37;
+  --lexique-accent:#286b5b;
+  --lexique-accent-soft:#e8f0e8;
   --lx-lake:#286b5b;
   --lx-lake-2:#3f806c;
   --lx-sage:#e8f0e8;
@@ -26,8 +28,6 @@ body:not([data-theme="dark"]){
   --lexique-text:var(--lx-ink);
   --lexique-muted:var(--lx-muted-ink);
   --lexique-border:var(--lx-line);
-  --lexique-accent:var(--lx-lake);
-  --lexique-accent-soft:var(--lx-sage);
   background:
     radial-gradient(ellipse at 5% 0%,rgba(226,237,222,.72),transparent 34rem),
     radial-gradient(ellipse at 96% 12%,rgba(240,217,135,.12),transparent 28rem),
@@ -220,10 +220,10 @@ label{color:var(--lexique-text)}
 .exam-toolbar{margin-top:22px}
 .exam-path-aside{align-self:start}
 #exam-detail{margin-top:26px;padding:clamp(18px,3vw,30px)}
-.auth-page{width:min(100% - 32px,500px);margin:clamp(28px,6vw,68px) auto;padding:0}
+.auth-page{width:min(calc(100% - 32px),500px);margin:clamp(28px,6vw,68px) auto;padding:0}
 .auth-panel{padding:clamp(22px,4vw,36px)}
 .auth-panel h2{font-family:"Cormorant Garamond",Georgia,serif;font-size:34px}
-.admin-page{width:min(calc(100% - 2 * var(--lx-gutter)),var(--lx-max));margin:32px auto 76px}
+.admin-page{width:min(calc(100% - 2 * var(--lx-gutter)),var(--lx-max));max-width:var(--lx-max);margin:32px auto 76px}
 .admin-panel{padding:clamp(18px,3vw,30px);margin-bottom:22px}
 .reading-page{width:min(calc(100% - 2 * var(--lx-gutter)),900px);margin:32px auto 76px}
 .reading-body{line-height:1.95}
