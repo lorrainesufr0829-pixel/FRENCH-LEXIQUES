@@ -208,7 +208,15 @@ body[data-theme=dark] .lx-companion-bubble:before{border-color:rgba(225,183,142,
 body.lx-is-entering .site-header,
 body.lx-is-entering .learning-progress,
 body.lx-is-entering .main-navigation,
-body.lx-is-entering main{
+body.lx-is-entering main,
+body.lx-is-entering .library-container,
+body.lx-is-entering .import-container,
+body.lx-is-entering .study-container,
+body.lx-is-entering .exam-page,
+body.lx-is-entering .statistics-main,
+body.lx-is-entering .reading-page,
+body.lx-is-entering .admin-page,
+body.lx-is-entering .auth-page{
   animation:lx-page-content-in .85s .28s cubic-bezier(.2,.7,.2,1) both;
 }
 body.lx-is-entering .site-header{animation-delay:.12s}
@@ -270,5 +278,13 @@ body[data-theme="dark"] .lx-page-loader.is-intro .lx-loader-footnote{color:#94aa
   body.lx-is-entering .site-header,
   body.lx-is-entering .learning-progress,
   body.lx-is-entering .main-navigation,
-  body.lx-is-entering main{animation:none!important;opacity:1!important;transform:none!important}
+  body.lx-is-entering main,
+  body.lx-is-entering .library-container,
+  body.lx-is-entering .import-container,
+  body.lx-is-entering .study-container,
+  body.lx-is-entering .exam-page,
+  body.lx-is-entering .statistics-main,
+  body.lx-is-entering .reading-page,
+  body.lx-is-entering .admin-page,
+  body.lx-is-entering .auth-page{animation:none!important;opacity:1!important;transform:none!important}
 }
