@@ -1,0 +1,252 @@
+/* LEXIQUE Global Design System — cohesive responsive refinement */
+:root {
+  --lx-radius-sm: 12px;
+  --lx-radius-md: 18px;
+  --lx-radius-lg: 26px;
+  --lx-content-width: 1180px;
+  --lx-page-gutter: clamp(16px, 3.2vw, 36px);
+  --lx-card-shadow: 0 10px 32px rgba(39, 31, 55, .055);
+  --lx-card-shadow-hover: 0 18px 42px rgba(39, 31, 55, .10);
+  --lx-focus-ring: color-mix(in srgb, var(--lexique-accent, #7654c8) 30%, transparent);
+}
+html { scroll-padding-top: 24px; }
+body {
+  min-width: 320px;
+  background:
+    radial-gradient(ellipse at 8% 0%, color-mix(in srgb, var(--lexique-accent-soft, #eee8fb) 42%, transparent), transparent 34rem),
+    var(--lexique-page, #f7f6fa);
+  line-height: 1.6;
+}
+.site-header {
+  padding: clamp(24px, 4vw, 42px) 20px clamp(18px, 3vw, 28px);
+  background: color-mix(in srgb, var(--lexique-surface, #fff) 94%, transparent);
+}
+.site-header h1 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: clamp(34px, 5vw, 54px);
+  letter-spacing: .16em;
+}
+.site-header .lx-brand-dog {
+  width: clamp(44px, 5vw, 64px);
+  height: clamp(44px, 5vw, 64px);
+}
+.site-header p { font-size: 12px; letter-spacing: .08em; }
+.learning-progress {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 180px));
+  justify-content: center;
+  gap: 0;
+  padding: 14px var(--lx-page-gutter);
+  background: color-mix(in srgb, var(--lexique-surface, #fff) 94%, transparent);
+}
+.progress-item {
+  width: auto;
+  min-width: 0;
+  padding: 7px 18px;
+  text-align: center;
+}
+.progress-item span { display: block; font-size: 10px; letter-spacing: .09em; }
+.progress-item strong { display: block; font-size: clamp(18px, 2vw, 23px); }
+.main-navigation {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: color-mix(in srgb, var(--lexique-surface, #fff) 92%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--lexique-border);
+}
+.main-navigation ul {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: clamp(10px, 2.3vw, 30px);
+  width: min(100%, var(--lx-content-width));
+  min-height: 58px;
+  margin: 0 auto;
+  padding: 0 var(--lx-page-gutter);
+  list-style: none;
+}
+.main-navigation a {
+  min-height: 58px;
+  padding: 0 2px;
+  font-size: 11px;
+  letter-spacing: .075em;
+  white-space: nowrap;
+}
+.main-content, .library-container, .import-container, .study-container,
+.exam-page, .statistics-main {
+  width: min(calc(100% - 2 * var(--lx-page-gutter)), var(--lx-content-width));
+  max-width: var(--lx-content-width);
+  margin-left: auto;
+  margin-right: auto;
+}
+.main-content { padding: clamp(28px, 4vw, 48px) 0 76px; }
+.library-container, .import-container { padding: clamp(26px, 4vw, 48px) 0 76px; }
+.study-container { padding: clamp(22px, 3vw, 38px) 0 72px; }
+.exam-page, .statistics-main { padding-top: clamp(24px, 4vw, 46px); padding-bottom: 72px; }
+h1, h2, h3, h4 { text-wrap: balance; }
+p { text-wrap: pretty; }
+.word-card, .daily-content-entry, .import-card, .study-setup, .study-complete,
+.study-flashcard, .settings-sidebar, .settings-content, .statistics-module,
+.distribution-item, .activity-grid > div, .plan-item, .vocabulary-card,
+.exam-collection-card, .exam-toolbar, .exam-path-aside, .exam-detail {
+  border-radius: var(--lx-radius-md);
+  box-shadow: var(--lx-card-shadow);
+}
+.word-card, .daily-content-entry, .import-card, .study-setup, .study-flashcard,
+.study-complete, .settings-content, .statistics-module, .distribution-item,
+.activity-grid > div, .plan-item, .vocabulary-card, .exam-collection-card {
+  border: 1px solid var(--lexique-border);
+}
+.word-card, .import-card, .statistics-module, .distribution-item,
+.activity-grid > div, .exam-collection-card {
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+.word-card:hover, .import-card:hover, .statistics-module:hover,
+.distribution-item:hover, .activity-grid > div:hover, .exam-collection-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--lx-card-shadow-hover);
+  border-color: color-mix(in srgb, var(--lexique-accent) 24%, var(--lexique-border));
+}
+button, input, select, textarea { font: inherit; }
+button, .primary-button, .secondary-button, .study-primary-button {
+  min-height: 42px;
+  border-radius: var(--lx-radius-sm);
+  font-weight: 650;
+}
+button:not(:disabled), a[href] { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible,
+textarea:focus-visible, [tabindex]:focus-visible {
+  outline: 3px solid var(--lx-focus-ring);
+  outline-offset: 3px;
+}
+input, select, textarea {
+  max-width: 100%;
+  border-radius: var(--lx-radius-sm);
+}
+input:not([type=checkbox]):not([type=radio]), select, textarea {
+  min-height: 44px;
+}
+.primary-button, .study-primary-button {
+  min-height: 48px;
+  padding: 12px 22px;
+  background: var(--lexique-accent);
+  color: #fff;
+  border: 1px solid transparent;
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--lexique-accent) 70%, #352744);
+  transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+}
+.primary-button:hover:not(:disabled), .study-primary-button:hover:not(:disabled) {
+  filter: brightness(1.04);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 color-mix(in srgb, var(--lexique-accent) 70%, #352744), 0 12px 22px rgba(35, 25, 55, .10);
+}
+.primary-button:active:not(:disabled), .study-primary-button:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--lexique-accent) 70%, #352744);
+}
+.secondary-button {
+  min-height: 42px;
+  padding: 10px 18px;
+  background: var(--lexique-surface);
+  border: 1px solid var(--lexique-border);
+}
+.library-layout { grid-template-columns: minmax(190px, 240px) minmax(0, 1fr); gap: clamp(22px, 4vw, 42px); }
+.library-sidebar { position: sticky; top: 82px; min-height: 0; padding-right: 18px; }
+.library-sidebar li { padding: 0; margin-bottom: 6px; }
+.library-sidebar li button {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 13px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.library-sidebar li.active button { background: var(--lexique-accent); color: #fff; }
+.library-search input { border-radius: 14px; }
+.word-row { gap: 18px; border-radius: 12px; margin: 7px 0; padding: 18px 20px; border: 1px solid var(--lexique-border); }
+.word-row:hover { transform: translateX(2px); }
+.settings-layout { gap: 22px; }
+.settings-sidebar { align-self: start; padding: 12px; }
+.settings-tab { width: 100%; min-height: 44px; border-radius: 10px; text-align: left; }
+.settings-content { min-width: 0; padding: clamp(20px, 3vw, 32px); }
+.setting-item { gap: 14px; }
+.study-launch-panel { min-width: 0; }
+.study-setup-controls { gap: 16px; }
+.study-field select { width: 100%; min-width: 0; }
+.lx-mascot-companion { width: 100%; }
+.lx-companion-bubble { max-width: 100%; line-height: 1.35; }
+.exam-hero { border-radius: var(--lx-radius-lg); overflow: hidden; }
+.exam-toolbar { margin-top: 24px; }
+.exam-catalog-layout { gap: 24px; }
+.exam-path-aside { align-self: start; }
+#exam-detail { margin-top: 28px; padding: clamp(18px, 3vw, 30px); }
+.statistics-section { margin-top: 28px; }
+.statistics-section-heading { margin-bottom: 16px; }
+.lx-click-paw { font-size: 22px; }
+body[data-theme=dark] {
+  background:
+    radial-gradient(ellipse at 8% 0%, color-mix(in srgb, var(--lexique-accent) 9%, transparent), transparent 34rem),
+    var(--lexique-page);
+}
+body[data-theme=dark] .main-navigation,
+body[data-theme=dark] .site-header,
+body[data-theme=dark] .learning-progress {
+  background: color-mix(in srgb, var(--lexique-surface) 94%, transparent);
+}
+@media (max-width: 900px) {
+  .main-navigation ul { justify-content: flex-start; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
+  .main-navigation ul::-webkit-scrollbar { height: 3px; }
+  .library-layout { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .library-sidebar { position: static; border-right: 0; border-bottom: 1px solid var(--lexique-border); padding: 0 0 14px; min-height: 0; }
+  .library-sidebar ul { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; }
+  .library-sidebar li { flex: 0 0 auto; margin: 0; }
+  .library-sidebar li button { width: auto; white-space: nowrap; }
+  .exam-catalog-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .site-header { padding: 20px 14px 16px; }
+  .site-header h1 { gap: 8px; font-size: 34px; letter-spacing: .12em; }
+  .site-header .lx-brand-dog { width: 42px; height: 42px; }
+  .site-header p { font-size: 10px; }
+  .learning-progress { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 10px 12px; }
+  .progress-item { width: auto; padding: 9px 8px; border-right: 0; }
+  .progress-item:nth-child(odd) { border-right: 1px solid var(--lexique-border); }
+  .progress-item:nth-child(-n+2) { border-bottom: 1px solid var(--lexique-border); }
+  .progress-item span { font-size: 9px; }
+  .progress-item strong { font-size: 18px; }
+  .main-navigation ul { min-height: 50px; gap: 18px; padding: 0 14px; }
+  .main-navigation a { min-height: 50px; font-size: 10px; }
+  .main-content, .library-container, .import-container, .study-container,
+  .exam-page, .statistics-main {
+    width: min(calc(100% - 28px), var(--lx-content-width));
+  }
+  .main-content { padding: 24px 0 52px; }
+  .library-container, .import-container { padding: 22px 0 52px; }
+  .study-container { padding: 20px 0 50px; }
+  .lx-mascot-companion { gap: 8px; padding: 7px 10px; min-height: 78px; }
+  .lx-companion-art { width: 68px; height: 68px; }
+  .lx-companion-bubble { padding: 9px 11px; font-size: 15px; }
+  .word-card, .daily-content-entry, .import-card, .study-setup,
+  .study-complete, .settings-content { padding: 18px; }
+  .word-row { align-items: flex-start; padding: 15px; }
+  .library-header { gap: 12px; align-items: flex-start; }
+  .library-header h2 { font-size: 22px; }
+  .study-choice-options { grid-template-columns: minmax(0, 1fr); }
+  .settings-layout { grid-template-columns: minmax(0, 1fr); }
+  .settings-sidebar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .settings-tab { padding: 8px 10px; font-size: 13px; }
+  .exam-hero { min-height: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
