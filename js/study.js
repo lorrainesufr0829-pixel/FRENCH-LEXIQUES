@@ -49,13 +49,10 @@
         ...(Array.isArray(word.categories) ? word.categories.map(item => item.name) : []),
         word.category
     ].filter(Boolean).map(String);
-<<<<<<< Updated upstream
     const cleanPronunciationWord = value => String(value ?? "")
         .replace(/[\u00A0\u202F]/g, " ")
         .replace(/[\u200B-\u200D\uFEFF]/g, "")
         .normalize("NFC").trim();
-=======
->>>>>>> Stashed changes
     const normalize = value => String(value || "").trim().toLocaleLowerCase()
         .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
         .replace(/[’']/g, "'").replace(/[^\p{L}\p{N}' -]/gu, "").replace(/\s+/g, " ");
@@ -80,7 +77,6 @@
         if (startButton) startButton.disabled = true;
         if (loadMessage) loadMessage.textContent = "Loading your personal vocabulary and review schedule…";
         try {
-<<<<<<< Updated upstream
             // Vocabulary and review schedules are independent reads. Start both
             // together so page readiness is not delayed by sequential round trips.
             const collectionMode = Boolean(sessionConfig?.collectionId);
@@ -113,27 +109,15 @@
 
             if (reviewResult.error) {
                 const error = reviewResult.error;
-=======
-            vocabulary = (await getVocabulary() || []).filter(word =>
-                String(word.word || "").trim() && String(word.meaning || "").trim()
-            );
-            try {
-                reviewStates = await getStudyReviewStates();
-                scheduleReady = true;
-            } catch (error) {
->>>>>>> Stashed changes
                 scheduleReady = false;
                 reviewStates = {};
                 console.warn("Spaced repetition schedule unavailable:", error);
                 if (loadMessage) loadMessage.textContent = error.message === "STUDY_REVIEW_TABLE_MISSING"
                     ? "Vocabulary loaded. Run the Supabase migration to activate long-term review scheduling."
                     : "Vocabulary loaded, but review schedules could not be retrieved.";
-<<<<<<< Updated upstream
             } else {
                 reviewStates = reviewResult.data || {};
                 scheduleReady = true;
-=======
->>>>>>> Stashed changes
             }
             if (categorySelect) {
                 populateCategories();
@@ -145,11 +129,7 @@
             if (loadMessage && scheduleReady) {
                 const due = vocabulary.filter(isDue).length;
                 loadMessage.textContent = vocabulary.length + " words available · " + due + " due for review";
-<<<<<<< Updated upstream
             } else if (loadMessage && !sessionConfig?.collectionId && !loadMessage.textContent.startsWith("Vocabulary loaded")) {
-=======
-            } else if (loadMessage && !loadMessage.textContent.startsWith("Vocabulary loaded")) {
->>>>>>> Stashed changes
                 loadMessage.textContent = vocabulary.length + " words available";
             }
         } catch (error) {
@@ -190,7 +170,6 @@
             window.location.replace("study.html");
             return;
         }
-<<<<<<< Updated upstream
         const collectionMode = Boolean(sessionConfig.collectionId);
         const category = sessionConfig.category || "all";
         const focus = sessionConfig.focus || "all";
@@ -198,14 +177,6 @@
         if (!collectionMode && focus === "due") filtered = filtered.filter(isDue);
         if (!collectionMode && focus === "new") filtered = filtered.filter(isNew);
         if (!collectionMode && focus === "weak") filtered = filtered.filter(isWeak);
-=======
-        const category = sessionConfig.category || "all";
-        const focus = sessionConfig.focus || "all";
-        let filtered = vocabulary.filter(word => category === "all" || wordCategories(word).some(name => name.toLowerCase() === category.toLowerCase()));
-        if (focus === "due") filtered = filtered.filter(isDue);
-        if (focus === "new") filtered = filtered.filter(isNew);
-        if (focus === "weak") filtered = filtered.filter(isWeak);
->>>>>>> Stashed changes
         if (getMode() === "choice") {
             filtered = filtered.filter(word => String(word.meaning || "").trim());
             const distinctMeanings = new Set(vocabulary.map(word => normalize(word.meaning)).filter(Boolean));
@@ -244,18 +215,12 @@
         sessionRatings = { again: 0, hard: 0, good: 0, easy: 0 };
         startedAt = Date.now();
 
-<<<<<<< Updated upstream
         $("session-category-label").textContent = collectionMode
             ? String(sessionConfig.collectionTitle || "EXAM COLLECTION").toUpperCase()
             : (category === "all" ? "ALL VOCABULARY" : category.toUpperCase());
         const modeNames = { flashcards: "Flashcards", choice: "Multiple choice", recall: "Active recall", listening: "Listening" };
         $("session-mode-title").textContent = modeNames[getMode()] || "Vocabulary practice";
         if (collectionMode && loadMessage) loadMessage.hidden = true;
-=======
-        $("session-category-label").textContent = (category === "all" ? "ALL VOCABULARY" : category.toUpperCase());
-        const modeNames = { flashcards: "Flashcards", choice: "Multiple choice", recall: "Active recall", listening: "Listening" };
-        $("session-mode-title").textContent = modeNames[getMode()] || "Vocabulary practice";
->>>>>>> Stashed changes
         if (setup) setup.hidden = true;
         complete.hidden = true;
         session.hidden = false;
@@ -304,12 +269,8 @@
             $("study-audio-btn").disabled = true;
             $("study-audio-btn").textContent = "Preparing audio…";
             renderChoices(mode);
-<<<<<<< Updated upstream
             prepareListeningAudio(cleanPronunciationWord(currentWord.word));
             prefetchNextListeningAudio();
-=======
-            prepareListeningAudio(String(currentWord.word || "").trim());
->>>>>>> Stashed changes
         }
         const position = Math.min(completedCount + 1, sessionTotal);
         $("study-progress-label").textContent = position + " / " + sessionTotal;
@@ -378,11 +339,7 @@
             }
 
             button.addEventListener("click", () => {
-<<<<<<< Updated upstream
-                if (button.disabled) return;
-=======
                 if (saving || button.disabled) return;
->>>>>>> Stashed changes
                 const correct = option.id === currentWord.id;
                 answerCount++;
                 if (correct) correctCount++;
@@ -463,7 +420,6 @@
         panel.hidden = false;
     }
 
-<<<<<<< Updated upstream
     const listeningAudioAssets = new Map();
 
     function getListeningAudioAsset(word) {
@@ -505,8 +461,6 @@
         });
     }
 
-=======
->>>>>>> Stashed changes
     async function prepareListeningAudio(word) {
         const requestId = ++listeningAudioRequest;
         const status = $("listening-audio-status");
@@ -518,7 +472,6 @@
         }
         button.disabled = true;
         button.textContent = "Preparing audio…";
-<<<<<<< Updated upstream
         status.textContent = "Preparing pronunciation…";
 
         try {
@@ -554,36 +507,6 @@
             };
 
             audio.oncanplay = markReady;
-=======
-        status.textContent = "Searching for an existing French pronunciation…";
-
-        try {
-            const { data, error } = await supabaseClient.functions.invoke(
-                "french-pronunciation",
-                { body: { word } }
-            );
-            if (requestId !== listeningAudioRequest) return;
-            if (error) throw error;
-            if (!data || typeof data.audioUrl !== "string" || !data.audioUrl) {
-                throw new Error(data?.error || "No pronunciation audio is available for this word.");
-            }
-
-            renderAudioAttribution(data);
-            const audio = new Audio();
-            listeningAudio = audio;
-            listeningAudioWord = word;
-            audio.preload = "auto";
-            audio.oncanplay = () => {
-                if (requestId !== listeningAudioRequest || listeningAudio !== audio) return;
-                listeningAudioReady = true;
-                button.disabled = false;
-                button.textContent = "Play pronunciation";
-                const humanRecording = String(data.source || "").includes("Wiktionnaire");
-                status.textContent = humanRecording
-                    ? "A recorded human pronunciation is ready. Tap to listen."
-                    : "Pronunciation audio is ready. Tap to listen.";
-            };
->>>>>>> Stashed changes
             audio.onended = () => {
                 if (requestId !== listeningAudioRequest || listeningAudio !== audio) return;
                 status.textContent = "Listen again or choose the word you heard.";
@@ -595,7 +518,6 @@
                 button.disabled = true;
                 status.textContent = "The audio file could not be loaded. Please check the Supabase Storage bucket.";
             };
-<<<<<<< Updated upstream
 
             if (audio.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) {
                 markReady();
@@ -604,10 +526,6 @@
                 // its src or calling load() a second time.
                 audio.load();
             }
-=======
-            audio.src = data.audioUrl;
-            audio.load();
->>>>>>> Stashed changes
         } catch (error) {
             if (requestId !== listeningAudioRequest) return;
             console.error("French pronunciation service unavailable:", error);
@@ -620,11 +538,7 @@
 
     function speakWord() {
         if (!currentWord || getMode() !== "listening") return;
-<<<<<<< Updated upstream
         const word = cleanPronunciationWord(currentWord.word);
-=======
-        const word = String(currentWord.word || "").trim();
->>>>>>> Stashed changes
         if (!word) return;
         const status = $("listening-audio-status");
         const button = $("study-audio-btn");
@@ -690,16 +604,11 @@
     }
 
     async function rateCard(rating) {
-<<<<<<< Updated upstream
-        if (!currentWord || !ratings.includes(rating)) return;
-=======
         if (!currentWord || saving || !ratings.includes(rating)) return;
->>>>>>> Stashed changes
         saving = true;
         const buttons = [...ratingPanel.querySelectorAll("[data-rating]")];
         buttons.forEach(button => button.disabled = true);
         const reviewed = currentWord;
-<<<<<<< Updated upstream
         const current = queue.shift();
         if (rating === "again" && current.retries < 1) {
             current.retries++;
@@ -737,31 +646,6 @@
                 feedback.textContent = message;
                 feedback.className = "study-feedback is-incorrect";
             }
-=======
-        try {
-            if (scheduleReady) {
-                const state = await saveSpacedRepetitionReview(reviewed, rating);
-                reviewStates[reviewed.id] = state;
-            }
-            await recordStudyReview(reviewed, rating);
-            sessionRatings[rating]++;
-            const current = queue.shift();
-            if (rating === "again" && current.retries < 1) {
-                current.retries++;
-                queue.push(current);
-            }
-            completedCount++;
-            currentWord = null;
-            if (typeof window.updateProgress === "function") await window.updateProgress();
-            renderCard();
-        } catch (error) {
-            console.error("Unable to save study review:", error);
-            const feedbackId = getMode() === "flashcards" ? "flashcard-feedback" : getMode() === "recall" ? "recall-feedback" : getMode() === "listening" ? "listening-feedback" : "choice-feedback";
-            $(feedbackId).textContent = error.message === "STUDY_REVIEW_TABLE_MISSING"
-                ? "Run the Supabase migration before using long-term review scheduling."
-                : "Could not save this review. Check your connection and try again.";
-            buttons.forEach(button => button.disabled = false);
->>>>>>> Stashed changes
         } finally {
             saving = false;
         }
@@ -775,13 +659,9 @@
         const elapsed = Math.max(1, Math.round((Date.now() - startedAt) / 60000));
         $("study-complete-summary").textContent =
             "Ratings: " + ratings.map(key => ratingLabels[key] + " " + sessionRatings[key]).join(" · ") +
-<<<<<<< Updated upstream
             (sessionConfig?.collectionId
                 ? ". This was a book-only session; your personal Library was not changed."
                 : (scheduleReady ? ". Your next reviews have been scheduled." : ". Run the database migration to save review schedules."));
-=======
-            (scheduleReady ? ". Your next reviews have been scheduled." : ". Run the database migration to save review schedules.");
->>>>>>> Stashed changes
         $("study-result-accuracy").textContent = accuracy === null ? "—" : accuracy + "%";
         $("study-result-reviewed").textContent = total;
         $("study-result-time").textContent = elapsed + "m";
@@ -792,11 +672,7 @@
         stopListeningAudio();
         session.hidden = true;
         complete.hidden = true;
-<<<<<<< Updated upstream
         window.location.href = sessionConfig?.collectionId ? "exam-collections.html" : "study.html";
-=======
-        window.location.href = "study.html";
->>>>>>> Stashed changes
     }
 
     if (startButton) startButton.addEventListener("click", startSession);

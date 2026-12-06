@@ -128,74 +128,6 @@
         return Object.prototype.hasOwnProperty.call(palettes, value) ? value : "green";
     }
 
-    const palettes = {
-        green: {
-            accent: "#247a52",
-            strong: "#1d6845",
-            soft: "#e8f3ec",
-            wash: "#f1f7f3"
-        },
-        blue: {
-            accent: "#326da8",
-            strong: "#285887",
-            soft: "#eaf1f8",
-            wash: "#f2f6fb"
-        },
-        purple: {
-            accent: "#7655a6",
-            strong: "#604487",
-            soft: "#f0ebf6",
-            wash: "#f7f4fa"
-        },
-        orange: {
-            accent: "#bd6b2c",
-            strong: "#985321",
-            soft: "#fbefe5",
-            wash: "#fdf7f1"
-        }
-    };
-
-    const themes = ["light", "dark"];
-
-    function normalize(value, aliases) {
-        const key = String(value || "").trim().toLowerCase();
-        return aliases[key] || key;
-    }
-
-    function getTheme() {
-        const aliases = {
-            light: "light",
-            clair: "light",
-            浅色: "light",
-            浅色模式: "light",
-            dark: "dark",
-            sombre: "dark",
-            深色: "dark",
-            深色模式: "dark"
-        };
-        const value = normalize(localStorage.getItem("lexique_theme"), aliases);
-        return themes.includes(value) ? value : "light";
-    }
-
-    function getAccent() {
-        const aliases = {
-            green: "green",
-            vert: "green",
-            vert: "green",
-            绿色: "green",
-            蓝色: "blue",
-            blue: "blue",
-            bleu: "blue",
-            purple: "purple",
-            violet: "purple",
-            紫色: "purple",
-            orange: "orange",
-            橙色: "orange"
-        };
-        const value = normalize(localStorage.getItem("lexique_accent"), aliases);
-        return Object.prototype.hasOwnProperty.call(palettes, value) ? value : "green";
-    }
-
     function applyPreferences() {
         const theme = getTheme();
         const accent = getAccent();
@@ -276,7 +208,6 @@
         localStorage.setItem("lexique_accent", accent);
         applyPreferences();
     });
-<<<<<<< Updated upstream
 
     [
         [englishFontSelect, "english"],
@@ -293,6 +224,4 @@
     document.addEventListener("change", event => {
         if (event.target?.id === "language-select") window.setTimeout(applyFonts, 0);
     });
-=======
->>>>>>> Stashed changes
 })();

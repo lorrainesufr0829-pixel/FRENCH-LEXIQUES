@@ -10,7 +10,6 @@ console.log("storage.js loaded");
 // Authentication context
 // =====================================
 
-<<<<<<< Updated upstream
 // Share one in-flight session lookup across all storage calls on this page.
 // getSession() reads the persisted Supabase session; unlike getUser(), it avoids
 // a separate Auth /user network request for every database helper.
@@ -39,17 +38,6 @@ async function getCurrentUserId() {
     }
 
     return currentUserIdPromise;
-=======
-async function getCurrentUserId() {
-    const { data, error } = await supabaseClient.auth.getUser();
-
-    if (error || !data?.user?.id) {
-        console.error("Unable to get authenticated user:", error);
-        return null;
-    }
-
-    return data.user.id;
->>>>>>> Stashed changes
 }
 
 // =====================================
