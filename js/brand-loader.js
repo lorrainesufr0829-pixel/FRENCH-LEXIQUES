@@ -29,6 +29,13 @@
     '</section>';
   document.body.appendChild(overlay);
 
+  // A short branded entrance on every fresh page load; the same overlay is reused for navigation.
+  let introPlaying = !reduceMotion;
+  if (introPlaying) {
+    document.body.classList.add('lx-is-entering');
+    overlay.classList.add('is-intro', 'is-visible');
+  }
+
   document.querySelectorAll('.lx-mascot-mark, .lx-loader-mascot').forEach(function (img) {
     img.src = mascot;
   });
@@ -88,6 +95,19 @@
     copy.textContent = phrases[0];
   }
 
+  function finishIntro() {
+    if (!introPlaying) return;
+    introPlaying = false;
+    overlay.classList.remove('is-visible', 'is-intro');
+    document.body.classList.remove('lx-is-entering');
+    stopPhrases();
+  }
+
+  if (introPlaying) {
+    startPhrases();
+    window.setTimeout(finishIntro, 1720);
+  }
+
   function show() {
     document.body.classList.add('lx-is-leaving');
     overlay.classList.add('is-visible');
@@ -119,10 +139,15 @@
     }, reduceMotion ? 0 : 420);
   });
 
-  window.addEventListener('pageshow', function () {
-    overlay.classList.remove('is-visible');
-    document.body.classList.remove('lx-is-leaving');
-    stopPhrases();
+  window.addEventListener('pageshow', function (event) {
+    // A bfcache restore should never leave the transition layer covering the page.
+    if (event.persisted) {
+      introPlaying = false;
+      overlay.classList.remove('is-visible', 'is-intro');
+      document.body.classList.remove('lx-is-entering');
+      document.body.classList.remove('lx-is-leaving');
+      stopPhrases();
+    }
     navigating = false;
   });
 
