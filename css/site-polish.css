@@ -250,3 +250,233 @@ body[data-theme=dark] .learning-progress {
   html { scroll-behavior: auto; }
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+
+/* =========================================
+   LEXIQUE — Lake green / goose-yellow editorial identity
+   Header treatment inspired by the supplied bold editorial layout.
+   The existing mascot asset remains the single source of character identity.
+========================================= */
+:root {
+  --lx-lake-deep: #123f39;
+  --lx-lake: #1f6559;
+  --lx-lake-mist: #e9f1ec;
+  --lx-goose: #f1d982;
+  --lx-goose-light: #fbf3d9;
+  --lx-paper: #f7f6ed;
+}
+body:not([data-theme="dark"]) {
+  --lexique-page: #f4f5ed;
+  --lexique-surface: #fffef8;
+  --lexique-surface-muted: #edf2e9;
+  --lexique-text: #20352f;
+  --lexique-muted: #687b70;
+  --lexique-border: #dce5d9;
+}
+.site-header {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-height: clamp(220px, 29vw, 340px);
+  padding: clamp(34px, 5vw, 64px) 24px clamp(30px, 4vw, 48px);
+  overflow: hidden;
+  color: #fff9e8;
+  text-align: center;
+  border: 0;
+  background:
+    radial-gradient(ellipse at 76% 34%, rgba(241,217,130,.16), transparent 29%),
+    radial-gradient(ellipse at 16% 100%, rgba(96,151,126,.22), transparent 42%),
+    linear-gradient(118deg, #102f2d 0%, #16483f 54%, #1d5b4d 100%);
+}
+.site-header::before,
+.site-header::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  border: 1px solid rgba(246,231,177,.17);
+  border-radius: 50%;
+}
+.site-header::before {
+  width: clamp(280px, 42vw, 560px);
+  aspect-ratio: 1;
+  right: -5%;
+  top: -72%;
+}
+.site-header::after {
+  width: clamp(210px, 30vw, 390px);
+  aspect-ratio: 1;
+  left: -7%;
+  bottom: -100%;
+  border-style: dashed;
+  opacity: .7;
+}
+.site-header .lx-brand-wordmark {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  width: max-content;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 4px 0;
+  color: #fff8e4;
+  font-family: "Arial Black", Inter, sans-serif;
+  font-size: clamp(62px, 11vw, 142px);
+  font-weight: 900;
+  line-height: .84;
+  letter-spacing: -.075em;
+  text-shadow:
+    0 2px 0 #d9d1b8,
+    0 4px 0 rgba(10,35,31,.7),
+    0 12px 22px rgba(0,0,0,.28);
+}
+.site-header .lx-brand-dog {
+  position: absolute;
+  z-index: 2;
+  left: -14%;
+  top: 50%;
+  width: clamp(104px, 16vw, 190px);
+  height: clamp(104px, 16vw, 190px);
+  object-fit: contain;
+  transform: translateY(-54%) rotate(-7deg);
+  filter:
+    drop-shadow(0 5px 0 rgba(7,35,31,.36))
+    drop-shadow(0 12px 12px rgba(0,0,0,.34))
+    drop-shadow(2px -2px 1px rgba(255,249,220,.26));
+}
+.site-header .lx-brand-wordmark::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: -4%;
+  bottom: -18px;
+  width: 44%;
+  height: 9px;
+  border-radius: 20px;
+  background: var(--lx-goose);
+  box-shadow: 0 3px 0 rgba(8,31,28,.35);
+}
+.site-header p {
+  margin: 22px 0 0;
+  color: #e8e6d0;
+  font-size: clamp(10px, 1.1vw, 13px);
+  font-weight: 650;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+}
+.learning-progress {
+  position: relative;
+  background: #fffef8;
+  border-bottom: 1px solid #dce5d9;
+}
+.progress-item strong { color: #1d5146; }
+.progress-item span { color: #78877b; }
+.main-navigation {
+  background: rgba(255,254,248,.94);
+  border-bottom: 1px solid #dce5d9;
+}
+.main-navigation a { color: #62766c; }
+.main-navigation a:hover,
+.main-navigation a[aria-current="page"] {
+  color: #1f6559;
+  border-bottom-color: var(--lx-goose);
+}
+.daily-goal-section {
+  background: linear-gradient(90deg, #eaf1e9, #fbf3d9 100%);
+  border-bottom: 1px solid #e4e2cb;
+}
+.primary-button, .study-primary-button {
+  background: #1f6559;
+  color: #fffdf2;
+  border-color: #1f6559;
+}
+.primary-button:hover:not(:disabled),
+.study-primary-button:hover:not(:disabled) {
+  background: #174d45;
+}
+.secondary-button {
+  background: #fffef8;
+  border-color: #d6e0d5;
+}
+.word-tag span, .word-meta span, .format-list div {
+  background: #edf3e9;
+  color: #286354;
+}
+.lx-mascot-companion {
+  border-color: rgba(31,101,89,.16);
+  background: linear-gradient(105deg, #f7f5e9, #fffef8 58%, #f4edcf);
+}
+.lx-companion-bubble {
+  border-color: rgba(31,101,89,.18);
+  background: #fffef8;
+  color: #28574b;
+  box-shadow: 0 4px 0 rgba(241,217,130,.35);
+}
+.lx-companion-bubble:before {
+  border-color: rgba(31,101,89,.18);
+  background: #fffef8;
+}
+body[data-theme="dark"] .site-header {
+  background:
+    radial-gradient(ellipse at 76% 34%, rgba(241,217,130,.12), transparent 29%),
+    linear-gradient(118deg, #0b2423 0%, #123a35 58%, #17483f 100%);
+}
+body[data-theme="dark"] .site-header .lx-brand-wordmark {
+  color: #fff4d3;
+  text-shadow: 0 2px 0 #a9a18b, 0 5px 0 rgba(0,0,0,.55), 0 14px 24px rgba(0,0,0,.38);
+}
+body[data-theme="dark"] .site-header p { color: #cbd8c9; }
+body[data-theme="dark"] .learning-progress,
+body[data-theme="dark"] .main-navigation {
+  background: rgba(29,42,37,.96);
+  border-color: #3a5045;
+}
+body[data-theme="dark"] .progress-item strong { color: #e8e8cf; }
+body[data-theme="dark"] .daily-goal-section {
+  background: linear-gradient(90deg, #203a32, #3d3a27);
+  border-color: #4a5540;
+}
+body[data-theme="dark"] .lx-mascot-companion {
+  border-color: rgba(241,217,130,.18);
+  background: linear-gradient(105deg, #233a32, #26352e 58%, #403c29);
+}
+body[data-theme="dark"] .lx-companion-bubble {
+  border-color: rgba(241,217,130,.22);
+  background: #263b33;
+  color: #f4e8bd;
+}
+body[data-theme="dark"] .lx-companion-bubble:before {
+  border-color: rgba(241,217,130,.22);
+  background: #263b33;
+}
+@media (max-width: 640px) {
+  .site-header {
+    min-height: 176px;
+    padding: 34px 18px 24px;
+  }
+  .site-header .lx-brand-wordmark {
+    font-size: clamp(52px, 16vw, 76px);
+    letter-spacing: -.08em;
+  }
+  .site-header .lx-brand-dog {
+    left: -18%;
+    width: clamp(76px, 23vw, 108px);
+    height: clamp(76px, 23vw, 108px);
+  }
+  .site-header .lx-brand-wordmark::after {
+    bottom: -12px;
+    height: 6px;
+  }
+  .site-header p {
+    max-width: 80%;
+    margin-top: 17px;
+    font-size: 9px;
+    letter-spacing: .14em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-header .lx-brand-dog { transform: translateY(-54%); }
+}
