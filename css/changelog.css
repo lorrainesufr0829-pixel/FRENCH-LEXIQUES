@@ -17,3 +17,17 @@
 .release-files{margin-top:14px;padding:12px;border-radius:12px;background:var(--lexique-surface-muted)}
 .release-commit{margin-top:12px;overflow-wrap:anywhere}
 @media(max-width:600px){.release-admin-heading{align-items:flex-start;flex-direction:column}.release-card-top{align-items:flex-start;flex-direction:column}}
+
+/* Editorial release-note review form */
+.release-guidelines{border-left:4px solid var(--lexique-accent);background:var(--lexique-surface)}
+.release-guidelines>p,.release-version-guide p{color:var(--lexique-muted)}
+.release-version-guide{padding:14px 16px;border-radius:12px;background:var(--lexique-surface-muted);margin:14px 0}
+.release-version-guide ul,.release-editorial-rules{padding-left:22px;color:var(--lexique-muted);line-height:1.75}
+.release-editorial-rules{margin:12px 0}
+.release-field-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.release-review-card label small{font-weight:400;color:var(--lexique-muted);line-height:1.5}
+.release-review-card input,.release-review-card textarea,.release-review-card select{box-sizing:border-box;padding:11px 12px;border:1px solid var(--lexique-border);border-radius:10px;background:var(--lexique-surface);color:inherit;font:inherit}
+.release-review-card textarea{resize:vertical;line-height:1.6}
+.release-review-card input:focus,.release-review-card textarea:focus,.release-review-card select:focus{outline:2px solid var(--lexique-accent);outline-offset:1px}
+.release-feedback{min-height:1.4em}
+@media(max-width:600px){.release-field-grid{grid-template-columns:1fr}}
