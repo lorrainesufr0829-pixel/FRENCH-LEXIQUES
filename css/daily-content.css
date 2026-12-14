@@ -32,3 +32,32 @@
 .daily-library-controls .daily-add-button{min-height:42px}
 .daily-add-status{margin-top:8px;font-size:13px}
 @media(max-width:600px){.daily-library-controls{flex-direction:column;align-items:stretch}.daily-library-controls label,.daily-library-controls .daily-add-button{width:100%}}
+
+
+/* Make the original French example unmistakably visible above its translation. */
+.daily-word-example .daily-example-french {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  margin: 3px 0 12px !important;
+  padding: 11px 14px;
+  border-left: 3px solid var(--lexique-accent, #527b62);
+  border-radius: 0 9px 9px 0;
+  background: var(--lexique-accent-soft, #edf3e9);
+  color: var(--lexique-text, #26382f) !important;
+  font-size: 15px !important;
+  font-weight: 600;
+  font-style: italic;
+  line-height: 1.75 !important;
+}
+.daily-word-example .daily-translation-label {
+  margin-top: 2px;
+}
+.daily-word-example .daily-example-translation {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  color: var(--lexique-muted, #68756d) !important;
+  font-size: 13px !important;
+  line-height: 1.65 !important;
+}
