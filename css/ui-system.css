@@ -637,3 +637,103 @@ body[data-theme="dark"] .lx-mascot-companion{
 @media(prefers-reduced-motion:reduce){
   .site-header .lx-brand-dog{animation:none}
 }
+
+
+/* SETTINGS PAGE — isolate the settings layout from the homepage editorial grid.
+   The homepage uses a two-column .main-content grid; settings must remain a
+   single page column containing its own sidebar/content grid. */
+.settings-page .main-content {
+  display: block !important;
+  width: min(calc(100% - 2 * var(--lx-gutter)), var(--lx-max));
+  max-width: var(--lx-max);
+  margin: 0 auto;
+  padding: clamp(28px, 4vw, 52px) 0 76px;
+}
+.settings-page .page-title {
+  display: block;
+  width: 100%;
+  margin: 0 0 28px;
+  text-align: center;
+}
+.settings-page .settings-layout {
+  display: grid !important;
+  grid-template-columns: minmax(220px, 260px) minmax(0, 1fr) !important;
+  align-items: start;
+  gap: clamp(18px, 2.4vw, 28px);
+  width: 100%;
+  min-width: 0;
+}
+.settings-page .settings-sidebar,
+.settings-page .settings-content,
+.settings-page .settings-panel {
+  min-width: 0;
+  max-width: 100%;
+}
+.settings-page .settings-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.settings-page .settings-tab {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.settings-page .settings-content {
+  width: 100%;
+  overflow: hidden;
+}
+.settings-page .setting-item {
+  min-width: 0;
+  gap: 16px;
+}
+.settings-page .setting-item > label {
+  min-width: 0;
+}
+.settings-page .setting-item select,
+.settings-page .setting-item input[type="number"] {
+  width: min(100%, 280px);
+  min-width: 0;
+}
+@media (max-width: 900px) {
+  .settings-page .main-content {
+    width: calc(100% - 32px);
+  }
+  .settings-page .settings-layout {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 18px;
+  }
+  .settings-page .settings-sidebar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .settings-page .settings-tab {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+  }
+}
+@media (max-width: 600px) {
+  .settings-page .main-content {
+    width: calc(100% - 24px);
+    padding-top: 24px;
+    padding-bottom: 48px;
+  }
+  .settings-page .settings-sidebar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .settings-page .settings-content {
+    padding: 20px 16px;
+  }
+  .settings-page .setting-item {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .settings-page .setting-item select,
+  .settings-page .setting-item input[type="number"] {
+    width: 100%;
+    max-width: none;
+  }
+}
