@@ -224,4 +224,34 @@
     document.addEventListener("change", event => {
         if (event.target?.id === "language-select") window.setTimeout(applyFonts, 0);
     });
+    
+    // Keep the About vocabulary total tied to the signed-in user's live library.
+    async function updateAboutVocabularyCount() {
+        const countNode = document.getElementById("settings-word-count");
+        if (!countNode) return;
+
+        if (typeof window.getVocabulary !== "function") {
+            countNode.textContent = "—";
+            return;
+        }
+
+        countNode.textContent = "Loading…";
+        try {
+            const words = await window.getVocabulary();
+            const count = Array.isArray(words) ? words.length : 0;
+            const language = window.lexiqueI18n?.getLanguage?.() || "en";
+            countNode.textContent = language === "zh"
+                ? `${count} 个单词`
+                : language === "fr"
+                    ? `${count} mots`
+                    : `${count} Words`;
+        } catch (error) {
+            console.error("Unable to load About vocabulary count:", error);
+            countNode.textContent = "—";
+        }
+    }
+
+    updateAboutVocabularyCount();
+    document.addEventListener("lexique:vocabulary-updated", updateAboutVocabularyCount);
+
 })();
