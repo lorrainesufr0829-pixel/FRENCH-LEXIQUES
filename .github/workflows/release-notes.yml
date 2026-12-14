@@ -13,8 +13,8 @@ jobs:
   create-draft:
     runs-on: ubuntu-latest
     env:
-      LEXIQUE_SUPABASE_URL: ${{ secrets.LEXIQUE_SUPABASE_URL }}
-      LEXIQUE_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.LEXIQUE_SUPABASE_SERVICE_ROLE_KEY }}
+      LEXIQUE_SUPABASE_URL: ${{ secrets.API }}
+      LEXIQUE_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.servicerole }}
     steps:
       - uses: actions/checkout@v4
       - name: Create pending release-note draft in Supabase
