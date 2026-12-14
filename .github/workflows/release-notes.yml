@@ -1,0 +1,27 @@
+name: Create release-note draft
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+      - '.github/workflows/release-notes.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  create-draft:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create pending release-note draft in Supabase
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_EVENT_BEFORE: ${{ github.event.before }}
+          GITHUB_EVENT_AFTER: ${{ github.event.after }}
+          GITHUB_ACTOR: ${{ github.actor }}
+          LEXIQUE_SUPABASE_URL: ${{ secrets.LEXIQUE_SUPABASE_URL }}
+          LEXIQUE_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.LEXIQUE_SUPABASE_SERVICE_ROLE_KEY }}
+        run: node .github/scripts/create-release-note-draft.mjs
