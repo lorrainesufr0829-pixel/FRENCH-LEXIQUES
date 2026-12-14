@@ -1,0 +1,19 @@
+.release-notes-intro{color:var(--lexique-muted);margin:-6px 0 20px}
+.release-notes-list{display:grid;gap:14px}
+.release-card,.release-review-card{padding:20px;border:1px solid var(--lexique-border);border-radius:16px;background:var(--lexique-surface);margin:12px 0}
+.release-card-top{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--lexique-muted);font-size:12px}
+.release-version,.release-state{display:inline-flex;padding:5px 10px;border-radius:999px;background:var(--lexique-accent-soft);color:var(--lexique-accent-strong,var(--lexique-accent));font-weight:800}
+.release-card h4{margin:12px 0 7px;font-size:20px}.release-card p{color:var(--lexique-muted)}
+.release-card ul,.release-files ul{margin:10px 0 10px 20px;color:var(--lexique-muted)}
+.release-card a,.release-commit a{font-weight:700}
+.release-empty{padding:28px;text-align:center;border:1px dashed var(--lexique-border);border-radius:16px;color:var(--lexique-muted)}
+.release-muted{color:var(--lexique-muted)}
+#release-notes-admin-link{margin-top:16px}
+.release-admin-heading{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.release-review-card label{display:grid;gap:6px;margin:12px 0;font-weight:700}
+.release-review-card input,.release-review-card textarea,.release-review-card select{width:100%}
+.release-admin-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.release-feedback{margin-top:10px;color:var(--lexique-accent);font-weight:700}
+.release-files{margin-top:14px;padding:12px;border-radius:12px;background:var(--lexique-surface-muted)}
+.release-commit{margin-top:12px;overflow-wrap:anywhere}
+@media(max-width:600px){.release-admin-heading{align-items:flex-start;flex-direction:column}.release-card-top{align-items:flex-start;flex-direction:column}}
