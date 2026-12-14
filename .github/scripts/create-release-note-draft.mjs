@@ -16,10 +16,11 @@ const paths = files.map(f=>f.filename).filter(p=>!p.startsWith("docs/") && !p.en
 if (!paths.length) { console.log("No website source changes; no release-note draft created."); process.exit(0); }
 const message = (commit.commit?.message || "Website update").split("\n")[0].slice(0,180);
 const lower = (message+" "+paths.join(" ")).toLowerCase();
-const changeType = /fix|bug|修复|错误/.test(lower) ? "fix"
-  : /feat|add|新增|功能/.test(lower) ? "feature"
-  : /content|词汇|reading|内容/.test(lower) ? "content"
-  : /style|ui|design|css|视觉|界面/.test(lower) ? "improvement" : "maintenance";
+// Keep generated values aligned with the release_notes database constraint.
+const changeType = /fix|bug|修复|错误/.test(lower) ? "fixed"
+  : /feat|add|新增|功能/.test(lower) ? "added"
+  : /content|词汇|reading|内容|style|ui|design|css|视觉|界面/.test(lower) ? "improved"
+  : /security|安全|auth|权限/.test(lower) ? "security" : "maintenance";
 const groups = [...new Set(paths.map(p=>p.split("/")[0]==="." ? "项目配置" : p.split("/")[0]))];
 const summary = "本次提交涉及网站代码变更，具体影响请管理员核对后发布。";
 const details = paths.slice(0,40).map(p=>({file:p,change:(files.find(f=>f.filename===p)?.status || "modified")}));
