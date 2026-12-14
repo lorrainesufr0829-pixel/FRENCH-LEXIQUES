@@ -12,9 +12,13 @@ permissions:
 jobs:
   create-draft:
     runs-on: ubuntu-latest
+    env:
+      LEXIQUE_SUPABASE_URL: ${{ secrets.LEXIQUE_SUPABASE_URL }}
+      LEXIQUE_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.LEXIQUE_SUPABASE_SERVICE_ROLE_KEY }}
     steps:
       - uses: actions/checkout@v4
       - name: Create pending release-note draft in Supabase
+        if: ${{ env.LEXIQUE_SUPABASE_URL != '' && env.LEXIQUE_SUPABASE_SERVICE_ROLE_KEY != '' }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
@@ -22,6 +26,4 @@ jobs:
           GITHUB_EVENT_BEFORE: ${{ github.event.before }}
           GITHUB_EVENT_AFTER: ${{ github.event.after }}
           GITHUB_ACTOR: ${{ github.actor }}
-          LEXIQUE_SUPABASE_URL: ${{ secrets.LEXIQUE_SUPABASE_URL }}
-          LEXIQUE_SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.LEXIQUE_SUPABASE_SERVICE_ROLE_KEY }}
         run: node .github/scripts/create-release-note-draft.mjs
