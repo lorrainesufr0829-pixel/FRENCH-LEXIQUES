@@ -122,7 +122,7 @@
       <h3 lang="fr">${escapeHtml(item.word)}</h3>
       <p class="daily-ipa">${escapeHtml(item.ipa)} <span>·</span> ${escapeHtml(item.pos[language])}</p>
       <div class="daily-word-detail"><span class="daily-field-label">${t.meaning}</span><p>${escapeHtml(item.meaning[language])}</p></div>
-      <div class="daily-word-example"><span class="daily-field-label">${t.example}</span><p lang="fr">${escapeHtml(item.example)}</p><p class="daily-example-translation">${escapeHtml(item.exampleMeaning[language])}</p></div>
+      <div class="daily-word-example"><span class="daily-field-label">${t.example} · FRANÇAIS</span><p class="daily-example-french" lang="fr">${escapeHtml(item.example)}</p><span class="daily-field-label daily-translation-label">${t.translation}</span><p class="daily-example-translation" lang="${language}">${escapeHtml(item.exampleMeaning[language])}</p></div>
       <div class="daily-card-actions"><button type="button" class="daily-text-button" data-speak-word="${escapeHtml(item.word)}">${t.play}</button></div>
       <div class="daily-library-controls">
         <label>${language === "zh" ? "词汇类别" : language === "fr" ? "Catégorie" : "Category"}
