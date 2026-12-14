@@ -1,8 +1,12 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Release Notes Admin · LEXIQUE</title>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>更新日志审核 · LEXIQUE</title>
 <link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/theme.css?v=20261128-fontfix1"><link rel="stylesheet" href="css/brand-ip.css?v=20261205-wordmark1"><link rel="stylesheet" href="css/site-polish.css?v=20261206-lake-goose2"><link rel="stylesheet" href="css/ui-system.css?v=20261214-settings-gridfix1"><link rel="stylesheet" href="css/changelog.css"></head>
-<body><header class="site-header"><h1>LEXIQUE</h1><p>Release Notes · Editorial Review</p></header><nav class="main-navigation"><ul><li><a href="settings.html">SETTINGS</a></li><li><a href="index.html">HOME</a></li></ul></nav>
-<main class="admin-page"><section class="admin-panel" id="changelog-gate"><h2>Administrator access</h2><p id="changelog-gate-message">Checking permissions…</p><a href="auth.html">Log in</a></section>
-<div id="changelog-workspace" hidden><section class="admin-panel"><div class="release-admin-heading"><div><h2>Pending review</h2><p>Automatically collected from website source changes. Check every statement against the actual commit before publishing.</p></div><button id="refresh-release-notes" class="secondary-button" type="button">Refresh</button></div><div id="pending-release-notes">Loading…</div></section>
-<section class="admin-panel"><h2>Published history</h2><div id="published-release-notes">Loading…</div></section></div></main>
+<body><header class="site-header"><h1>LEXIQUE</h1><p>更新日志 · 人工审核与发布</p></header><nav class="main-navigation"><ul><li><a href="settings.html">设置</a></li><li><a href="index.html">首页</a></li></ul></nav>
+<main class="admin-page"><section class="admin-panel" id="changelog-gate"><h2>管理员验证</h2><p id="changelog-gate-message">正在检查管理员权限……</p><a href="auth.html">登录</a></section>
+<div id="changelog-workspace" hidden>
+<section class="admin-panel release-guidelines"><h2>发布规范</h2><p>自动生成的草稿仅供核对，不是可直接发布的文案。请确认功能已经部署并测试，再填写面向学习者的说明。</p>
+<div class="release-version-guide"><strong>版本号：MAJOR.MINOR.PATCH</strong><ul><li><b>MAJOR</b>：重大架构或不兼容变更，例如 1.2.3 → 2.0.0。</li><li><b>MINOR</b>：新增用户可感知功能，例如 0.9.0 → 0.10.0。</li><li><b>PATCH</b>：问题修复或细节优化，例如 0.9.0 → 0.9.1。</li></ul><p>LEXIQUE 当前建议从 <code>0.9.0</code> Beta 起步；不必为每次 Git 提交单独增加版本号。一个正式版本可以包含多个提交。</p></div>
+<ul class="release-editorial-rules"><li>标题写用户能理解的变化，不写文件名或技术操作。</li><li>摘要用一至两句话说明变化及其用户价值。</li><li>详情每行写一项，采用“做了什么 + 影响模块 + 用户收益”。</li><li>不得夸大未完成或未经测试的功能，不得公开密钥、用户信息或内部配置。</li><li>纯文档、注释或内部维护变更通常不需要公开发布。</li><li>发布日期会在正式发布时自动记录。</li></ul></section>
+<section class="admin-panel"><div class="release-admin-heading"><div><h2>待审核草稿</h2><p>逐项核对 GitHub 提交证据，编辑公开文案后保存；只有通过校验并确认发布的记录才会对用户可见。</p></div><button id="refresh-release-notes" class="secondary-button" type="button">刷新记录</button></div><div id="pending-release-notes">正在加载……</div></section>
+<section class="admin-panel"><h2>已发布 / 已撤回记录</h2><div id="published-release-notes">正在加载……</div></section></div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/supabase.js"></script><script src="js/auth-nav.js"></script><script src="js/admin-changelog.js"></script><script src="js/brand-loader.js?v=20261205-mascot1"></script></body></html>
