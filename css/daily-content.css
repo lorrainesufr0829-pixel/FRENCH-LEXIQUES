@@ -35,7 +35,8 @@
 
 
 /* Make the original French example unmistakably visible above its translation. */
-.daily-word-example .daily-example-french {
+.daily-word-detail .daily-highlight-text,
+.daily-word-example .daily-highlight-text {
   display: block !important;
   visibility: visible !important;
   opacity: 1 !important;
