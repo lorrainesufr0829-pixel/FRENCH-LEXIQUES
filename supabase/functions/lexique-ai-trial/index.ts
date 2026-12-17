@@ -31,20 +31,14 @@ Deno.serve(async (req) => {
   if (!expectedAccess || !apiKey) return json({ error: "Server secrets are not configured." }, 503, origin);
 
   const suppliedAccess = req.headers.get("x-studio-access-token") || "";
-  if (suppliedAccess.length !== expectedAccess.length ||
-      !crypto.subtle.timingSafeEqual) {
-    // Constant-time comparison below avoids returning any secret information.
-    if (suppliedAccess !== expectedAccess) return json({ error: "Unauthorized." }, 401, origin);
-  } else {
-    const a = new TextEncoder().encode(suppliedAccess);
-    const b = new TextEncoder().encode(expectedAccess);
-    const digestA = await crypto.subtle.digest("SHA-256", a);
-    const digestB = await crypto.subtle.digest("SHA-256", b);
-    const da = new Uint8Array(digestA), db = new Uint8Array(digestB);
-    let diff = 0;
-    for (let i = 0; i < da.length; i++) diff |= da[i] ^ db[i];
-    if (diff !== 0) return json({ error: "Unauthorized." }, 401, origin);
-  }
+  const a = new TextEncoder().encode(suppliedAccess);
+  const b = new TextEncoder().encode(expectedAccess);
+  const digestA = await crypto.subtle.digest("SHA-256", a);
+  const digestB = await crypto.subtle.digest("SHA-256", b);
+  const da = new Uint8Array(digestA), db = new Uint8Array(digestB);
+  let diff = a.length ^ b.length;
+  for (let i = 0; i < da.length; i++) diff |= da[i] ^ db[i];
+  if (diff !== 0) return json({ error: "Unauthorized." }, 401, origin);
 
   const action = req.headers.get("x-studio-action") || "chat";
   if (action === "tags") return json({ models: [{ name: "qwen4-max" }] }, 200, origin);
