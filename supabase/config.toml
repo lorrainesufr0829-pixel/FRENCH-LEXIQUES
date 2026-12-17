@@ -2,3 +2,6 @@ project_id = "uccznppecrkdbgykrucx"
 
 [functions.french-pronunciation]
 verify_jwt = true
+
+[functions.lexique-ai-trial]
+verify_jwt = false
