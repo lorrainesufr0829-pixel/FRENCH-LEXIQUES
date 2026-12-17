@@ -59,7 +59,7 @@ Deno.serve(async (req) => {
       messages: safeMessages,
       stream: false,
       temperature: Number.isFinite(payload?.options?.temperature) ? payload.options.temperature : 0.2,
-      max_tokens: 1400
+      max_tokens: 2600
     };
     if (payload?.format === "json") upstreamBody.response_format = { type: "json_object" };
 
