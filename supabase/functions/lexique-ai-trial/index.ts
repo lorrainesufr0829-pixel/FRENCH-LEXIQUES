@@ -86,7 +86,8 @@ Deno.serve(async (req) => {
       message: { role: "assistant", content },
       done: true,
       prompt_eval_count: result?.usage?.prompt_tokens ?? 0,
-      eval_count: result?.usage?.completion_tokens ?? 0
+      eval_count: result?.usage?.completion_tokens ?? 0,
+      done_reason: result?.choices?.[0]?.finish_reason ?? null
     }, 200, origin);
   } catch (_error) {
     return json({ error: "Invalid request or upstream connection failure." }, 500, origin);
