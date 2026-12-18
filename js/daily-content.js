@@ -44,6 +44,9 @@
       level:"B2",topic:"Current affairs" }
   ];
 
+  // Personalized recommendation is resolved from the signed-in learner data.
+  let featuredWord = null;
+
   // Daily Reading is loaded from Supabase.
   let article = null;
   const listening = {
@@ -113,12 +116,13 @@
   };
 
   function renderWord(language) {
-    const item = words[dateIndex()];
+    const item = featuredWord || words[dateIndex()];
     const t = copy[language];
     const root = document.getElementById("daily-featured-word");
     if (!root) return;
     root.innerHTML = `
       <div class="daily-word-topline"><span class="daily-pill">${escapeHtml(item.level)}</span><span class="daily-topic">${escapeHtml(item.topic)}</span></div>
+      ${item.recommendationReason ? `<p class="daily-recommendation-reason">${escapeHtml(item.recommendationReason[language] || item.recommendationReason.zh)}</p>` : ""}
       <h3 lang="fr">${escapeHtml(item.word)}</h3>
       <p class="daily-ipa">${escapeHtml(item.ipa)} <span>·</span> ${escapeHtml(item.pos[language])}</p>
       <div class="daily-word-detail"><span class="daily-field-label">${t.meaning}</span><p class="daily-highlight-text">${escapeHtml(item.meaning[language])}</p></div>
@@ -251,6 +255,50 @@
     renderEditorial("daily-listening-entry", listening, "listening", language);
   }
 
+  async function loadPersonalizedWord() {
+    featuredWord = null;
+    if (!window.supabaseClient) { render(); return; }
+    try {
+      const { data: sessionData, error: sessionError } = await window.supabaseClient.auth.getSession();
+      const user = sessionData?.session?.user;
+      if (sessionError || !user) { render(); return; }
+      const [vocabularyResult, reviewResult] = await Promise.all([
+        window.supabaseClient.from("vocabulary").select("id,word,meaning,is_mastered").eq("user_id", user.id).eq("is_mastered", false),
+        window.supabaseClient.from("vocabulary_review_state").select("vocabulary_id,due_at,ease_factor,lapses").eq("user_id", user.id)
+      ]);
+      if (vocabularyResult.error) throw vocabularyResult.error;
+      if (reviewResult.error && !["42P01","PGRST205"].includes(reviewResult.error.code)) throw reviewResult.error;
+      const now = Date.now();
+      const states = new Map((reviewResult.data || []).map(state => [state.vocabulary_id, state]));
+      const weakWords = (vocabularyResult.data || []).map(word => {
+        const state = states.get(word.id);
+        if (!state) return null;
+        const dueTime = new Date(state.due_at).getTime();
+        const overdueDays = Number.isFinite(dueTime) ? Math.max(0, (now - dueTime) / 86400000) : 0;
+        const ease = Number(state.ease_factor || 2.5);
+        const lapses = Number(state.lapses || 0);
+        const due = Number.isFinite(dueTime) && dueTime <= now;
+        if (!due && lapses === 0 && ease >= 2.3) return null;
+        return { word, score: (due ? 5 : 0) + Math.min(overdueDays, 30) * 0.15 + lapses * 2 + Math.max(0, 2.5 - ease) * 3 };
+      }).filter(Boolean).sort((a,b) => b.score - a.score);
+      // Two days prioritize a learner's weak word; the third returns to the shared editorial pool.
+      if (weakWords.length && dateIndex() % 3 !== 0) {
+        const selected = weakWords[0].word;
+        const meaning = selected.meaning || "";
+        featuredWord = { word: selected.word, ipa: "", pos: {en:"",fr:"",zh:""},
+          meaning: {en:meaning,fr:meaning,zh:meaning}, example: "", exampleMeaning: {en:"",fr:"",zh:""},
+          level: "REVIEW", topic: "Your vocabulary",
+          recommendationReason: { zh: "根据你的复习记录推荐：这个词值得再巩固一次。", en: "Selected from your review history: this word needs another pass.", fr: "Choisi selon votre historique : ce mot mérite une nouvelle révision." }
+        };
+      } else {
+        featuredWord = { ...words[dateIndex()], recommendationReason: { zh: "平台精选新词：帮助你持续拓展 B2–C1 词汇。", en: "Editorial pick: expand your B2–C1 vocabulary.", fr: "Sélection éditoriale : enrichissez votre vocabulaire B2–C1." }};
+      }
+    } catch (error) {
+      console.error("Personalized daily word selection failed; using editorial pool:", error);
+      featuredWord = null;
+    }
+    render();
+  }
   async function loadDailyReading() {
     if (!window.supabaseClient) { render(); return; }
     const result = await window.supabaseClient.from("daily_readings").select("id,title,title_en,title_zh,published_at,level,topic,summary_zh,source_name").eq("status","published").order("published_at",{ascending:false}).limit(1);
@@ -259,7 +307,12 @@
     else article=null;
     render();
   }
-  document.addEventListener("DOMContentLoaded", loadDailyReading);
+  document.addEventListener("DOMContentLoaded", () => { loadPersonalizedWord(); loadDailyReading(); });
+  if (window.supabaseClient?.auth?.onAuthStateChange) {
+    window.supabaseClient.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "TOKEN_REFRESHED") loadPersonalizedWord();
+    });
+  }
   document.addEventListener("change", event => {
     if (event.target?.id === "language-select") setTimeout(render, 0);
   });
