@@ -1,7 +1,7 @@
 /* LEXIQUE AI — authenticated floating assistant */
 (function(){
   if(window.__lexiqueAiAssistantLoaded)return;window.__lexiqueAiAssistantLoaded=true;
-  const endpoint="https://uccznppecrkdbgykrucx.supabase.co/functions/v1/lexique-ai-trial";
+  const endpoint=(window.LEXIQUE_SUPABASE_URL||"https://uccznppecrkdbgykrucx.supabase.co")+"/functions/v1/lexique-ai-trial";
   const storagePrefix="lexique-ai-assistant:";
   let currentUser=null,sessionToken="",messages=[],busy=false;
   const $=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
@@ -11,7 +11,7 @@
   async function getSession(){if(!window.supabaseClient)return null;const {data,error}=await window.supabaseClient.auth.getSession();if(error)throw error;return data?.session||null;}
   async function request(action,body,token){
     const auth=await getSession();if(!auth?.access_token)throw new Error("请先登录 LEXIQUE 账户。");
-    const headers={"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+auth.access_token,"x-studio-action":action};
+    const headers={"Content-Type":"application/json","apikey":window.LEXIQUE_SUPABASE_KEY,"Authorization":"Bearer "+auth.access_token,"x-studio-action":action};
     if(token)headers["x-studio-session-token"]=token;
     const response=await fetch(endpoint,{method:"POST",headers,body:JSON.stringify(body||{})});
     const data=await response.json().catch(()=>({}));
