@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Account | LEXIQUE</title>
+    <title>账户登录与注册 | LEXIQUE</title>
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/theme.css">
     <style>
@@ -32,23 +32,23 @@
 <body>
     <header class="site-header">
         <h1>LEXIQUE</h1>
-        <p>French Vocabulary Learning Platform</p>
+        <p>法语词汇学习平台</p>
     </header>
 
     <main class="auth-page">
         <section class="auth-panel">
-            <h2>Welcome to LEXIQUE</h2>
-            <p>Sign in to access your personal vocabulary library and learning progress.</p>
+            <h2>欢迎使用 LEXIQUE</h2>
+            <p>登录后即可访问个人词库、学习记录与进度。</p>
 
-            <div class="auth-tabs" role="tablist" aria-label="Account actions">
-                <button class="auth-tab active" type="button" data-auth-tab="login">Log in</button>
-                <button class="auth-tab" type="button" data-auth-tab="signup">Sign up</button>
+            <div class="auth-tabs" role="tablist" aria-label="账户操作">
+                <button class="auth-tab active" type="button" data-auth-tab="login">登录</button>
+                <button class="auth-tab" type="button" data-auth-tab="signup">注册</button>
             </div>
 
             <form class="auth-form active" id="login-form">
-                <label for="login-email">Email</label>
+                <label for="login-email">邮箱</label>
                 <input id="login-email" type="email" autocomplete="email" required>
-                <label for="login-password">Password</label>
+                <label for="login-password">密码</label>
                 <input id="login-password" type="password" autocomplete="current-password" required>
                 <button class="auth-submit" type="submit">Log in</button>
                 <a class="auth-forgot" href="#" id="forgot-password">Forgot password?</a>
@@ -59,13 +59,13 @@
                 <input id="signup-email" type="email" autocomplete="email" required>
                 <label for="signup-password">Password</label>
                 <input id="signup-password" type="password" autocomplete="new-password" minlength="6" required>
-                <button class="auth-submit" type="submit">Create account</button>
+                <button class="auth-submit" type="submit">创建账户</button>
             </form>
-            <button class="auth-resend" type="button" id="resend-confirmation">Resend confirmation email</button>
+            <button class="auth-resend" type="button" id="resend-confirmation">重新发送验证邮件</button>
 
             <p class="auth-message" id="auth-message" role="status" aria-live="polite"></p>
         </section>
-        <a class="auth-back" href="index.html">← Back to Home</a>
+        <a class="auth-back" href="index.html">← 返回首页</a>
     </main>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -91,6 +91,22 @@
         }
 
 
+        function translateAuthError(message) {
+            const text = String(message || "");
+            const rules = [
+                [/Invalid login credentials/i, "邮箱或密码错误，请检查后重试。"],
+                [/Email not confirmed/i, "邮箱尚未验证，请先完成邮箱验证。"],
+                [/User already registered/i, "该邮箱已注册，请直接登录。"],
+                [/Password should be at least 6 characters/i, "密码至少需要 6 个字符。"],
+                [/Unable to validate email address/i, "邮箱地址格式无效，请检查后重试。"],
+                [/Email rate limit exceeded/i, "邮件发送过于频繁，请稍后再试。"],
+                [/Signup is disabled/i, "当前暂不开放注册，请联系管理员。"],
+                [/Network request failed|Failed to fetch/i, "网络连接失败，请检查网络后重试。"]
+            ];
+            const match = rules.find(([pattern]) => pattern.test(text));
+            return match ? match[1] : (text || "操作失败，请稍后重试。");
+        }
+
         function showMessage(text, isError = false) {
             message.textContent = text;
             message.style.color = isError ? "#c0392b" : "var(--lexique-accent, #1d8f5a)";
@@ -101,7 +117,7 @@
         function hideResend() { resendButton.classList.remove("visible"); }
 
         if (new URLSearchParams(window.location.search).get("confirmed") === "1") {
-            showMessage("Your email has been confirmed. You can now sign in.");
+            showMessage("邮箱已验证成功，现在可以登录。");
         }
 
         tabButtons.forEach(button => {
@@ -117,15 +133,15 @@
             event.preventDefault();
             const email = document.getElementById("login-email").value;
             const password = document.getElementById("login-password").value;
-            showMessage("Signing in...");
+            showMessage("正在登录…");
             const { error } = await window.lexiqueAuth.signIn(email, password);
             if (error) {
-                showMessage(error.message, true);
+                showMessage(translateAuthError(error.message), true);
                 if (/email not confirmed/i.test(error.message || "")) offerResend();
                 return;
             }
             hideResend();
-            showMessage("Login successful. Redirecting...");
+            showMessage("登录成功，正在跳转…");
             redirectAfterAuth();
         });
 
@@ -133,47 +149,47 @@
             event.preventDefault();
             const email = document.getElementById("signup-email").value;
             const password = document.getElementById("signup-password").value;
-            showMessage("Creating your account...");
+            showMessage("正在创建账户…");
             const { data, error } = await window.lexiqueAuth.signUp(email, password);
             if (error) {
-                showMessage(error.message, true);
+                showMessage(translateAuthError(error.message), true);
                 return;
             }
             if (data.session) {
-                showMessage("Account created. Redirecting...");
+                showMessage("账户创建成功，正在跳转…");
                 window.location.href = "index.html";
             } else {
                 document.getElementById("login-email").value = email;
-                showMessage("Account created. Check your inbox and spam folder, then open the confirmation link. If the link has expired, resend the email below.");
+                showMessage("账户创建成功。请检查收件箱及垃圾邮件文件夹，并点击验证邮件中的链接完成验证。如果链接已过期，可点击下方按钮重新发送。");
                 offerResend();
             }
         });
 
         resendButton.addEventListener("click", async () => {
             const email = (document.getElementById("login-email").value || document.getElementById("signup-email").value).trim();
-            if (!email) { showMessage("Enter your email address first.", true); return; }
+            if (!email) { showMessage("请先输入邮箱地址。", true); return; }
             resendButton.disabled = true;
-            showMessage("Sending a new confirmation email...");
+            showMessage("正在重新发送验证邮件…");
             const { error } = await window.lexiqueAuth.resendConfirmation(email);
             resendButton.disabled = false;
-            if (error) { showMessage(error.message, true); return; }
-            showMessage("A new confirmation email has been requested. Check your inbox and spam folder.");
+            if (error) { showMessage(translateAuthError(error.message), true); return; }
+            showMessage("验证邮件已重新发送，请检查收件箱及垃圾邮件文件夹。");
         });
 
         document.getElementById("forgot-password").addEventListener("click", async event => {
             event.preventDefault();
             const email = document.getElementById("login-email").value.trim();
             if (!email) {
-                showMessage("Enter your email address first, then select Forgot password.", true);
+                showMessage("请先输入邮箱地址，再点击“忘记密码”。", true);
                 return;
             }
-            showMessage("Sending password reset email...");
+            showMessage("正在发送密码重置邮件…");
             const { error } = await window.lexiqueAuth.resetPassword(email);
             if (error) {
-                showMessage(error.message, true);
+                showMessage(translateAuthError(error.message), true);
                 return;
             }
-            showMessage("If an account exists for this address, a password reset email has been sent.");
+            showMessage("如果该邮箱对应的账户存在，密码重置邮件将发送至该邮箱。");
         });
     </script>
 <script src="js/brand-loader.js?v=20261205-mascot1"></script>
