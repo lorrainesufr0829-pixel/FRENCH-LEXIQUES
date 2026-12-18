@@ -62,3 +62,16 @@
   font-size: 13px !important;
   line-height: 1.65 !important;
 }
+
+
+/* Personalized recommendation rationale */
+.daily-recommendation-reason {
+  margin: 10px 0 16px;
+  padding: 10px 13px;
+  border-left: 3px solid var(--lexique-accent, #4f9276);
+  border-radius: 0 8px 8px 0;
+  background: var(--lexique-soft, rgba(79,146,118,.08));
+  color: var(--lexique-muted, #66736d);
+  font-size: 13px;
+  line-height: 1.55;
+}
