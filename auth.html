@@ -149,7 +149,18 @@
             }
         });
 
-        resendButton.addEventListener("click", async () => {\n            const email = (document.getElementById("login-email").value || document.getElementById("signup-email").value).trim();\n            if (!email) { showMessage("Enter your email address first.", true); return; }\n            resendButton.disabled = true;\n            showMessage("Sending a new confirmation email...");\n            const { error } = await window.lexiqueAuth.resendConfirmation(email);\n            resendButton.disabled = false;\n            if (error) { showMessage(error.message, true); return; }\n            showMessage("A new confirmation email has been requested. Check your inbox and spam folder.");\n        });\n\n        document.getElementById("forgot-password").addEventListener("click", async event => {
+        resendButton.addEventListener("click", async () => {
+            const email = (document.getElementById("login-email").value || document.getElementById("signup-email").value).trim();
+            if (!email) { showMessage("Enter your email address first.", true); return; }
+            resendButton.disabled = true;
+            showMessage("Sending a new confirmation email...");
+            const { error } = await window.lexiqueAuth.resendConfirmation(email);
+            resendButton.disabled = false;
+            if (error) { showMessage(error.message, true); return; }
+            showMessage("A new confirmation email has been requested. Check your inbox and spam folder.");
+        });
+
+        document.getElementById("forgot-password").addEventListener("click", async event => {
             event.preventDefault();
             const email = document.getElementById("login-email").value.trim();
             if (!email) {
