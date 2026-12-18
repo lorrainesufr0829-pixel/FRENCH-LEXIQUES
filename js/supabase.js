@@ -42,7 +42,17 @@ window.lexiqueAuth = {
             email: email.trim(),
             password,
             options: {
-                emailRedirectTo: "https://lorrainesufr0829-pixel.github.io/FRENCH-LEXIQUES/index.html"
+                emailRedirectTo: "https://lorrainesufr0829-pixel.github.io/FRENCH-LEXIQUES/auth-callback.html"
+            }
+        });
+    },
+
+    async resendConfirmation(email) {
+        return await supabaseClient.auth.resend({
+            type: "signup",
+            email: email.trim(),
+            options: {
+                emailRedirectTo: "https://lorrainesufr0829-pixel.github.io/FRENCH-LEXIQUES/auth-callback.html"
             }
         });
     },
