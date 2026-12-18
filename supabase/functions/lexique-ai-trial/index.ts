@@ -77,11 +77,12 @@ async function admin(req: Request) {
 }
 async function authenticatedUser(req: Request) {
   const authorization=req.headers.get("authorization")||"";
-  if(!authorization.startsWith("Bearer ")||!base()||!service()) return null;
-  const response=await fetch(base()+"/auth/v1/user",{headers:{apikey:service(),Authorization:authorization}});
+  const apiKey=req.headers.get("apikey")||"";
+  if(!authorization.startsWith("Bearer ")||!apiKey||!base()||!service()) return null;
+  const response=await fetch(base()+"/auth/v1/user",{headers:{apikey:apiKey,Authorization:authorization}});
   if(!response.ok) return null;
   const user=await response.json().catch(()=>null);
-  return user?.id?{id:String(user.id),authorization}:null;
+  return user?.id?{id:String(user.id),authorization,apiKey}:null;
 }
 async function session(req: Request,row: any,userId: string) {
   const secret=Deno.env.get("LEXIQUE_AI_SESSION_SECRET")||"";
@@ -92,19 +93,19 @@ async function clientFingerprint(req: Request) {
   const address=(req.headers.get("cf-connecting-ip")||req.headers.get("x-real-ip")||req.headers.get("x-forwarded-for")||"unknown").split(",")[0].trim();
   return b64(await sha256(address||"unknown"));
 }
-async function userRows(path: string,authorization: string) {
-  const response=await fetch(base()+"/rest/v1/"+path,{headers:{apikey:service(),Authorization:authorization}});
+async function userRows(path: string,user: {authorization:string;apiKey:string}) {
+  const response=await fetch(base()+"/rest/v1/"+path,{headers:{apikey:user.apiKey,Authorization:user.authorization}});
   if(!response.ok) throw new Error("无法在当前用户权限下读取学习数据（"+response.status+"）。");
   return await response.json();
 }
-async function learningContext(user: {id:string;authorization:string}) {
+async function learningContext(user: {id:string;authorization:string;apiKey:string}) {
   // All learning-data reads use the user's own JWT, never the service-role bearer.
   // Existing RLS policies remain the final row-level security boundary.
   const uid=encodeURIComponent(user.id);
   const [vocabulary,progress,review]=await Promise.all([
-    userRows("vocabulary?select=word,meaning,category,level,is_mastered,last_reviewed_date&user_id=eq."+uid+"&order=created_at.desc&limit=60",user.authorization),
-    userRows("user_progress?select=learned_today,reviewed_today,streak,mastered_words,daily_goal,last_study_date&user_id=eq."+uid+"&limit=1",user.authorization),
-    userRows("vocabulary_review_state?select=due_at,interval_days,repetitions,lapses,last_rating&user_id=eq."+uid+"&order=due_at.asc&limit=30",user.authorization)
+    userRows("vocabulary?select=word,meaning,category,level,is_mastered,last_reviewed_date&user_id=eq."+uid+"&order=created_at.desc&limit=60",user),
+    userRows("user_progress?select=learned_today,reviewed_today,streak,mastered_words,daily_goal,last_study_date&user_id=eq."+uid+"&limit=1",user),
+    userRows("vocabulary_review_state?select=due_at,interval_days,repetitions,lapses,last_rating&user_id=eq."+uid+"&order=due_at.asc&limit=30",user)
   ]);
   const mastered=vocabulary.filter((v:any)=>v.is_mastered).length;
   const due=review.filter((r:any)=>new Date(r.due_at).getTime()<=Date.now()).length;
