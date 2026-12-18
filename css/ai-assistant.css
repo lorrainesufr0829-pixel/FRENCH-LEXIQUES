@@ -1,0 +1,38 @@
+/* LEXIQUE AI floating assistant */
+#lx-ai-launcher{position:fixed;right:24px;bottom:24px;z-index:10040;width:64px;height:64px;border:0;border-radius:22px;background:linear-gradient(145deg,#f2e8bf,#e2d49e);color:#31594c;box-shadow:0 9px 28px #203d302b, inset 0 1px 0 #fff9;display:grid;place-items:center;cursor:pointer;transition:transform .2s,box-shadow .2s}
+#lx-ai-launcher:hover{transform:translateY(-4px) rotate(-4deg);box-shadow:0 14px 34px #203d3040}
+#lx-ai-launcher .lx-ai-paw{font-size:31px;line-height:1}
+#lx-ai-launcher .lx-ai-pulse{position:absolute;inset:-5px;border:1px solid #9eae86;border-radius:25px;animation:lx-ai-pulse 2.8s ease-out infinite;pointer-events:none}
+@keyframes lx-ai-pulse{0%{transform:scale(.92);opacity:.65}100%{transform:scale(1.28);opacity:0}}
+#lx-ai-panel{position:fixed;z-index:10050;top:0;right:0;width:min(420px,calc(100vw - 24px));height:100dvh;background:var(--lexique-surface,#fff);color:var(--lexique-text,#26352d);box-shadow:-18px 0 55px #172d2226;border-left:1px solid var(--lexique-border,#dfe7df);display:flex;flex-direction:column;transform:translateX(105%);transition:transform .28s cubic-bezier(.2,.75,.2,1);font-family:inherit}
+#lx-ai-panel.is-open{transform:translateX(0)}
+#lx-ai-panel *{box-sizing:border-box}
+.lx-ai-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 18px;background:#173f38;color:#fff;flex:0 0 auto}
+.lx-ai-brand{display:flex;align-items:center;gap:11px;min-width:0}
+.lx-ai-mark{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:#e9dca9;color:#31594c;font-size:23px}
+.lx-ai-title{font-size:15px;font-weight:750;letter-spacing:.02em}
+.lx-ai-subtitle{font-size:11px;color:#d0e0d5;margin-top:3px}
+.lx-ai-close{border:0;background:#ffffff18;color:white;border-radius:10px;width:36px;height:36px;font-size:22px;cursor:pointer}
+.lx-ai-content{padding:17px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:14px}
+.lx-ai-welcome{padding:15px;border-radius:15px;background:#eaf1e9;color:#31594c;line-height:1.65;font-size:13px}
+.lx-ai-welcome strong{display:block;font-size:16px;margin-bottom:4px;color:#173f38}
+.lx-ai-field{display:flex;flex-direction:column;gap:7px}
+.lx-ai-field label{font-size:12px;font-weight:700}
+.lx-ai-field input,.lx-ai-composer textarea{width:100%;border:1px solid var(--lexique-border,#d9e1d8);border-radius:11px;padding:12px 13px;background:var(--lexique-card,#fff);color:inherit;font:inherit;font-size:14px;outline:none}
+.lx-ai-field input:focus,.lx-ai-composer textarea:focus{border-color:#668b70;box-shadow:0 0 0 3px #668b701a}
+.lx-ai-primary{border:0;border-radius:11px;background:#315f4e;color:#fff;padding:12px 15px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;min-height:44px}
+.lx-ai-primary:disabled{opacity:.55;cursor:wait}
+.lx-ai-note,.lx-ai-status{font-size:11px;color:var(--lexique-muted,#77847b);line-height:1.55}
+.lx-ai-suggestions{display:flex;flex-wrap:wrap;gap:7px}
+.lx-ai-suggestions button{border:1px solid #d8e2d7;border-radius:20px;background:transparent;color:inherit;padding:8px 10px;font:inherit;font-size:11px;cursor:pointer}
+.lx-ai-messages{display:flex;flex-direction:column;gap:10px}
+.lx-ai-message{max-width:94%;padding:11px 13px;border-radius:14px;font-size:13px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.lx-ai-message.user{align-self:flex-end;background:#eaf1e9;color:#294d3d;border-bottom-right-radius:5px}
+.lx-ai-message.assistant{align-self:flex-start;background:var(--lexique-card,#f5f6f1);border:1px solid var(--lexique-border,#e3e8df);border-bottom-left-radius:5px}
+.lx-ai-composer{display:flex;flex-direction:column;gap:8px;padding:13px 16px calc(13px + env(safe-area-inset-bottom));border-top:1px solid var(--lexique-border,#e2e7df);background:var(--lexique-surface,#fff)}
+.lx-ai-composer textarea{resize:vertical;min-height:76px;max-height:150px}
+.lx-ai-compose-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.lx-ai-compose-row .lx-ai-note{max-width:65%}
+#lx-ai-backdrop{display:none}
+@media(max-width:700px){#lx-ai-launcher{right:17px;bottom:calc(17px + env(safe-area-inset-bottom));width:59px;height:59px;border-radius:20px}#lx-ai-panel{width:100vw;max-width:none;border:0}#lx-ai-panel .lx-ai-head{padding-top:calc(14px + env(safe-area-inset-top))}#lx-ai-panel .lx-ai-content{padding:15px}}
+@media(prefers-reduced-motion:reduce){#lx-ai-launcher .lx-ai-pulse{animation:none}#lx-ai-panel,#lx-ai-launcher{transition:none}}
