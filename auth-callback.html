@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Confirming email | LEXIQUE</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/brand-ip.css?v=20261204-loader2">
+  <link rel="stylesheet" href="css/site-polish.css?v=20261206-lake-goose2">
+  <link rel="stylesheet" href="css/ui-system.css?v=20261218-readable-type1">
+  <style>
+    .callback-panel { max-width: 520px; margin: 70px auto; padding: 32px; border: 1px solid var(--lexique-border, #ddd); border-radius: 12px; background: var(--lexique-surface, #fff); }
+    .callback-panel p { line-height: 1.65; }
+    .callback-link { display: inline-block; margin-top: 14px; color: var(--lexique-accent, #1d8f5a); }
+    @media (max-width: 560px) { .callback-panel { margin: 32px 16px; padding: 24px; } }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <h1>LEXIQUE</h1>
+    <p>French Vocabulary Learning Platform</p>
+  </header>
+  <main class="callback-panel" aria-live="polite">
+    <h2 id="callback-title">Confirming your email…</h2>
+    <p id="callback-message">Please keep this page open while we verify your email address.</p>
+    <a id="callback-link" class="callback-link" href="auth.html" hidden>Return to sign in</a>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/supabase.js"></script>
+  <script>
+    (async function () {
+      const title = document.getElementById("callback-title");
+      const message = document.getElementById("callback-message");
+      const link = document.getElementById("callback-link");
+      const params = new URLSearchParams(window.location.search);
+      const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+      const authError = params.get("error_description") || hashParams.get("error_description") || params.get("error") || hashParams.get("error");
+
+      function showError(detail) {
+        title.textContent = "Email confirmation could not be completed";
+        message.textContent = detail || "The confirmation link may have expired or already been used. Return to sign in and request a new confirmation email.";
+        link.hidden = false;
+      }
+
+      if (authError) {
+        history.replaceState({}, document.title, window.location.pathname);
+        showError(authError.replace(/\+/g, " "));
+        return;
+      }
+
+      try {
+        let result;
+        const tokenHash = params.get("token_hash");
+        const type = params.get("type") || "signup";
+
+        if (tokenHash) {
+          result = await window.supabaseClient.auth.verifyOtp({ token_hash: tokenHash, type });
+        } else {
+          // Supabase JS v2 automatically exchanges PKCE callback codes during client initialization.
+          // getSession waits for that initialization to finish.
+          result = await window.lexiqueAuth.getSession();
+          if (!result.error && !result.data?.session && params.get("code")) {
+            result = await window.supabaseClient.auth.exchangeCodeForSession(params.get("code"));
+          }
+        }
+
+        history.replaceState({}, document.title, window.location.pathname);
+        if (result.error) {
+          showError(result.error.message);
+          return;
+        }
+
+        const session = result.data?.session;
+        if (session?.user) {
+          title.textContent = "Email confirmed successfully";
+          message.textContent = "Your email address is verified. You are now signed in and will be redirected to LEXIQUE.";
+          window.location.replace("index.html");
+          return;
+        }
+
+        title.textContent = "Email confirmed";
+        message.textContent = "Your email address has been verified. You can now sign in to LEXIQUE.";
+        link.hidden = false;
+      } catch (error) {
+        console.error("LEXIQUE email confirmation callback failed:", error);
+        history.replaceState({}, document.title, window.location.pathname);
+        showError(error?.message || "An unexpected error occurred while confirming your email.");
+      }
+    })();
+  </script>
+</body>
+</html>
