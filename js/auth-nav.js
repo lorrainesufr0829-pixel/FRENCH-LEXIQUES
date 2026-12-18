@@ -40,6 +40,11 @@
             examAdminLink.href = "admin-exam-collections.html";
             examAdminLink.textContent = "EXAM COLLECTIONS ADMIN";
             accountControl.insertBefore(examAdminLink, accountControl.querySelector(".account-logout"));
+            const aiAccessLink = document.createElement("a");
+            aiAccessLink.className = "account-login";
+            aiAccessLink.href = "admin-ai-access.html";
+            aiAccessLink.textContent = "AI ACCESS SETTINGS";
+            accountControl.insertBefore(aiAccessLink, accountControl.querySelector(".account-logout"));
         }
         accountControl.querySelector(".account-logout").addEventListener("click", async () => {
             const button = accountControl.querySelector(".account-logout");
