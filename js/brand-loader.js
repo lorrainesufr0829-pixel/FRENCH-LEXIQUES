@@ -42,8 +42,8 @@
     window.setTimeout(function () { paw.remove(); }, 720);
   }, true);
 
-  // Page-specific mascot companion. Eager + high priority prevents it being
-  // deprioritized behind below-the-fold content; normal navigation is untouched.
+  // Page-specific mascot companion. Load eagerly only when it is near the
+  // initial viewport; let native lazy-loading defer below-the-fold artwork.
   const pagePath = window.location.pathname.toLowerCase();
   const companionPages = [
     { match: '/library.html', host: '.library-container', image: 'assets/mascot-thinking.webp', alt: 'LEXIQUE mascot thinking', message: 'Let’s explore your words.' },
@@ -61,23 +61,57 @@
     const host = document.querySelector(config.host);
     if (host) {
       const imageUrl = new URL(config.image, document.baseURI).href;
-      const preload = document.createElement('link');
-      preload.rel = 'preload';
-      preload.as = 'image';
-      preload.href = imageUrl;
-      preload.fetchPriority = 'high';
-      document.head.appendChild(preload);
-
       const companion = document.createElement('aside');
       companion.className = 'lx-mascot-companion';
       companion.setAttribute('aria-label', 'LEXIQUE mascot');
-      companion.innerHTML =
-        '<div class="lx-companion-art">' +
-          '<img src="' + imageUrl + '" alt="' + config.alt + '" loading="eager" decoding="async" fetchpriority="high">' +
-          '<span class="lx-companion-spark" aria-hidden="true">✦</span>' +
-        '</div>' +
-        '<div class="lx-companion-bubble" aria-hidden="true"><span>' + config.message + '</span><i>🐾</i></div>';
+
+      const art = document.createElement('div');
+      art.className = 'lx-companion-art';
+
+      const img = document.createElement('img');
+      img.src = imageUrl;
+      img.alt = config.alt;
+      img.decoding = 'async';
+
+      const spark = document.createElement('span');
+      spark.className = 'lx-companion-spark';
+      spark.setAttribute('aria-hidden', 'true');
+      spark.textContent = '✦';
+      art.appendChild(img);
+      art.appendChild(spark);
+
+      const bubble = document.createElement('div');
+      bubble.className = 'lx-companion-bubble';
+      bubble.setAttribute('aria-hidden', 'true');
+      const message = document.createElement('span');
+      message.textContent = config.message;
+      const paw = document.createElement('i');
+      paw.textContent = '🐾';
+      bubble.appendChild(message);
+      bubble.appendChild(paw);
+
+      companion.appendChild(art);
+      companion.appendChild(bubble);
       host.insertBefore(companion, host.firstChild);
+
+      // The companion is normally near the top of each page. Keep it eager
+      // only if it can contribute to the first viewport; otherwise defer it.
+      const rect = companion.getBoundingClientRect();
+      const isNearViewport = rect.bottom >= 0 &&
+        rect.top <= (window.innerHeight || document.documentElement.clientHeight) + 200;
+
+      img.loading = isNearViewport ? 'eager' : 'lazy';
+      if (isNearViewport) {
+        img.fetchPriority = 'high';
+        const preload = document.createElement('link');
+        preload.rel = 'preload';
+        preload.as = 'image';
+        preload.href = imageUrl;
+        preload.fetchPriority = 'high';
+        document.head.appendChild(preload);
+      } else {
+        img.fetchPriority = 'low';
+      }
     }
   }
 })();
