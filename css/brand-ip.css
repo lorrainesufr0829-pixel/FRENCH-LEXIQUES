@@ -288,3 +288,22 @@ body[data-theme="dark"] .lx-page-loader.is-intro .lx-loader-footnote{color:#94aa
   body.lx-is-entering .admin-page,
   body.lx-is-entering .auth-page{animation:none!important;opacity:1!important;transform:none!important}
 }
+
+
+/* 2026-12-18: remove full-screen page transitions and entrance animation.
+   Mascot branding remains visible as a static image. */
+.lx-page-loader{display:none!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important;transition:none!important}
+body.lx-is-leaving main,body.lx-is-leaving .learning-progress,body.lx-is-leaving .main-navigation{filter:none!important}
+body.lx-is-entering .site-header,
+body.lx-is-entering .learning-progress,
+body.lx-is-entering .main-navigation,
+body.lx-is-entering main,
+body.lx-is-entering .library-container,
+body.lx-is-entering .import-container,
+body.lx-is-entering .study-container,
+body.lx-is-entering .exam-page,
+body.lx-is-entering .statistics-main,
+body.lx-is-entering .reading-page,
+body.lx-is-entering .admin-page,
+body.lx-is-entering .auth-page{animation:none!important;opacity:1!important;transform:none!important}
+.lx-loader-mascot,.lx-loader-track:after,.lx-loader-sparkle,.lx-intro-art,.lx-companion-spark{animation:none!important}
