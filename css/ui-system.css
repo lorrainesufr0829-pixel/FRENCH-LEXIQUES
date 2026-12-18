@@ -853,3 +853,28 @@ html[lang^="zh"] .page-title p {
   word-spacing: .06em !important;
   line-height: 1.9 !important;
 }
+
+
+/* Navigation interaction: keep label color unchanged; theme color belongs to underline only. */
+.main-navigation a,
+.main-navigation a:hover,
+.main-navigation a:focus,
+.main-navigation a:focus-visible,
+.main-navigation a[aria-current="page"],
+.main-navigation a.active {
+  color: inherit !important;
+  border-bottom: 0 !important;
+  transform: none !important;
+}
+.main-navigation a::after {
+  background: var(--lexique-accent, var(--lx-lake, #286b5b)) !important;
+  transform: scaleX(0);
+  transition: transform .2s ease, background-color .2s ease;
+}
+.main-navigation a:hover::after,
+.main-navigation a:focus-visible::after,
+.main-navigation a[aria-current="page"]::after,
+.main-navigation a.active::after {
+  background: var(--lexique-accent, var(--lx-lake, #286b5b)) !important;
+  transform: scaleX(1);
+}
