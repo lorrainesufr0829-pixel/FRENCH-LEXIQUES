@@ -888,3 +888,132 @@ body[data-theme="dark"] .main-navigation a[aria-current="page"],
 body[data-theme="dark"] .main-navigation a.active {
   color: #c1d0c4 !important;
 }
+
+
+/* Global color lift: brighter surfaces, clearer text hierarchy, stronger component separation. */
+body:not([data-theme="dark"]) {
+  --lx-paper: #fffdf7;
+  --lx-cream: #ffffff;
+  --lx-sage: #edf4e9;
+  --lx-line: #cbd9ce;
+  --lx-ink: #19372e;
+  --lx-muted-ink: #53685d;
+  --lexique-page: #fffdf7;
+  --lexique-surface: #ffffff;
+  --lexique-surface-muted: #edf4e9;
+  --lexique-text: #19372e;
+  --lexique-muted: #53685d;
+  --lexique-border: #cbd9ce;
+  background:
+    radial-gradient(ellipse at 7% 0%, rgba(207,229,205,.52), transparent 35rem),
+    radial-gradient(ellipse at 96% 12%, rgba(244,220,145,.22), transparent 30rem),
+    #fffdf7 !important;
+  color: #19372e;
+}
+body:not([data-theme="dark"]) .main-navigation,
+body:not([data-theme="dark"]) .learning-progress {
+  background: rgba(255,255,255,.98);
+  border-color: #cbd9ce;
+  box-shadow: 0 5px 18px rgba(28,67,49,.055);
+}
+body:not([data-theme="dark"]) .word-card,
+body:not([data-theme="dark"]) .daily-content-entry,
+body:not([data-theme="dark"]) .import-card,
+body:not([data-theme="dark"]) .study-setup,
+body:not([data-theme="dark"]) .study-complete,
+body:not([data-theme="dark"]) .study-flashcard,
+body:not([data-theme="dark"]) .settings-sidebar,
+body:not([data-theme="dark"]) .settings-content,
+body:not([data-theme="dark"]) .statistics-module,
+body:not([data-theme="dark"]) .distribution-item,
+body:not([data-theme="dark"]) .activity-grid > div,
+body:not([data-theme="dark"]) .plan-item,
+body:not([data-theme="dark"]) .vocabulary-card,
+body:not([data-theme="dark"]) .exam-collection-card,
+body:not([data-theme="dark"]) .auth-panel,
+body:not([data-theme="dark"]) .admin-panel {
+  background-color: #ffffff;
+  border-color: #cbd9ce;
+  box-shadow: 0 8px 26px rgba(29,67,49,.075);
+}
+body:not([data-theme="dark"]) .site-header {
+  box-shadow: 0 12px 30px rgba(20,58,52,.17);
+}
+body:not([data-theme="dark"]) .main-content,
+body:not([data-theme="dark"]) .library-container,
+body:not([data-theme="dark"]) .import-container,
+body:not([data-theme="dark"]) .study-container {
+  color: #19372e;
+}
+body:not([data-theme="dark"]) :is(.muted,.small,.helper-text,.form-hint,.muted-text,.progress-item span,.site-header p) {
+  color: #53685d;
+}
+body:not([data-theme="dark"]) input:not([type="checkbox"]):not([type="radio"]),
+body:not([data-theme="dark"]) select,
+body:not([data-theme="dark"]) textarea {
+  background: #ffffff;
+  color: #19372e;
+  border-color: #b9cbbd;
+}
+body:not([data-theme="dark"]) input::placeholder,
+body:not([data-theme="dark"]) textarea::placeholder {
+  color: #687b70;
+  opacity: 1;
+}
+body[data-theme="dark"] {
+  --lx-line: #526b5d;
+  --lx-forest: #e6f1e8;
+  --lx-ink: #f0f5ed;
+  --lx-muted-ink: #c0d0c3;
+  --lexique-page: #20372f;
+  --lexique-surface: #2b463b;
+  --lexique-surface-muted: #344f42;
+  --lexique-text: #f0f5ed;
+  --lexique-muted: #c0d0c3;
+  --lexique-border: #526b5d;
+  background:
+    radial-gradient(ellipse at 8% 0%, rgba(91,153,117,.20), transparent 36rem),
+    #20372f !important;
+  color: #f0f5ed;
+}
+body[data-theme="dark"] .main-navigation,
+body[data-theme="dark"] .learning-progress {
+  background: rgba(43,70,59,.98);
+  border-color: #526b5d;
+}
+body[data-theme="dark"] .word-card,
+body[data-theme="dark"] .daily-content-entry,
+body[data-theme="dark"] .import-card,
+body[data-theme="dark"] .study-setup,
+body[data-theme="dark"] .study-complete,
+body[data-theme="dark"] .study-flashcard,
+body[data-theme="dark"] .settings-sidebar,
+body[data-theme="dark"] .settings-content,
+body[data-theme="dark"] .statistics-module,
+body[data-theme="dark"] .distribution-item,
+body[data-theme="dark"] .activity-grid > div,
+body[data-theme="dark"] .plan-item,
+body[data-theme="dark"] .vocabulary-card,
+body[data-theme="dark"] .exam-collection-card,
+body[data-theme="dark"] .auth-panel,
+body[data-theme="dark"] .admin-panel {
+  background-color: #2b463b;
+  border-color: #526b5d;
+  color: #f0f5ed;
+  box-shadow: 0 9px 28px rgba(0,0,0,.20);
+}
+body[data-theme="dark"] :is(.muted,.small,.helper-text,.form-hint,.muted-text,.progress-item span) {
+  color: #c0d0c3;
+}
+body[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]),
+body[data-theme="dark"] select,
+body[data-theme="dark"] textarea {
+  background: #20372f;
+  color: #f0f5ed;
+  border-color: #627f6d;
+}
+body[data-theme="dark"] input::placeholder,
+body[data-theme="dark"] textarea::placeholder {
+  color: #b3c6b8;
+  opacity: 1;
+}
