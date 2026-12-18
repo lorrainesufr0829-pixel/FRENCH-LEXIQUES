@@ -21,6 +21,8 @@ const supabaseClient = window.supabase.createClient(
 );
 
 window.supabaseClient = supabaseClient;
+window.LEXIQUE_SUPABASE_URL = SUPABASE_URL;
+window.LEXIQUE_SUPABASE_KEY = SUPABASE_KEY;
 
 // =====================================
 // Authentication Helpers

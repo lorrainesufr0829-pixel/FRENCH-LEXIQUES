@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 访问管理 | LEXIQUE</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/brand-ip.css">
+<link rel="stylesheet" href="css/site-polish.css">
+<link rel="stylesheet" href="css/ui-system.css">
+<style>
+.ai-access-page{width:min(760px,calc(100% - 32px));margin:34px auto 70px}.ai-access-card{background:var(--lexique-surface,#fff);border:1px solid var(--lexique-border,#dce5dc);border-radius:18px;padding:clamp(20px,4vw,34px);box-shadow:0 12px 35px #203d3010}.ai-access-card h2{color:var(--lexique-primary,#315f4e);margin-bottom:8px}.ai-access-card p{line-height:1.7;color:var(--lexique-muted,#728078)}.ai-access-field{display:grid;gap:7px;margin:18px 0}.ai-access-field label{font-weight:650;font-size:13px}.ai-access-field input{width:100%;padding:12px 14px;border:1px solid var(--lexique-border,#d9e1d8);border-radius:10px;background:var(--lexique-card,#fff);color:inherit;font:inherit}.ai-access-actions{display:flex;flex-wrap:wrap;gap:10px}.ai-access-actions button{border:0;border-radius:10px;background:#315f4e;color:#fff;padding:11px 16px;font:inherit;font-weight:650;cursor:pointer}.ai-access-status{min-height:24px;margin-top:16px;font-size:13px}.ai-access-status.error{color:#b43c36}.ai-access-status.success{color:#35754f}
+</style>
+</head>
+<body>
+<header class="site-header"><h1>LEXIQUE</h1><p>AI ACCESS CONTROL</p></header>
+<main class="ai-access-page">
+<section class="ai-access-card">
+<p class="daily-content-eyebrow">ADMINISTRATOR SETTINGS</p>
+<h2>AI 专属访问管理</h2>
+<p>这里设置的是学习者进入 AI 智能体时使用的共享口令，不是 LEXIQUE 邮箱登录密码，也不是服务器 Session Secret。</p>
+<div id="ai-access-denied" hidden><p>此页面仅允许 LEXIQUE 管理员账户使用。</p><a href="index.html">返回首页</a></div>
+<div id="ai-access-workspace" hidden>
+<div class="ai-access-field"><label for="admin-token">管理员服务口令</label><input id="admin-token" type="password" autocomplete="off" placeholder="输入 Function Secret：LEXIQUE_AI_ACCESS_TOKEN"></div>
+<div class="ai-access-actions"><button id="check-status" type="button">检查当前配置</button></div>
+<hr style="border:0;border-top:1px solid var(--lexique-border,#e1e7df);margin:24px 0">
+<div class="ai-access-field"><label for="shared-password">新的 AI 专属口令（至少 12 位）</label><input id="shared-password" type="password" autocomplete="new-password" minlength="12" placeholder="设置供 AI 使用者输入的口令"></div>
+<div class="ai-access-actions"><button id="save-password" type="button">设置 / 更新 AI 口令</button></div>
+<p class="ai-access-status" id="ai-access-status" role="status" aria-live="polite"></p>
+<p class="daily-content-status">更新口令会立即使所有旧 AI 会话失效。普通 LEXIQUE 登录账户不受影响。请勿在公共设备保存管理员服务口令。</p>
+</div>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase.js"></script>
+<script src="js/auth-nav.js"></script>
+<script src="js/admin-ai-access.js"></script>
+<script src="js/brand-loader.js"></script>
+</body>
+</html>
