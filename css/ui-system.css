@@ -834,3 +834,22 @@ html[lang="zh-CN"] .page-title p{
   letter-spacing:.045em !important;
   line-height:1.8 !important;
 }
+
+
+/* CJK page-title spacing: target the actual heading and subtitle elements. */
+html:lang(zh) .page-title h2,
+html:lang(zh-CN) .page-title h2,
+html[lang^="zh"] .page-title h2,
+html:lang(zh) .page-title h1,
+html:lang(zh-CN) .page-title h1,
+html[lang^="zh"] .page-title h1 {
+  letter-spacing: .18em !important;
+  word-spacing: .12em !important;
+}
+html:lang(zh) .page-title p,
+html:lang(zh-CN) .page-title p,
+html[lang^="zh"] .page-title p {
+  letter-spacing: .08em !important;
+  word-spacing: .06em !important;
+  line-height: 1.9 !important;
+}
