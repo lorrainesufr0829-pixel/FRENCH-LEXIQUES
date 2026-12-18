@@ -24,8 +24,17 @@ const skillGuideByTask = {
 function cors(origin: string | null) {
   return {"Access-Control-Allow-Origin":origin&&allowedOrigins.has(origin)?origin:"null","Access-Control-Allow-Headers":"content-type, x-studio-action, x-studio-admin-token, x-studio-access-token, x-studio-session-token, apikey, authorization","Access-Control-Allow-Methods":"POST, OPTIONS","Vary":"Origin"};
 }
-function json(body: unknown,status=200,origin: string|null=null) {
-  return new Response(JSON.stringify(body),{status,headers:{...cors(origin),"Content-Type":"application/json","Cache-Control":"no-store"}});
+function json(body: unknown,status=200,origin: string|null=null,extraHeaders: Record<string,string>={}) {
+  return new Response(JSON.stringify(body),{status,headers:{...cors(origin),"Content-Type":"application/json","Cache-Control":"no-store",...extraHeaders}});
+}
+async function rateLimit(scope: string,identifier: string,limit: number,windowSeconds: number) {
+  const key=b64(await sha256("lexique-ai-v1:"+scope+":"+identifier));
+  const rows=await db("rpc/lexique_ai_consume_rate_limit",{method:"POST",body:JSON.stringify({p_bucket_key:key,p_limit:limit,p_window_seconds:windowSeconds})});
+  const result=Array.isArray(rows)?rows[0]:rows;
+  return {allowed:!!result?.allowed,retryAfter:Math.max(1,Number(result?.retry_after_seconds)||1),count:Number(result?.request_count)||0};
+}
+function rateLimited(origin: string|null,retryAfter: number,message="请求过于频繁，请稍后重试。") {
+  return json({error:message,retry_after_seconds:retryAfter},429,origin,{"Retry-After":String(retryAfter)});
 }
 function b64(bytes: Uint8Array) { return btoa(String.fromCharCode(...bytes)).replaceAll("+","-").replaceAll("/","_").replace(/=+$/,""); }
 function unb64(value: string) {
@@ -141,16 +150,12 @@ Deno.serve(async req=>{
       const password=String(payload?.password||"").slice(0,256);
       if(password.length<8) return json({error:"AI 专属口令至少需要 8 个字符。"},400,origin);
       const fingerprint=await clientFingerprint(req);
-      const cutoff=new Date(Date.now()-15*60*1000).toISOString();
-      const cleanupBefore=new Date(Date.now()-24*60*60*1000).toISOString();
-      await db("lexique_ai_access_attempts?attempted_at=lt."+encodeURIComponent(cleanupBefore),{method:"DELETE",headers:{"Prefer":"return=minimal"}});
-      const attempts=await db("lexique_ai_access_attempts?ip_hash=eq."+encodeURIComponent(fingerprint)+"&attempted_at=gte."+encodeURIComponent(cutoff)+"&select=id");
-      if(attempts.length>=10) return json({error:"尝试次数过多，请 15 分钟后再试。"},429,origin);
+      const attemptLimit=await rateLimit("password-verify-ip",fingerprint,10,900);
+      if(!attemptLimit.allowed) return rateLimited(origin,attemptLimit.retryAfter,"尝试次数过多，请 15 分钟后再试。");
       const row=await control();
       if(!row) return json({error:"管理员尚未设置 AI 专属口令。"},503,origin);
       const actual=await derive(password,unb64(row.password_salt));
       if(!equal(actual,unb64(row.password_hash))) {
-        await db("lexique_ai_access_attempts",{method:"POST",body:JSON.stringify({ip_hash:fingerprint})});
         return json({error:"AI 专属口令不正确。"},401,origin);
       }
       const secret=Deno.env.get("LEXIQUE_AI_SESSION_SECRET")||"";
@@ -160,7 +165,14 @@ Deno.serve(async req=>{
       return json({token,expires_in:7*DAY},200,origin);
     }
     if(action==="admin-status"||action==="set-password"||action==="tags"||action==="skill-source") {
+      const fingerprint=await clientFingerprint(req);
+      const authLimit=await rateLimit("admin-auth-ip",fingerprint,20,900);
+      if(!authLimit.allowed) return rateLimited(origin,authLimit.retryAfter,"管理员验证请求过于频繁，请 15 分钟后再试。");
       if(!await admin(req)) return json({error:"Unauthorized administrator."},401,origin);
+      const endpointLimit=action==="set-password"
+        ? await rateLimit("admin-set-password-ip",fingerprint,5,900)
+        : await rateLimit("admin-endpoint-ip:"+action,fingerprint,30,60);
+      if(!endpointLimit.allowed) return rateLimited(origin,endpointLimit.retryAfter,"管理员操作过于频繁，请稍后重试。");
       if(action==="admin-status") {
         const row=await control();
         return json({configured:!!row,updated_at:row?.updated_at||null},200,origin);
@@ -193,6 +205,18 @@ Deno.serve(async req=>{
     if(!isAdmin&&!user) return json({error:"请先登录 LEXIQUE 账户。"},401,origin);
     const row=await control();
     if(!isAdmin&&(!row||!await session(req,row,user!.id))) return json({error:"AI 会话已过期或与当前账户不匹配，请重新验证口令。"},401,origin);
+    const fingerprint=await clientFingerprint(req);
+    if(isAdmin) {
+      const adminChatLimit=await rateLimit("admin-chat-ip",fingerprint,20,60);
+      if(!adminChatLimit.allowed) return rateLimited(origin,adminChatLimit.retryAfter,"管理员 AI 请求过于频繁，请稍后重试。");
+    } else {
+      const [userChatLimit,ipChatLimit]=await Promise.all([
+        rateLimit("chat-user:"+user!.id,user!.id,20,60),
+        rateLimit("chat-ip",fingerprint,60,60)
+      ]);
+      if(!userChatLimit.allowed) return rateLimited(origin,userChatLimit.retryAfter,"你的 AI 使用频率已达到每分钟 20 次，请稍后重试。");
+      if(!ipChatLimit.allowed) return rateLimited(origin,ipChatLimit.retryAfter,"当前网络的 AI 请求过于频繁，请稍后重试。");
+    }
     const payload=await req.json();
     const messages=Array.isArray(payload?.messages)?payload.messages:null;
     if(!messages||messages.length<1||messages.length>18) return json({error:"A conversation with 1–18 messages is required."},400,origin);
