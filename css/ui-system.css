@@ -821,3 +821,16 @@ h4{font-size:18px;line-height:1.35}
 .main-navigation a.active{
   border-bottom:0 !important;
 }
+
+
+/* Chinese typography: restore comfortable spacing in page headings and descriptions. */
+html[lang="zh-CN"] .page-title,
+html[lang="zh-CN"] .page-title h1,
+html[lang="zh-CN"] .page-title h2,
+html[lang="zh-CN"] .page-title h3{
+  letter-spacing:.10em !important;
+}
+html[lang="zh-CN"] .page-title p{
+  letter-spacing:.045em !important;
+  line-height:1.8 !important;
+}
