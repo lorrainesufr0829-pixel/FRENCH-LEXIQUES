@@ -288,7 +288,11 @@
     try {
       const { data: sessionData, error: sessionError } = await window.supabaseClient.auth.getSession();
       const user = sessionData?.session?.user;
-      if (sessionError || !user) { render(); return; }
+      if (sessionError || !user) {
+        featuredWord = await loadAIFeaturedWord() || { ...words[dateIndex()], recommendationReason: { zh: "AI 服务暂不可用，已切换到平台精选词库。", en: "AI is temporarily unavailable; showing an editorial fallback.", fr: "L’IA est momentanément indisponible ; sélection éditoriale affichée." }};
+        render();
+        return;
+      }
       const [vocabularyResult, reviewResult] = await Promise.all([
         window.supabaseClient.from("vocabulary").select("id,word,meaning,is_mastered").eq("user_id", user.id).eq("is_mastered", false),
         window.supabaseClient.from("vocabulary_review_state").select("vocabulary_id,due_at,ease_factor,lapses").eq("user_id", user.id)
