@@ -813,3 +813,11 @@ h4{font-size:18px;line-height:1.35}
   .main-navigation a{font-size:13px}
   .settings-page .settings-tab{font-size:14px}
 }
+
+
+/* Remove legacy non-theme-aware navigation border underline; keep the theme-linked ::after indicator. */
+.main-navigation a:hover,
+.main-navigation a[aria-current="page"],
+.main-navigation a.active{
+  border-bottom:0 !important;
+}
