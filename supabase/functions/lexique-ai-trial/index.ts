@@ -16,11 +16,11 @@ const protectedAssetPaths = new Set([
   "skills/word-meaning-analysis/SKILL.md",
   "skills/vocabulary-practice-feedback/SKILL.md"
 ]);
-const skillGuides = [
-  "skills/theme-vocabulary-recommendation/SKILL.md",
-  "skills/word-meaning-analysis/SKILL.md",
-  "skills/vocabulary-practice-feedback/SKILL.md"
-];
+const skillGuideByTask = {
+  theme:"skills/theme-vocabulary-recommendation/SKILL.md",
+  analysis:"skills/word-meaning-analysis/SKILL.md",
+  practice:"skills/vocabulary-practice-feedback/SKILL.md"
+};
 function cors(origin: string | null) {
   return {"Access-Control-Allow-Origin":origin&&allowedOrigins.has(origin)?origin:"null","Access-Control-Allow-Headers":"content-type, x-studio-action, x-studio-admin-token, x-studio-access-token, x-studio-session-token, apikey, authorization","Access-Control-Allow-Methods":"POST, OPTIONS","Vary":"Origin"};
 }
@@ -103,9 +103,9 @@ async function learningContext(user: {id:string;authorization:string;apiKey:stri
   // Existing RLS policies remain the final row-level security boundary.
   const uid=encodeURIComponent(user.id);
   const [vocabulary,progress,review]=await Promise.all([
-    userRows("vocabulary?select=word,meaning,category,level,is_mastered,last_reviewed_date&user_id=eq."+uid+"&order=created_at.desc&limit=60",user),
+    userRows("vocabulary?select=word,meaning,category,level,is_mastered,last_reviewed_date&user_id=eq."+uid+"&order=created_at.desc&limit=30",user),
     userRows("user_progress?select=learned_today,reviewed_today,streak,mastered_words,daily_goal,last_study_date&user_id=eq."+uid+"&limit=1",user),
-    userRows("vocabulary_review_state?select=due_at,interval_days,repetitions,lapses,last_rating&user_id=eq."+uid+"&order=due_at.asc&limit=30",user)
+    userRows("vocabulary_review_state?select=due_at,interval_days,repetitions,lapses,last_rating&user_id=eq."+uid+"&order=due_at.asc&limit=20",user)
   ]);
   const mastered=vocabulary.filter((v:any)=>v.is_mastered).length;
   const due=review.filter((r:any)=>new Date(r.due_at).getTime()<=Date.now()).length;
@@ -115,14 +115,17 @@ async function learningContext(user: {id:string;authorization:string;apiKey:stri
     review_summary:{scheduled_items:review.length,due_in_sample:due}
   };
 }
-async function loadSkillGuides() {
-  const result:string[]=[];
-  for(const path of skillGuides){
-    const objectPath=path.split("/").map(encodeURIComponent).join("/");
-    const response=await fetch(base()+"/storage/v1/object/lexique-ai-skills/"+objectPath,{headers:{apikey:service(),Authorization:"Bearer "+service()}});
-    if(response.ok) result.push("\n\n--- "+path+" ---\n"+(await response.text()).slice(0,12000));
-  }
-  return result.join("");
+function chooseSkill(userText: string) {
+  if(/主题|推荐|词汇组|词汇表|thème|recommand/i.test(userText)) return skillGuideByTask.theme;
+  if(/练习|作答|批改|答案|语境|exercice|corrig/i.test(userText)) return skillGuideByTask.practice;
+  return skillGuideByTask.analysis;
+}
+async function loadSkillGuide(userText: string) {
+  const path=chooseSkill(userText);
+  const objectPath=path.split("/").map(encodeURIComponent).join("/");
+  const response=await fetch(base()+"/storage/v1/object/lexique-ai-skills/"+objectPath,{headers:{apikey:service(),Authorization:"Bearer "+service()}});
+  if(!response.ok) return "";
+  return "\n\n--- "+path+" ---\n"+(await response.text()).slice(0,10000);
 }
 Deno.serve(async req=>{
   const origin=req.headers.get("origin");
@@ -198,7 +201,8 @@ Deno.serve(async req=>{
     if(!isAdmin&&user){
       const context=await learningContext(user);
       systemParts.push("\n\n以下是当前已验证用户的个人学习数据摘要。仅用于个性化教学，不向用户以外的对象披露。\n"+JSON.stringify(context));
-      const guides=await loadSkillGuides();
+      const latestUserMessage=[...normalizedMessages].reverse().find((m:any)=>m.role==="user")?.content||"";
+      const guides=await loadSkillGuide(latestUserMessage);
       if(guides) systemParts.push("\n\n以下是服务端私有 Skills 指南，请按任务类型执行：\n"+guides);
     }
     const safeMessages=[{role:"system",content:systemParts.join("")},...normalizedMessages];
