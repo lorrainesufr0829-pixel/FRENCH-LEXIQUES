@@ -36,3 +36,25 @@
 #lx-ai-backdrop{display:none}
 @media(max-width:700px){#lx-ai-launcher{right:17px;bottom:calc(17px + env(safe-area-inset-bottom));width:59px;height:59px;border-radius:20px}#lx-ai-panel{width:100vw;max-width:none;border:0}#lx-ai-panel .lx-ai-head{padding-top:calc(14px + env(safe-area-inset-top))}#lx-ai-panel .lx-ai-content{padding:15px}}
 @media(prefers-reduced-motion:reduce){#lx-ai-launcher .lx-ai-pulse{animation:none}#lx-ai-panel,#lx-ai-launcher{transition:none}}
+
+
+/* AI assistant readability: match the site's global typography scale */
+.lx-ai-title{font-size:17px}
+.lx-ai-subtitle,.lx-ai-note,.lx-ai-status{font-size:14px;line-height:1.65}
+.lx-ai-welcome{font-size:16px;line-height:1.75}
+.lx-ai-welcome strong{font-size:18px}
+.lx-ai-field label{font-size:15px}
+.lx-ai-field input,.lx-ai-composer textarea{font-size:16px;line-height:1.55}
+.lx-ai-primary{font-size:16px}
+.lx-ai-suggestions button{font-size:14px}
+.lx-ai-message{font-size:16px;line-height:1.8}
+@media(max-width:700px){
+ .lx-ai-title{font-size:17px}
+ .lx-ai-subtitle,.lx-ai-note,.lx-ai-status{font-size:13px}
+ .lx-ai-welcome{font-size:15px}
+ .lx-ai-field label{font-size:15px}
+ .lx-ai-field input,.lx-ai-composer textarea{font-size:16px}
+ .lx-ai-primary{font-size:16px}
+ .lx-ai-suggestions button{font-size:14px}
+ .lx-ai-message{font-size:15px}
+}
