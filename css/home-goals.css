@@ -1,0 +1,69 @@
+/* Homepage learning goals — matching cards and aligned progress tracks */
+.learning-goals{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:14px;
+  width:min(calc(100% - 2 * var(--lx-gutter, 32px)),var(--lx-max, 1400px));
+  margin:0 auto 24px;
+}
+.learning-goals .learning-goal-card{
+  display:grid;
+  grid-template-columns:minmax(170px, 0.28fr) minmax(180px, 1fr) minmax(112px, auto) minmax(82px, auto);
+  align-items:center;
+  column-gap:clamp(14px,2vw,28px);
+  width:100%;
+  min-width:0;
+  min-height:94px;
+  margin:0;
+  padding:16px clamp(16px,2vw,26px);
+  border:1px solid #e3dfc9;
+  border-radius:20px;
+  box-shadow:0 7px 0 rgba(40,52,39,.10),0 10px 24px rgba(46,59,43,.045);
+}
+.learning-goals .daily-goal-label,
+.learning-goals .daily-goal-summary,
+.learning-goals .daily-goal-caption{min-width:0;margin:0}
+.learning-goals .daily-goal-eyebrow{margin:0 0 3px;font-size:11px;letter-spacing:.08em}
+.learning-goals .daily-goal-label h2{margin:0;font-size:clamp(17px,1.35vw,21px);line-height:1.25}
+.learning-goals .daily-goal-track{
+  width:100%;
+  min-width:0;
+  height:13px;
+  border:2px solid #292b26;
+  border-radius:99px;
+  background:#fff;
+  overflow:hidden;
+}
+.learning-goals .daily-goal-track span{
+  display:block;
+  width:0;
+  height:100%;
+  border-radius:99px;
+  transition:width .35s ease;
+}
+.learning-goals .daily-goal-summary{display:flex;align-items:baseline;gap:7px;white-space:nowrap}
+.learning-goals .daily-goal-count{font-size:clamp(19px,1.6vw,25px);color:#173f35;font-variant-numeric:tabular-nums}
+.learning-goals .daily-goal-unit{font-size:11px;white-space:nowrap}
+.learning-goals .daily-goal-caption{text-align:right;font-size:12px;white-space:nowrap;color:#64736a}
+@media(max-width:760px){
+  .learning-goals{width:calc(100% - 28px);gap:10px}
+  .learning-goals .learning-goal-card{
+    grid-template-columns:minmax(0,1fr) auto;
+    gap:10px 14px;
+    min-height:0;
+    padding:14px 16px;
+  }
+  .learning-goals .daily-goal-label{grid-column:1}
+  .learning-goals .daily-goal-summary{grid-column:2;grid-row:1}
+  .learning-goals .daily-goal-track{grid-column:1;grid-row:2}
+  .learning-goals .daily-goal-caption{grid-column:2;grid-row:2}
+}
+@media(prefers-reduced-motion:reduce){.learning-goals .daily-goal-track span{transition:none}}
+body[data-theme="dark"] .learning-goals .learning-goal-card{
+  background:var(--lexique-surface,#26352e);
+  border-color:var(--lexique-border,#40564a);
+  box-shadow:0 7px 0 rgba(0,0,0,.2),0 10px 24px rgba(0,0,0,.12);
+}
+body[data-theme="dark"] .learning-goals .daily-goal-track{background:#26332d;border-color:#d7e0d5}
+body[data-theme="dark"] .learning-goals .daily-goal-count{color:#dcebdc}
+body[data-theme="dark"] .learning-goals .daily-goal-caption{color:#b2c1b5}
