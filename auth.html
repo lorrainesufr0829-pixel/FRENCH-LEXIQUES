@@ -61,6 +61,7 @@
                 <input id="signup-password" type="password" autocomplete="new-password" minlength="6" required>
                 <button class="auth-submit" type="submit">Create account</button>
             </form>
+            <button class="auth-resend" type="button" id="resend-confirmation">Resend confirmation email</button>
 
             <p class="auth-message" id="auth-message" role="status" aria-live="polite"></p>
         </section>
@@ -95,6 +96,14 @@
             message.style.color = isError ? "#c0392b" : "var(--lexique-accent, #1d8f5a)";
         }
 
+        const resendButton = document.getElementById("resend-confirmation");
+        function offerResend() { resendButton.classList.add("visible"); }
+        function hideResend() { resendButton.classList.remove("visible"); }
+
+        if (new URLSearchParams(window.location.search).get("confirmed") === "1") {
+            showMessage("Your email has been confirmed. You can now sign in.");
+        }
+
         tabButtons.forEach(button => {
             button.addEventListener("click", () => {
                 tabButtons.forEach(item => item.classList.toggle("active", item === button));
@@ -112,8 +121,10 @@
             const { error } = await window.lexiqueAuth.signIn(email, password);
             if (error) {
                 showMessage(error.message, true);
+                if (/email not confirmed/i.test(error.message || "")) offerResend();
                 return;
             }
+            hideResend();
             showMessage("Login successful. Redirecting...");
             redirectAfterAuth();
         });
@@ -132,7 +143,9 @@
                 showMessage("Account created. Redirecting...");
                 window.location.href = "index.html";
             } else {
-                showMessage("Account created. Please check your email and confirm your address before logging in.");
+                document.getElementById("login-email").value = email;
+                showMessage("Account created. Check your inbox and spam folder, then open the confirmation link. If the link has expired, resend the email below.");
+                offerResend();
             }
         });
 
