@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="css/daily-content.css?v=20261214-meaning-example-unified1">
     <link rel="stylesheet" href="css/brand-ip.css?v=20261218-no-transition1">
 <link rel="stylesheet" href="css/site-polish.css?v=20261206-lake-goose2">
-<link rel="stylesheet" href="css/ui-system.css?v=20261218-color-lift1">
+<link rel="stylesheet" href="css/ui-system.css?v=20261218-color-lift1\n    <link rel="stylesheet" href="css/home-goals.css?v=20261218-aligned1">">
     <link rel="stylesheet" href="css/ai-assistant.css?v=20261218-readable-type1">
 </head>
 
@@ -96,29 +96,53 @@ B2 → C1
 
 </section>
 
-<!-- Daily Learning Goal -->
-<section class="daily-goal-section" aria-labelledby="daily-goal-title">
-    <div class="daily-goal-label">
-        <p class="daily-goal-eyebrow">DAILY TARGET</p>
-        <h2 id="daily-goal-title">Daily Learning Goal</h2>
-    </div>
-    <div
-        class="daily-goal-track"
-        id="daily-goal-track"
-        role="progressbar"
-        aria-label="Daily learning goal progress"
-        aria-valuemin="0"
-        aria-valuemax="20"
-        aria-valuenow="0"
-    >
-        <span id="daily-goal-fill"></span>
-    </div>
-    <div class="daily-goal-summary">
-        <strong class="daily-goal-count"><span id="daily-goal-completed">0</span><span class="daily-goal-divider">/</span><span id="daily-goal-target">20</span></strong>
-        <span class="daily-goal-unit">WORDS</span>
-    </div>
-    <p class="daily-goal-caption" id="daily-goal-caption">0% completed</p>
-</section>
+<!-- Learning goals: daily, weekly and monthly -->
+<div class="learning-goals" aria-label="Learning goals">
+    <section class="daily-goal-section learning-goal-card" aria-labelledby="daily-goal-title">
+        <div class="daily-goal-label">
+            <p class="daily-goal-eyebrow">DAILY TARGET</p>
+            <h2 id="daily-goal-title">Daily Learning Goal</h2>
+        </div>
+        <div class="daily-goal-track" id="daily-goal-track" role="progressbar" aria-label="Daily learning goal progress" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0">
+            <span id="daily-goal-fill"></span>
+        </div>
+        <div class="daily-goal-summary">
+            <strong class="daily-goal-count"><span id="daily-goal-completed">0</span><span class="daily-goal-divider">/</span><span id="daily-goal-target">20</span></strong>
+            <span class="daily-goal-unit">WORDS</span>
+        </div>
+        <p class="daily-goal-caption" id="daily-goal-caption">0% completed</p>
+    </section>
+
+    <section class="daily-goal-section learning-goal-card" aria-labelledby="weekly-goal-title">
+        <div class="daily-goal-label">
+            <p class="daily-goal-eyebrow">WEEKLY TARGET</p>
+            <h2 id="weekly-goal-title">Weekly Learning Goal</h2>
+        </div>
+        <div class="daily-goal-track" id="weekly-goal-track" role="progressbar" aria-label="Weekly learning goal progress" aria-valuemin="0" aria-valuemax="140" aria-valuenow="0">
+            <span id="weekly-goal-fill"></span>
+        </div>
+        <div class="daily-goal-summary">
+            <strong class="daily-goal-count"><span id="weekly-goal-completed">0</span><span class="daily-goal-divider">/</span><span id="weekly-goal-target">140</span></strong>
+            <span class="daily-goal-unit">WORDS</span>
+        </div>
+        <p class="daily-goal-caption" id="weekly-goal-caption">0% completed</p>
+    </section>
+
+    <section class="daily-goal-section learning-goal-card" aria-labelledby="monthly-goal-title">
+        <div class="daily-goal-label">
+            <p class="daily-goal-eyebrow">MONTHLY TARGET</p>
+            <h2 id="monthly-goal-title">Monthly Learning Goal</h2>
+        </div>
+        <div class="daily-goal-track" id="monthly-goal-track" role="progressbar" aria-label="Monthly learning goal progress" aria-valuemin="0" aria-valuemax="600" aria-valuenow="0">
+            <span id="monthly-goal-fill"></span>
+        </div>
+        <div class="daily-goal-summary">
+            <strong class="daily-goal-count"><span id="monthly-goal-completed">0</span><span class="daily-goal-divider">/</span><span id="monthly-goal-target">600</span></strong>
+            <span class="daily-goal-unit">WORDS</span>
+        </div>
+        <p class="daily-goal-caption" id="monthly-goal-caption">0% completed</p>
+    </section>
+</div>
 
 
 
