@@ -1898,8 +1898,9 @@ body {
 .main-navigation a:hover,
 .main-navigation a[aria-current="page"],
 .main-navigation a.active {
-    border-bottom: 4px solid var(--comic-coral) !important;
-    color: var(--comic-ink) !important;
+    /* Keep the single theme-aware underline from ui-system.css. */
+    border-bottom-color: transparent !important;
+    color: var(--lexique-accent, var(--comic-ink)) !important;
 }
 button, select, input, textarea {
     font-family: inherit;
