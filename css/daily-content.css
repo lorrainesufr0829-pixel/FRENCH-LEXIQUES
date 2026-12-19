@@ -187,3 +187,30 @@ body[data-theme="dark"] #daily-featured-word .daily-add-status {
   color: #bdcbbf;
 }
 
+/* Hard override for the shared AI featured-word card.
+   The site-wide comic theme applies high-priority light text to word cards. */
+html body #daily-featured-word,
+html body #daily-featured-word * {
+  color: #20372b;
+}
+html body #daily-featured-word .daily-content-source {
+  color: #536b5b !important;
+  font-weight: 700 !important;
+}
+html body #daily-featured-word h3 {
+  color: #20372b !important;
+  background: #e4efe6 !important;
+  border-color: #b8cfbd !important;
+}
+html body[data-theme="dark"] #daily-featured-word,
+html body[data-theme="dark"] #daily-featured-word * {
+  color: #edf5ee;
+}
+html body[data-theme="dark"] #daily-featured-word .daily-content-source {
+  color: #c2d6c6 !important;
+}
+html body[data-theme="dark"] #daily-featured-word h3 {
+  color: #edf5ee !important;
+  background: #293a30 !important;
+  border-color: #526b59 !important;
+}
