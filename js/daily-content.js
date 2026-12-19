@@ -44,8 +44,10 @@
       level:"B2",topic:"Current affairs" }
   ];
 
-  // Personalized recommendation is resolved from the signed-in learner data.
+  // Daily featured word is shared by all learners.
   let featuredWord = null;
+  // Keep the personal review algorithm and its result separate from the daily feature.
+  let personalReviewWord = null;
 
   // Daily Reading is loaded from Supabase.
   let article = null;
@@ -312,18 +314,10 @@
         if (!due && lapses === 0 && ease >= 2.3) return null;
         return { word, score: (due ? 5 : 0) + Math.min(overdueDays, 30) * 0.15 + lapses * 2 + Math.max(0, 2.5 - ease) * 3 };
       }).filter(Boolean).sort((a,b) => b.score - a.score);
-      // Two days prioritize a learner's weak word; the third returns to the shared editorial pool.
-      if (weakWords.length && dateIndex() % 3 !== 0) {
-        const selected = weakWords[0].word;
-        const meaning = selected.meaning || "";
-        featuredWord = { word: selected.word, ipa: "", pos: {en:"",fr:"",zh:""},
-          meaning: {en:meaning,fr:meaning,zh:meaning}, example: "", exampleMeaning: {en:"",fr:"",zh:""},
-          level: "REVIEW", topic: "Your vocabulary",
-          recommendationReason: { zh: "根据你的复习记录推荐：这个词值得再巩固一次。", en: "Selected from your review history: this word needs another pass.", fr: "Choisi selon votre historique : ce mot mérite une nouvelle révision." }
-        };
-      } else {
-        featuredWord = await loadAIFeaturedWord() || { ...words[dateIndex()], recommendationReason: { zh: "AI 服务暂不可用，已切换到平台精选词库。", en: "AI is temporarily unavailable; showing an editorial fallback.", fr: "L’IA est momentanément indisponible ; sélection éditoriale affichée." }};
-      }
+      // Preserve the existing personal review calculation, but keep it out of the shared daily feature.
+      // This result remains available for a future dedicated personal-review module.
+      personalReviewWord = weakWords.length && dateIndex() % 3 !== 0 ? weakWords[0].word : null;
+      featuredWord = await loadAIFeaturedWord() || { ...words[dateIndex()], recommendationReason: { zh: "AI 服务暂不可用，已切换到平台精选词库。", en: "AI is temporarily unavailable; showing an editorial fallback.", fr: "L’IA est momentanément indisponible ; sélection éditoriale affichée." }};
     } catch (error) {
       console.error("Personalized daily word selection failed; using editorial pool:", error);
       featuredWord = null;
