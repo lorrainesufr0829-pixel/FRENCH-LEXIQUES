@@ -75,3 +75,115 @@
   font-size: 13px;
   line-height: 1.55;
 }
+
+/* Daily featured word — accessible contrast and clearer visual hierarchy */
+#daily-featured-word {
+  --daily-ink: #20372b;
+  --daily-muted: #53675b;
+  --daily-panel: #f2f7f3;
+  --daily-panel-border: #d7e5da;
+  color: var(--daily-ink);
+}
+#daily-featured-word .daily-pill {
+  background: #dceee2;
+  color: #205b3d;
+  border: 1px solid #c5dfcd;
+  font-size: 11px;
+  letter-spacing: .04em;
+}
+#daily-featured-word .daily-topic {
+  color: var(--daily-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+#daily-featured-word h3 {
+  margin: 12px 0 5px;
+  color: var(--daily-ink);
+  font-size: clamp(27px, 3vw, 34px);
+  line-height: 1.2;
+  letter-spacing: -.025em;
+}
+#daily-featured-word .daily-ipa {
+  color: var(--daily-muted);
+  font-size: 13px !important;
+  line-height: 1.5;
+}
+#daily-featured-word .daily-field-label {
+  color: #526b5a;
+  font-size: 10px;
+  letter-spacing: .075em;
+}
+#daily-featured-word .daily-word-detail,
+#daily-featured-word .daily-word-example {
+  margin-top: 14px;
+}
+#daily-featured-word .daily-highlight-text {
+  padding: 13px 16px;
+  border: 1px solid var(--daily-panel-border);
+  border-left: 4px solid #438461;
+  border-radius: 0 10px 10px 0;
+  background: var(--daily-panel);
+  color: var(--daily-ink) !important;
+  font-size: 15px !important;
+  font-weight: 550;
+  font-style: normal;
+  line-height: 1.75 !important;
+}
+#daily-featured-word .daily-example-translation {
+  margin-top: 4px !important;
+  color: #42584a !important;
+  font-size: 14px !important;
+  line-height: 1.7 !important;
+}
+#daily-featured-word .daily-recommendation-reason {
+  color: #3f5c49;
+  background: #eef5ef;
+  border-left-color: #438461;
+}
+#daily-featured-word .daily-library-controls label {
+  color: var(--daily-ink);
+}
+#daily-featured-word .daily-library-controls select {
+  color: var(--daily-ink);
+  background: #fff;
+  border-color: #cbdacf;
+}
+#daily-featured-word .daily-add-status {
+  color: var(--daily-muted);
+}
+body[data-theme="dark"] #daily-featured-word {
+  --daily-ink: #edf5ee;
+  --daily-muted: #bdcbbf;
+  --daily-panel: #293a30;
+  --daily-panel-border: #405a48;
+}
+body[data-theme="dark"] #daily-featured-word .daily-pill {
+  background: #294b37;
+  color: #c9f0d4;
+  border-color: #41694f;
+}
+body[data-theme="dark"] #daily-featured-word .daily-field-label {
+  color: #c0d5c5;
+}
+body[data-theme="dark"] #daily-featured-word .daily-highlight-text {
+  color: #edf5ee !important;
+  border-color: var(--daily-panel-border);
+  border-left-color: #83bd91;
+}
+body[data-theme="dark"] #daily-featured-word .daily-example-translation {
+  color: #d0ddd2 !important;
+}
+body[data-theme="dark"] #daily-featured-word .daily-recommendation-reason {
+  color: #d5e7d8;
+  background: #293a30;
+  border-left-color: #83bd91;
+}
+body[data-theme="dark"] #daily-featured-word .daily-library-controls select {
+  color: var(--daily-ink);
+  background: #2b382f;
+  border-color: #526b59;
+}
+body[data-theme="dark"] #daily-featured-word .daily-add-status {
+  color: #bdcbbf;
+}
+
