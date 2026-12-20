@@ -695,3 +695,45 @@ admin-exam-collections.html 虽然同时加载 admin-reading.css 和 admin-exam-
 | 可访问性 | 文本对比度、焦点可见性、触控目标、减少动态效果 |
 
 本轮新增结论：强调色问题已从截图现象推进到明确的运行时变量覆盖和组件硬编码原因。下一步应先在独立分支完成 token 修正方案/最小原型，再执行浏览器 computed-style 与截图回归；在缺少真实浏览器能力时不得宣称视觉修复已验证。生产 main 与 GitHub Pages 仍未修改。
+
+
+## 26. 强调色最小修复实施记录（桌面优先）
+
+用户确认采用桌面端为主要验收目标，并减少逐主题截图对比。本轮在独立分支 `fix/accent-theme-desktop` 基于 main 实施最小修复；没有修改 main 或 GitHub Pages 线上版本。
+
+### 26.1 本轮修改文件
+
+1. `js/settings.js`
+   - 移除 dark 分支对 `--lexique-accent-soft` / `--lexique-accent-wash` 的固定绿色覆盖。
+   - 改为分别以当前 palette accent 与暗色表面进行 `color-mix()`，保留 green / blue / purple / orange 的色相差异，同时避免直接使用浅色主题的大面积亮底。
+   - 其他页面主题变量、字体偏好与设置存储逻辑未改。
+
+2. `css/home-goals.css`
+   - 目标卡片表面仍由 light/dark 控制，保持 LEXIQUE 品牌的中性/森林绿基调。
+   - 进度填充改为 `--lexique-accent-strong` → `--lexique-accent` 渐变。
+   - 目标计数数字改为强调色；暗色下与浅色文字混合，避免深色 accent 在深底上对比不足。
+
+3. `css/ui-system.css`
+   - 导航 hover / focus-visible / 当前页状态文字改为强调色。
+   - 暗色状态将 accent 与浅色文字混合，确保状态可读。
+   - Header、Logo、五福、品牌装饰色保持固定，不随 accent 改色。
+
+4. `index.html`
+   - 更新 settings.js、ui-system.css、home-goals.css 的资源版本参数，避免浏览器继续使用旧缓存。
+
+### 26.2 静态验证结果
+
+- 独立修复分支相对 main：4 commits ahead、0 behind。
+- 修改范围仅 4 个文件：`js/settings.js`、`css/home-goals.css`、`css/ui-system.css`、`index.html`。
+- 重新从 GitHub 读取四个分支文件，确认动态 dark accent token、goal progress accent、active navigation accent 与资源版本号均已写入。
+- 已确认原固定暗色 soft/wash 覆盖被移除。
+- 本轮没有触碰个人复习算法、Supabase 数据、认证、词汇业务逻辑。
+
+### 26.3 验收边界与下一步
+
+本轮完成的是代码层修复与静态验证，尚未取得浏览器实际渲染的 computed styles / 截图，因此不能宣称视觉验收完成。桌面端为主的后续验收压缩为：
+- 一次桌面集中检查：light/dark × 四种 accent，重点看导航当前状态、目标数字和进度填充、按钮/焦点、卡片文字对比。
+- 一次移动端快速回归：只检查布局、溢出、浮动入口遮挡和按钮触控。
+- 若发现具体回归再修正，不要求用户逐个主题提交截图。
+
+分支 `fix/accent-theme-desktop` 尚未合并；GitHub Pages 仍使用 main。
