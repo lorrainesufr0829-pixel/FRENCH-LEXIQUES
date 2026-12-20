@@ -195,28 +195,69 @@ body[data-theme="dark"] #daily-featured-word .daily-library-controls select:focu
   box-shadow: 0 0 0 3px var(--lexique-accent-wash, #26362c);
 }
 
-/* Hard override for the shared AI featured-word card.
-   The site-wide comic theme applies high-priority light text to word cards. */
+/* High-specificity compatibility layer for the daily featured card.
+   Keep selectors strong enough to beat legacy comic-card rules, but derive
+   every color from the active theme tokens rather than fixed green values. */
 html body #daily-featured-word {
-  color: #20372b;
+  color: var(--lexique-text, #20372b) !important;
 }
 html body #daily-featured-word .daily-content-source {
-  color: #536b5b !important;
+  color: var(--lexique-accent-strong, var(--lexique-accent, #247a52)) !important;
   font-weight: 700 !important;
 }
 html body #daily-featured-word h3 {
-  color: #20372b !important;
-  background: #e4efe6 !important;
-  border-color: #b8cfbd !important;
+  color: var(--lexique-text, #20372b) !important;
+  background: var(--lexique-accent-soft, #e8f3ec) !important;
+  border-color: color-mix(in srgb, var(--lexique-accent, #247a52) 32%, var(--lexique-border, #d7e5da)) !important;
+}
+html body #daily-featured-word .daily-highlight-text {
+  background: color-mix(in srgb, var(--lexique-accent-soft, #e8f3ec) 68%, var(--lexique-surface, #fff)) !important;
+  border-color: color-mix(in srgb, var(--lexique-accent, #247a52) 28%, var(--lexique-border, #d7e5da)) !important;
+  border-left-color: var(--lexique-accent, #247a52) !important;
+  color: var(--lexique-text, #20372b) !important;
+}
+html body #daily-featured-word .daily-example-translation {
+  color: var(--lexique-muted, #53675b) !important;
+}
+html body #daily-featured-word .daily-library-controls select {
+  color: var(--lexique-text, #20372b) !important;
+  background: var(--lexique-surface, #fff) !important;
+  border-color: color-mix(in srgb, var(--lexique-accent, #247a52) 28%, var(--lexique-border, #d7e5da)) !important;
+}
+html body #daily-featured-word .daily-library-controls select:focus-visible {
+  border-color: var(--lexique-accent, #247a52) !important;
+  box-shadow: 0 0 0 3px var(--lexique-accent-soft, #e8f3ec) !important;
+}
+html body #daily-featured-word .daily-text-button,
+html body #daily-featured-word .daily-action-link,
+html body #daily-featured-word .daily-add-button {
+  background: var(--lexique-accent, #247a52) !important;
+  border-color: var(--lexique-accent, #247a52) !important;
+  color: #fff !important;
+}
+html body #daily-featured-word .daily-action-link.secondary {
+  background: transparent !important;
+  color: var(--lexique-accent-strong, var(--lexique-accent, #247a52)) !important;
 }
 html body[data-theme="dark"] #daily-featured-word {
-  color: #edf5ee;
-}
-html body[data-theme="dark"] #daily-featured-word .daily-content-source {
-  color: #c2d6c6 !important;
+  color: var(--lexique-text, #edf5ee) !important;
 }
 html body[data-theme="dark"] #daily-featured-word h3 {
-  color: #edf5ee !important;
-  background: #293a30 !important;
-  border-color: #526b59 !important;
+  color: var(--lexique-text, #edf5ee) !important;
+  background: var(--lexique-accent-wash, #293a30) !important;
+  border-color: color-mix(in srgb, var(--lexique-accent, #83bd91) 42%, var(--lexique-border, #526b59)) !important;
+}
+html body[data-theme="dark"] #daily-featured-word .daily-highlight-text {
+  background: color-mix(in srgb, var(--lexique-accent-wash, #293a30) 72%, var(--lexique-surface, #202923)) !important;
+  border-color: color-mix(in srgb, var(--lexique-accent, #83bd91) 38%, var(--lexique-border, #526b59)) !important;
+  border-left-color: var(--lexique-accent, #83bd91) !important;
+  color: var(--lexique-text, #edf5ee) !important;
+}
+html body[data-theme="dark"] #daily-featured-word .daily-example-translation {
+  color: var(--lexique-muted, #bdcbbf) !important;
+}
+html body[data-theme="dark"] #daily-featured-word .daily-library-controls select {
+  color: var(--lexique-text, #edf5ee) !important;
+  background: var(--lexique-surface, #2b382f) !important;
+  border-color: color-mix(in srgb, var(--lexique-accent, #83bd91) 38%, var(--lexique-border, #526b59)) !important;
 }
