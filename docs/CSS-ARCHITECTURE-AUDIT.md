@@ -432,3 +432,28 @@ daily-content.css 中的强制声明分为三类：
 - 后续迁移时建议将 study-enhancements 归为共享学习控件基础层，将 study-immersive 归为 study-session 页面层；仅当两个文件对同一 selector + 同一 property 做重复赋值时才列为候选冲突。
 
 **本轮状态：已完成 theme.css 两段全局覆盖区的精确差异定位，追踪 daily-content.css 的动态 DOM 和 !important 分类，并初步划分 Study 样式职责。尚未进行真实浏览器 computed-style 验证，也未改动 CSS。**
+
+
+## 19. 首页每日精选卡片：确认存在跨文件视觉职责冲突
+
+检查首页真实加载顺序与四份相关 CSS（style.css → theme.css → daily-content.css → brand-ip.css → site-polish.css → ui-system.css）后，发现每日精选卡片同时被多个层级定义：
+
+- style.css：第 2929 行起有首页精选词卡的基础样式；第 3054 行起又有一组“Unified featured content blocks”规则。
+- theme.css：约第 1510 行起将精选词卡纳入 comic 组件风格；第 1537 行起对标题进行漫画风装饰。
+- ui-system.css：约第 462 行起重新定义 `.featured-word .word-card`，包括深森林绿渐变背景、浅色文字和阴影；约第 476 行起重新定义标题及段落颜色。
+- daily-content.css：第 80 行起用 `#daily-featured-word` 设置深色文字变量和浅色内容面板；第 190 行起再以 `html body #daily-featured-word` 提高特异性，覆盖来源文字、标题颜色和标题背景。
+- index.html 的加载顺序是 daily-content.css 在前、ui-system.css 在后；但 daily-content.css 使用 ID 选择器，部分声明特异性高于 ui-system 的通用精选卡片规则，因此后加载不代表 ui-system 一定能覆盖它。
+
+### 19.1 实际风险
+
+daily-content.css 将精选卡片正文主色设为深色（例如 #20372b），而 ui-system.css 又将卡片背景设为深森林绿渐变。两套样式的视觉意图不同：前者偏浅色卡片，后者偏深色品牌卡片。由于正文颜色与卡片背景分别由不同文件控制，可能形成深色文字落在深色背景上的低对比组合；目前静态 CSS 已足以确认职责冲突，但最终是否在当前页面状态出现仍需 computed-style 和截图验证。
+
+### 19.2 推荐的唯一归属
+
+- daily-content.css 应负责 `#daily-featured-word` 整个组件：卡片背景、边框、文字、标题、例句、翻译、按钮，以及 light/dark 状态。
+- ui-system.css 只保留真正通用的首页卡片/组件 token，不再单独为每日精选卡片设置互相冲突的硬编码背景与文字色。
+- theme.css 保留 comic IP 变量与品牌组件，不再直接把每日精选词卡作为普通 comic word-card 处理。
+- style.css 中历史首页精选卡片重复定义，迁移后逐步删除旧规则。
+- 在确认视觉设计方向前，不擅自将卡片改成浅色或深色；以当前首页设计基准和用户确认的高对比度要求为准。
+
+**这项冲突应列为下一阶段 UI 样式重构的 P0 项；不应通过继续追加 html body #id !important 来解决。**
