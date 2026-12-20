@@ -384,3 +384,51 @@
 - study-enhancements.css 未发现 !important。它与 study-immersive.css 是否存在同选择器重复，仍需下一步交叉扫描确认。
 
 **结论：theme.css 中至少存在一组重复的全局覆盖段，已从“疑似级联复杂”升级为“已确认的重复维护负担”。但本轮仍只记录证据，没有删除或重排任何生产 CSS。**
+
+
+## 16. theme.css 重复规则的精确比较（修正第 15 节的概括）
+
+逐条解析 theme.css 中的规则块后，得到以下静态结果（CSS 嵌套媒体查询/注释会影响简单解析器，故用于定位而非替代浏览器解析）：
+
+- 约 481 个规则块、277 个不同选择器文本。
+- 101 组选择器文本在文件中重复出现；其中大量是基础样式、响应式、暗色模式和后续组件增强的分层定义，不能全部视为错误。
+- **52 组 selector + declaration 完全相同的规则重复出现**。其中主要一批集中在第 379–633 行与第 656–910 行，两段基础/全局覆盖内容重复；另外也有早期通用规则和暗色状态规则重复。
+- 在第二段全局覆盖区（约第 716–1082 行）内，至少有 5 组暗色文字/输入/激活状态规则重复出现且声明完全一致；应与其独有的暗色规则一并合并，而不是删掉整段。
+- `body[data-theme="dark"] .word-row` 与 `:hover` 规则也在文件较早位置重复出现，需确认它们与后续全局状态规则是否有保留必要。
+
+### 16.1 两段全局覆盖区的差异
+
+- 第 439–715 行与第 716–1082 行之间有 33 组完全相同的 selector + declaration。
+- 第二段的暗色根状态定义与第一段有差异：第一段额外写入背景和边框颜色；第二段将这两个属性留给后续更细的暗色覆盖。
+- 第二段额外包含针对暗色模式的卡片、标题、辅助文字、输入控件、上传区、次级按钮和 hover 状态规则。
+- 因此推荐重构为一个全局基础覆盖区 + 一个独立的 dark-theme 状态区；共享的基础声明只保留一份，暗色专属声明保留一份，响应式与 reduced-motion 规则也应各有明确归属。
+
+## 17. daily-content.css 的 !important 来源追踪
+
+检查 daily-content.css、index.html 与 js/daily-content.js 后，确认首页精选词汇 DOM 是由 JS 动态生成，而不是 HTML 静态写死：
+
+- 容器为 `#daily-featured-word.word-card`。
+- 法语例句与释义使用 `.daily-highlight-text`。
+- 翻译使用 `.daily-example-translation`。
+- 来源标签使用 `.daily-content-source`。
+- 词头使用容器内的 `h3`。
+
+daily-content.css 中的强制声明分为三类：
+
+1. **内容可见性保护**：第 40–43、58–60 行，对例句和翻译设置 display/visibility/opacity。该规则明确意图保证原文可见，但需要查明究竟是哪条上游规则曾隐藏它们；如果没有隐藏来源，可去掉不必要的强制可见声明。
+2. **版式和阅读层级**：第 6、9、16、49、52、62、108、127、130、133–136 行，主要固定 IPA、例句、翻译字号/行高和精选词卡尺寸。需评估是否可用更高层级的组件作用域替代 !important。
+3. **主题颜色覆盖**：第 169、174、196–213 行，主要覆盖暗色模式文字、来源标签和词头背景/边框。由于 theme.css 的 comic 组件规则和暗色模式规则也会影响这些元素，这部分有明确的主题覆盖背景，不能不经验证直接删除。
+
+另外，daily-content.css 的第 190–214 行专门使用 `html body` 和 `#daily-featured-word` 提高选择器特异性，以覆盖共享 word-card/comic 样式。此处是一个可维护性信号：每日精选组件应拥有明确作用域的组件样式层，而不是继续叠加更高特异性。
+
+**处理建议：**先核对 theme.css、site-polish.css、ui-system.css 对首页精选词卡的规则，再考虑把 #daily-featured-word 的 light/dark 变量、来源标签、词头样式收敛到 daily-content.css 的单一组件定义中。必须保留亮色与暗色可读性，不能为了减少 !important 造成再次出现白字/低对比度问题。
+
+## 18. Study 两份样式表的职责边界
+
+- study-enhancements.css 主要提供通用学习控件基础样式：选择题选项、输入框、音频按钮、反馈状态、结果网格和移动端排列。
+- study-immersive.css 主要提供 study-session 专属的沉浸式工作区、模式面板、闪卡、主动回忆、听力模式和无障碍隐藏类。
+- 两者存在有意的组件嵌套关系：例如通用 `.study-choice-option` 与模式专属 `.mode-choice ... .study-choice-option`，以及通用 `.study-answer-input` 与 `.mode-recall .study-answer-input`。这不是简单的重复定义。
+- study-immersive.css 对原生 [hidden] 状态有专门保护规则，属于功能正确性约束，不能随意删除。
+- 后续迁移时建议将 study-enhancements 归为共享学习控件基础层，将 study-immersive 归为 study-session 页面层；仅当两个文件对同一 selector + 同一 property 做重复赋值时才列为候选冲突。
+
+**本轮状态：已完成 theme.css 两段全局覆盖区的精确差异定位，追踪 daily-content.css 的动态 DOM 和 !important 分类，并初步划分 Study 样式职责。尚未进行真实浏览器 computed-style 验证，也未改动 CSS。**
