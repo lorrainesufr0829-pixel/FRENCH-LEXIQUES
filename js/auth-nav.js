@@ -16,7 +16,7 @@
     function renderSignedOut() {
         accountControl.innerHTML = `
             <a class="account-login" href="auth.html">LOG IN / SIGN UP</a>
-            <a class="account-login account-admin-login" href="auth.html?redirect=admin-exam-collections.html">ADMIN LOGIN</a>
+            <a class="account-login account-admin-login" href="auth.html?redirect=admin.html">ADMIN PLATFORM</a>
         `;
     }
 
@@ -31,20 +31,10 @@
         accountControl.querySelector(".account-signed-in").title = user?.email || "Signed in";
         if ((user?.email || "").toLowerCase() === "lorrainesufr@outlook.com") {
             const adminLink = document.createElement("a");
-            adminLink.className = "account-login";
-            adminLink.href = "admin-reading.html";
-            adminLink.textContent = "DAILY READING ADMIN";
+            adminLink.className = "account-login account-admin-login";
+            adminLink.href = "admin.html";
+            adminLink.textContent = "ADMIN PLATFORM";
             accountControl.insertBefore(adminLink, accountControl.querySelector(".account-logout"));
-            const examAdminLink = document.createElement("a");
-            examAdminLink.className = "account-login";
-            examAdminLink.href = "admin-exam-collections.html";
-            examAdminLink.textContent = "EXAM COLLECTIONS ADMIN";
-            accountControl.insertBefore(examAdminLink, accountControl.querySelector(".account-logout"));
-            const aiAccessLink = document.createElement("a");
-            aiAccessLink.className = "account-login";
-            aiAccessLink.href = "admin-ai-access.html";
-            aiAccessLink.textContent = "AI ACCESS SETTINGS";
-            accountControl.insertBefore(aiAccessLink, accountControl.querySelector(".account-logout"));
         }
         accountControl.querySelector(".account-logout").addEventListener("click", async () => {
             const button = accountControl.querySelector(".account-logout");
@@ -64,10 +54,7 @@
     async function refreshAccountStatus() {
         try {
             const { data, error } = await window.lexiqueAuth.getSession();
-            if (error || !data?.session?.user) {
-                renderSignedOut();
-                return;
-            }
+            if (error || !data?.session?.user) { renderSignedOut(); return; }
             renderSignedIn(data.session.user);
         } catch (error) {
             console.error("Unable to read LEXIQUE account status:", error);
