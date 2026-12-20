@@ -211,3 +211,55 @@
 - 已识别 CSS 文件命名与职责不一致、页面样式加载顺序不统一、缓存版本标记不一致，以及 Study / Daily / 全站主题的高风险覆盖区域。
 - **本轮仍是静态源码审计，不代表完成浏览器运行时 computed styles 或视觉回归测试。**
 - 下一步不直接全量拆 CSS。先提取 Design Tokens 的真实值，建立“当前最终生效值 → 目标 token → 组件归属 → 页面验证项”映射；再选低风险组件族试迁移，验证通过后逐步扩大。
+
+
+## 12. Design Tokens 初步提取（尚未迁移）
+
+本轮对 theme.css、ui-system.css、site-polish.css、brand-ip.css、daily-content.css、home-goals.css 等共享/功能样式进行了变量定义扫描，识别出 72 个不同的自定义属性名称，其中 37 个变量名在不同规则或文件中出现了不同取值。这个结果说明当前并非“缺少变量”，而是同一设计语义存在多套并行命名与多轮覆盖。
+
+### 12.1 已确认的主要变量体系
+
+| 变量体系 | 当前来源 | 语义范围 | 初步处理 |
+|---|---|---|---|
+| `--lexique-*` | theme.css，ui-system.css 也重新定义部分名称 | 页面/表面/文字/弱化文字/边框/强调色/阴影/圆角/字体/字号 | 作为优先统一的语义变量体系；需先确定各页面最终值 |
+| `--lx-*` | ui-system.css、site-polish.css、brand-ip.css | 森林绿、湖绿、纸白、奶油色、柑橘黄、墨色、线条、卡片圆角和阴影 | 作为品牌视觉语汇的来源，映射到统一语义变量或品牌装饰变量 |
+| `--comic-*` | theme.css | 漫画风纸张、墨色、黄/珊瑚/蓝/薄荷色、粗边框和硬阴影 | 保留为插画/漫画组件的专属视觉变量，不直接作为所有页面基础色 |
+| `--daily-*` | daily-content.css | 首页每日精选词汇的文字、弱化文字、面板、边框 | 作为 Daily Featured Word 局部组件变量，后续可引用全站语义变量 |
+| `--landing-*` | landing.css | 欢迎页独立色彩、字体、边线和阴影 | 保持独立页面作用域，不与主站全局 token 混用 |
+
+### 12.2 发现的变量冲突（真实定义差异，不等于所有页面同时冲突）
+
+- theme.css 内存在多轮 `:root` / 暗色主题定义。例如 `--lexique-accent` 从早期 `#1d8f5a` 演进到后期 `#247a52`；同文件中部分变量在多个历史段落重复定义。
+- ui-system.css 重新定义 `--lexique-accent: #286b5b`，并有多轮 `--lx-forest`、`--lx-lake`、`--lx-paper`、`--lx-cream`、`--lx-ink`、圆角和阴影变量定义。
+- site-polish.css 也定义部分 `--lx-*` 和 `--lexique-*` 语义变量；但大多数页面的加载顺序是 brand-ip → site-polish → ui-system，因此相同特异性下后加载文件可能覆盖前者。
+- theme.css 中 body[data-accent] 的选择器特异性高于 :root，用户选择的 green/blue/purple/orange 强调色不能被简单的根变量替换破坏。
+- 暗色模式变量有多轮覆盖；迁移时必须保留 body[data-theme="dark"] 与 body[data-accent] 的状态组合。
+- ui-system.css 的“Global color lift”段落会进一步覆盖基础页面/表面/文字变量；site-polish.css 也有亮色模式覆盖。仅看 :root 无法推断页面最终颜色。
+
+### 12.3 目标 token 映射（候选语义，不先指定新色值）
+
+| 目标 token | 当前候选来源 | 约束 |
+|---|---|---|
+| `--color-brand-primary` | `--lx-forest` / `--lexique-accent` | 森林绿与交互强调绿要区分：品牌主色不一定等于按钮强调色 |
+| `--color-brand-secondary` | `--lx-lake` | 湖绿用于品牌辅助和交互悬停，需按当前最终页面值确定 |
+| `--color-brand-accent` | `--lx-citrus` / `--comic-yellow` | 柑橘黄/漫画黄应区分品牌装饰与漫画插画色 |
+| `--color-page` | `--lexique-page` / `--lx-paper` | 页面底色，必须区分主站与 welcome 落地页 |
+| `--color-surface` | `--lexique-surface` / `--lx-cream` | 卡片和输入控件表面，亮暗主题分别定义 |
+| `--color-text` | `--lexique-text` / `--lx-ink` | 正文主文字色，需保持大字号与高对比 |
+| `--color-text-muted` | `--lexique-muted` / `--lx-muted-ink` | 辅助文字不能因全局弱化而降低可读性 |
+| `--color-border` | `--lexique-border` / `--lx-line` | 分隔线与卡片边框语义需区分 |
+| `--radius-card` | `--lexique-radius` / `--lx-radius-card` | 保留卡片圆角和漫画硬边框两种组件语言 |
+| `--shadow-card` | `--lexique-shadow` / `--lx-shadow-soft` | 常规悬浮卡片阴影与漫画硬阴影分开 |
+| `--font-family-base` | `--lexique-font` / `--lexique-font-current` | 保留英文/法语/中文字体切换能力 |
+| `--font-size-body` | `--lexique-font-size-base` / `--lx-type-body` | 当前目标是桌面正文约 16px、移动端易读，不降低既有字号 |
+
+### 12.4 进入 tokens.css 前必须完成的核验
+
+1. 检查 settings.js / theme 相关 JS 如何设置 body 的 data-theme、data-accent，以及用户字体偏好；不能只根据 CSS 推断状态。
+2. 对 17 个页面分别确定默认亮色、默认暗色、不同强调色下的最终 computed values。
+3. 识别 ui-system.css、site-polish.css 对 theme.css 的实际覆盖项，确认哪些是最终视觉设计、哪些是历史遗留。
+4. 将组件语义色与品牌装饰色分离，保留 LEXIQUE 森林绿/湖绿/黄的识别度，不把漫画黄色、珊瑚色强制应用到所有页面。
+5. 建立旧变量到新 token 的逐项映射，再迁移变量引用；不能一次性全局替换变量名。
+6. 在完成运行时核验前，不创建会改变页面外观的 tokens.css，也不删除旧变量定义。
+
+**当前状态：完成静态变量盘点和候选语义映射；尚未完成运行时 computed-style 验证，因此没有创建或替换任何 CSS 文件。**
