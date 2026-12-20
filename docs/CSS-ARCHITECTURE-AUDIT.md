@@ -737,3 +737,32 @@ admin-exam-collections.html 虽然同时加载 admin-reading.css 和 admin-exam-
 - 若发现具体回归再修正，不要求用户逐个主题提交截图。
 
 分支 `fix/accent-theme-desktop` 尚未合并；GitHub Pages 仍使用 main。
+
+
+## 27. 首页每日精选词汇模块：局部强调色统一
+
+用户进一步明确本轮主题色矛盾集中在首页「每日精选词汇」卡片及其紧邻控件，而非要求全站所有操作按钮统一换色。因此修复范围收敛至 `#daily-featured-word`，不把阅读/听力模块或其他页面的按钮纳入本轮视觉重设。
+
+### 27.1 已确认的冲突来源
+
+`css/daily-content.css` 原有规则同时存在两套颜色来源：
+- 操作按钮 `.daily-text-button` / `.daily-add-button` 使用 `--lexique-accent`，因此在橙色强调色下呈橙色。
+- `#daily-featured-word` 内的词头标签、释义/例句面板、左侧强调线、翻译文字、推荐理由和分类选择框却大量使用固定绿色值（如 `#dceee2`、`#438461`、`#42584a`、`#eef5ef`）。
+- 文件末尾的高特异性 `html body #daily-featured-word h3` 再次固定标题为绿色背景。
+结果是用户选择橙色强调色时，按钮变橙色，但卡片内部仍为绿色，形成同一模块内的色彩冲突。
+
+### 27.2 局部修复
+
+在分支 `fix/accent-theme-desktop` 更新 `css/daily-content.css`：
+- 将卡片内部颜色收敛到局部变量，面板底色与边框由当前 accent token 和中性 surface/border 混合生成。
+- 词汇 pill、词头底色、释义/例句左侧色条、推荐理由、选择框焦点态跟随当前强调色。
+- 文字使用主题正文/辅助文字 token，避免深色强调色直接作为浅色背景上的正文色。
+- 暗色主题单独使用 accent wash 与 dark surface 混合，保持可读性。
+- 播放发音与加入词库按钮继续使用现有 accent token，不改变功能或交互逻辑。
+- 通过更新 `index.html` 中 daily-content.css 的版本参数刷新缓存。
+
+### 27.3 本轮边界
+
+- 仅针对每日精选词汇卡片及其内部控件；每日阅读/听力卡片不在本轮颜色重设范围内。
+- 未修改词汇数据、AI 每日精选逻辑、发音逻辑、加入词库逻辑、个人复习算法或 Supabase。
+- 视觉渲染仍需浏览器预览确认；静态代码验证不能替代截图/计算样式验收。
