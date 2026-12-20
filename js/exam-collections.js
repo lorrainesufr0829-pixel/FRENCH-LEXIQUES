@@ -12,6 +12,8 @@
   let collections = [];
   let activeCollection = null;
   let activeWords = [];
+  let wordPage = 1;
+  const WORDS_PER_PAGE = 50;
   let language = window.lexiqueI18n?.getLanguage?.() || "en";
 
   const copy = {
@@ -133,19 +135,26 @@
     .select("id,word,meaning_zh,meaning_en,meaning_fr,part_of_speech,example_fr,example_translation,topic,sort_order")
     .eq("collection_id",id).order("sort_order",{ascending:true}).order("word",{ascending:true});
    if(error){console.error("Exam collection words load failed:",error);wordList.innerHTML='<div class="exam-state-card">'+esc(t("error"))+'</div>';return;}
-   activeWords=data||[];
+   activeWords=data||[];wordPage=1;el("exam-word-search").value="";
    renderWords();
   }
 
   function renderWords(){
    if(!activeCollection)return;
    const query=el("exam-word-search").value.trim().toLocaleLowerCase();
-   const filtered=activeWords.filter(item=>[item.word,item.meaning_zh,item.meaning_en,item.topic,item.example_fr].join(" ").toLocaleLowerCase().includes(query));
+   const filtered=activeWords.filter(item=>[item.word,item.meaning_zh,item.meaning_en,item.meaning_fr,item.topic,item.example_fr].join(" ").toLocaleLowerCase().includes(query));
+   const totalPages=Math.max(1,Math.ceil(filtered.length/WORDS_PER_PAGE));
+   wordPage=Math.min(Math.max(1,wordPage),totalPages);
+   const start=(wordPage-1)*WORDS_PER_PAGE,visible=filtered.slice(start,start+WORDS_PER_PAGE);
    el("exam-word-count").textContent=t("words")(filtered.length);
+   const pagination=el("exam-word-pagination");
+   pagination.hidden=filtered.length<=WORDS_PER_PAGE;
+   el("exam-word-page-info").textContent="第 "+wordPage+" / "+totalPages+" 页 · "+(filtered.length?start+1:0)+"–"+Math.min(start+WORDS_PER_PAGE,filtered.length)+" / "+filtered.length;
+   el("exam-word-prev").disabled=wordPage<=1;el("exam-word-next").disabled=wordPage>=totalPages;
    if(!filtered.length){wordList.innerHTML='<div class="exam-state-card">'+esc(activeWords.length?t("searchEmpty"):t("none"))+'</div>';return;}
-   wordList.innerHTML=filtered.map(item=>{
+   wordList.innerHTML=visible.map((item,index)=>{
     const meaning=language==="zh"?(item.meaning_zh||item.meaning_en):(language==="fr"?(item.meaning_fr||item.meaning_en||item.meaning_zh):(item.meaning_en||item.meaning_zh));
-    return '<article class="exam-word-row"><div class="exam-word-main"><h3>'+esc(item.word)+(item.part_of_speech?'<span class="exam-word-pos">'+esc(item.part_of_speech)+'</span>':'')+'</h3><p class="exam-word-meaning">'+esc(meaning||'')+'</p>'+(item.example_fr?'<p class="exam-word-example">'+esc(item.example_fr)+(item.example_translation?' · '+esc(item.example_translation):'')+'</p>':'')+'</div></article>';
+    return '<article class="exam-word-row"><span class="exam-word-index">'+(start+index+1)+'</span><div class="exam-word-main"><h3>'+esc(item.word)+(item.part_of_speech?'<span class="exam-word-pos">'+esc(item.part_of_speech)+'</span>':'')+'</h3><p class="exam-word-meaning">'+esc(meaning||'')+'</p>'+(item.example_fr?'<p class="exam-word-example">'+esc(item.example_fr)+(item.example_translation?' · '+esc(item.example_translation):'')+'</p>':'')+(item.topic?'<span class="exam-word-topic">'+esc(item.topic)+'</span>':'')+'</div></article>';
    }).join("");
   }
 
@@ -177,7 +186,9 @@
    if(startButton)startCollectionTraining(startButton.dataset.startCollection);
   });
   ["exam-level-filter","exam-type-filter","exam-search"].forEach(id=>el(id).addEventListener(id==="exam-search"?"input":"change",renderCollections));
-  el("exam-word-search").addEventListener("input",renderWords);
+  el("exam-word-search").addEventListener("input",()=>{wordPage=1;renderWords()});
+  el("exam-word-prev").addEventListener("click",()=>{wordPage--;renderWords()});
+  el("exam-word-next").addEventListener("click",()=>{wordPage++;renderWords()});
   el("exam-close-detail").addEventListener("click",()=>{detail.hidden=true;activeCollection=null;activeWords=[];});
   document.addEventListener("change",event=>{
    if(event.target?.id==="language-select"){
