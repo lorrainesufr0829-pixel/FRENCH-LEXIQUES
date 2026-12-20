@@ -5,6 +5,24 @@ let editingId=null, words=[];
 const say=m=>{$("admin-message").textContent=m};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function blank(){return {word:"",meaning_zh:"",meaning_en:"",meaning_fr:"",part_of_speech:"",example_fr:"",example_translation:"",topic:""}}
+function deduplicateWords(input){
+ const unique=new Map();
+ let duplicates=0;
+ for(const source of input){
+  const item={...blank(),...source};
+  item.word=String(item.word||"").normalize("NFC").trim().replace(/\\s+/g," ");
+  item.meaning_zh=String(item.meaning_zh||"").trim();
+  const key=item.word.toLocaleLowerCase("fr-FR");
+  if(!key)continue;
+  if(!unique.has(key)){unique.set(key,item);continue}
+  duplicates++;
+  const kept=unique.get(key);
+  for(const field of ["meaning_zh","meaning_en","meaning_fr","part_of_speech","example_fr","example_translation","topic"]){
+   if(!String(kept[field]||"").trim()&&String(item[field]||"").trim())kept[field]=item[field];
+  }
+ }
+ return {words:[...unique.values()],duplicates};
+}
 function renderWords(){const host=$("book-vocab-editor");host.innerHTML=words.length?words.map((w,i)=>'<div class="vocab-editor-row" data-word-index="'+i+'"><div class="vocab-row-top"><strong>Word '+(i+1)+'</strong><button class="book-word-remove" type="button" data-remove-word="'+i+'">Remove</button></div><div class="vocab-input-grid">'+[['word','French word *'],['meaning_zh','Chinese meaning *'],['meaning_en','English meaning'],['meaning_fr','French definition'],['part_of_speech','Part of speech'],['topic','Topic'],['example_fr','French example'],['example_translation','Example translation']].map(([key,label])=>'<label>'+label+'<input data-word-field="'+key+'" value="'+esc(w[key])+'" '+(key==="word"||key==="meaning_zh"?'required':'')+'></label>').join("")+'</div></div>').join(""):'<p class="vocab-empty">No words added yet. Add entries manually or import a CSV.</p>'}
 function readForm(){return {title:$("book-title").value.trim(),subtitle:$("book-subtitle").value.trim()||null,level:$("book-level").value,book_type:$("book-type").value,publisher:$("book-publisher").value.trim()||null,cover_url:$("book-cover").value.trim()||null,description:$("book-description").value.trim()||null,sort_order:Number($("book-order").value)||100,is_published:$("book-status").value==="true"}}
 function reset(){editingId=null;$("collection-form").reset();$("book-level").value="DALF C1";$("book-order").value=100;$("book-status").value="false";words=[];renderWords();$("form-heading").textContent="Create your first vocabulary book";$("save-book").textContent="Save collection"}
@@ -28,6 +46,9 @@ $("collection-form").addEventListener("submit",async e=>{
   const payload=readForm();
   if(!payload.title)throw new Error("Please enter a book title.");
   if(words.some(w=>!String(w.word||"").trim()||!String(w.meaning_zh||"").trim()))throw new Error("Every word needs a French word and Chinese meaning.");
+  const deduped=deduplicateWords(words);
+  const wordsToSave=deduped.words;
+  const duplicateCount=deduped.duplicates;
   const {data:userData,error:userError}=await db.auth.getUser();
   if(userError)throw new Error("Unable to verify administrator session: "+userError.message);
   if(!userData?.user)throw new Error("Your session has expired. Please log in again.");
@@ -42,12 +63,12 @@ $("collection-form").addEventListener("submit",async e=>{
    collectionId=data.id;
    editingId=collectionId;
   }
-  if(words.length){
-   const records=words.map((w,i)=>({collection_id:collectionId,word:String(w.word).trim(),meaning_zh:String(w.meaning_zh).trim(),meaning_en:String(w.meaning_en||"").trim()||null,meaning_fr:String(w.meaning_fr||"").trim()||null,part_of_speech:String(w.part_of_speech||"").trim()||null,example_fr:String(w.example_fr||"").trim()||null,example_translation:String(w.example_translation||"").trim()||null,topic:String(w.topic||"").trim()||null,sort_order:i+1}));
+  if(wordsToSave.length){
+   const records=wordsToSave.map((w,i)=>({collection_id:collectionId,word:w.word,meaning_zh:String(w.meaning_zh).trim(),meaning_en:String(w.meaning_en||"").trim()||null,meaning_fr:String(w.meaning_fr||"").trim()||null,part_of_speech:String(w.part_of_speech||"").trim()||null,example_fr:String(w.example_fr||"").trim()||null,example_translation:String(w.example_translation||"").trim()||null,topic:String(w.topic||"").trim()||null,sort_order:i+1}));
    const {error}=await db.from("exam_collection_words").upsert(records,{onConflict:"collection_id,word"});
    if(error)throw new Error("Collection details were saved, but vocabulary import failed: "+error.message);
   }
-  say("Vocabulary book saved successfully. "+(payload.is_published?"It is now visible to users.":"It remains a private draft."));
+  say("Vocabulary book saved successfully. "+(duplicateCount?"Removed "+duplicateCount+" duplicate word entr"+(duplicateCount===1?"y":"ies")+". ":"")+(payload.is_published?"It is now visible to users.":"It remains a private draft."));
   reset();
   await loadList();
  }catch(err){
