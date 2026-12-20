@@ -496,3 +496,33 @@ admin-exam-collections.html 虽然同时加载 admin-reading.css 和 admin-exam-
 - admin-reading.css 的文件名容易造成误解；后续可将其通用部分抽为 admin-shared.css，再将阅读页面专属的 .admin-reading-row 等规则留在 admin-reading.css。
 
 **本轮状态：已完成五份公共 CSS 的跨文件选择器/属性候选冲突扫描，并澄清管理端共享样式不是简单误加载。所有结果已纳入审计报告；仍未修改生产 CSS。**
+
+
+## 22. CSS 主题变量与 settings.js 的运行时契约
+
+在创建 tokens.css 前，已检查 js/settings.js，确认主题和字体并非只由 CSS 控制：
+
+- 主题偏好存储在 localStorage：`lexique_theme`（light/dark）。
+- 强调色偏好存储在 localStorage：`lexique_accent`（green/blue/purple/orange）。
+- settings.js 将状态写入 `body.dataset.theme` 与 `body.dataset.accent`。
+- JS 会在 `document.documentElement` 上设置 --lexique-accent、--lexique-accent-strong、--lexique-accent-soft、--lexique-accent-wash、--lexique-page、--lexique-surface、--lexique-text、--lexique-muted、--lexique-border、--lexique-shadow 等变量。
+- 英文、法文、中文字体分别使用 --lexique-font-en、--lexique-font-fr、--lexique-font-zh，并根据当前语言写入 --lexique-font-current。
+- 当前 applyFonts() 还会通过 `document.body.style.setProperty("font-family", ..., "important")` 将界面字体直接写入 body inline style，以压过旧 CSS 字体规则。这是一个明确的技术债务信号：未来统一 base typography 后，应评估能否移除 JS 对 font-family 的 !important 强制写入。
+
+### 22.1 页面脚本加载差异
+
+- index.html 按 Supabase → auth-nav → storage → app → i18n → settings → daily-content → brand-loader → AI assistant 顺序加载。
+- study-session.html 也在 i18n 后加载 settings.js，但该引用没有版本参数；index.html 则使用 `?v=20261128-fontfix1`。
+- auth.html 当前不加载 settings.js，因此认证页面不会按同一运行时逻辑应用用户保存的主题、强调色和字体偏好。
+- admin.html 当前也不加载 settings.js；管理员工作台主题表现可能与主站已登录页面不同。
+- welcome.html 只加载独立 landing.css，不纳入主站主题偏好体系。
+
+### 22.2 迁移约束
+
+1. tokens.css 负责声明语义变量的默认值，但 JS 仍负责用户偏好状态；不能在 CSS 中重复硬编码一套不同的用户偏好值。
+2. body[data-theme] 和 body[data-accent] 必须保留为主题状态入口，不能擅自改成只依赖 :root。
+3. dark + accent 的组合要逐项验证，特别是暗色模式下强调色 soft/wash 与用户 accent 的优先级。
+4. 字体变量应作为 typography token 的唯一来源；在确认所有页面不再以高优先级覆盖字体前，不移除 settings.js 的 inline important。
+5. 若未来希望 auth/admin 页面也跟随用户偏好，需要单独决定是否在这些页面加载 settings.js；这属于行为变更，不是 CSS 迁移的默认附带动作。
+
+**本轮状态：已确认 CSS 主题状态与 JS 用户偏好之间的运行时契约，并记录页面加载差异。tokens.css 迁移前必须遵守上述约束。**
