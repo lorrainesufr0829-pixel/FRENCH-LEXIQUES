@@ -526,3 +526,88 @@ admin-exam-collections.html 虽然同时加载 admin-reading.css 和 admin-exam-
 5. 若未来希望 auth/admin 页面也跟随用户偏好，需要单独决定是否在这些页面加载 settings.js；这属于行为变更，不是 CSS 迁移的默认附带动作。
 
 **本轮状态：已确认 CSS 主题状态与 JS 用户偏好之间的运行时契约，并记录页面加载差异。tokens.css 迁移前必须遵守上述约束。**
+
+
+## 23. 核心公共规则归属表（第三轮：明确唯一责任文件）
+
+本节把跨文件候选冲突转化为迁移目标。这里的“唯一责任文件”指最终维护入口；响应式和主题状态可以在同一组件文件内分区，不再散落在多个全局文件中。
+
+| 规则/组件 | 当前涉及文件 | 最终唯一责任文件 | 处理决策 |
+|---|---|---|---|
+| 全局 reset、基础元素、默认排版 | style.css、theme.css、ui-system.css | base.css | 合并基础规则；主题状态不放入 reset |
+| Design Tokens / 颜色、字体、间距、圆角、阴影 | theme.css、site-polish.css、ui-system.css、brand-ip.css、settings.js | tokens.css + themes.css | CSS 定义默认语义 token；JS 继续注入用户偏好状态 |
+| .site-header | style.css、theme.css、site-polish.css、ui-system.css、brand-ip.css | layout.css | Header 布局唯一归属；五福狗图像只由 brand-ip.css 控制 |
+| .main-navigation / .main-navigation a | style.css、theme.css、site-polish.css、ui-system.css、brand-ip.css | layout.css | 导航布局、链接状态、hover 下划线统一；品牌文件不得重写导航几何布局 |
+| .learning-progress / .progress-item | style.css、theme.css、site-polish.css、ui-system.css | components.css（或 progress.css） | 统一桌面/移动端布局；首页目标卡片仍归 home-goals.css |
+| .word-card | style.css、theme.css、site-polish.css、ui-system.css、brand-ip.css | components.css | 通用卡片只定义结构与语义 token；具体页面变体归 pages |
+| #daily-featured-word / .featured-word | style.css、theme.css、daily-content.css、ui-system.css | daily-content.css | 每日精选组件拥有完整的背景、文字、标题、主题状态和响应式规则 |
+| .lx-mascot-companion / .lx-companion-bubble / .site-header .lx-brand-dog | site-polish.css、ui-system.css、brand-ip.css | brand-ip.css | 五福 IP 的外观、尺寸、气泡、姿态统一归品牌文件 |
+| Study 基础交互控件 | style.css、theme.css、study-enhancements.css | components.css 或 study-components.css | 通用选择题、输入、音频按钮、反馈状态集中管理 |
+| 沉浸式学习工作区 | study-immersive.css、theme.css、style.css | pages/study-session.css | 保留 body[data-study-page="session"] 页面作用域 |
+| Exam Collections 用户端 | exam-collections.css + 公共 CSS | pages/exam-collections.css | 页面专属 |
+| Admin 通用表单与词汇编辑器 | admin-reading.css、admin-exam-collections.css | admin-shared.css | 从 admin-reading.css 抽取共用表单/编辑器规则 |
+| Admin 词书管理 | admin-exam-collections.css | pages/admin-exam-collections.css | 页面专属 |
+| Admin 阅读管理 | admin-reading.css | pages/admin-reading.css | 仅保留阅读页面专属规则 |
+| 更新日志 | changelog.css | pages/changelog.css | 页面/组件专属 |
+| AI 助手 | ai-assistant.css | components/ai-assistant.css | 独立浮窗组件，不并入普通卡片 |
+| 欢迎落地页 | landing.css | landing.css | 保持独立设计体系，不强行接入主站主题 |
+
+### 23.1 迁移和废弃决策
+
+**保留并明确职责：**
+- brand-ip.css：保留五福品牌 IP 的唯一样式来源。
+- ai-assistant.css：保留独立 AI 助手组件。
+- landing.css：保持独立。
+- daily-content.css、home-goals.css、exam-collections.css、study-immersive.css、changelog.css：迁移为明确页面专属样式，不删除功能规则。
+
+**迁移：**
+- style.css：按 base/layout/components/pages 分批拆出，不允许整文件一次性搬迁。
+- theme.css：拆为 tokens/themes；移除重复全局覆盖，但保留必要的暗色状态和品牌主题规则。
+- site-polish.css：逐条迁移到唯一责任文件，完成后废弃该补丁层。
+- ui-system.css：按 layout/components/pages/brand 拆分，不能保留第二套并行设计系统。
+- admin-reading.css：先抽 admin-shared.css，再留阅读页面专属样式。
+
+**废弃条件：**
+只有在某规则已迁移、所有引用页面完成回归、旧选择器不再被使用且无内联依赖后，才删除旧规则或文件。不能因“目标架构已有同名文件”就提前删除。
+
+## 24. CSS 迁移实施方案与验收门槛
+
+### 阶段 0：基线冻结（不改变视觉）
+- 记录当前主分支页面截图和关键组件尺寸，覆盖首页、词库、导入、学习、学习会话、统计、设置、词书、阅读、后台。
+- 记录亮色/暗色与四种 accent 的组合。
+- 记录桌面与窄屏断点。
+- 确认 GitHub Pages 当前线上版本与 main 分支一致。
+
+### 阶段 1：建立基础层（只新增文件，不改变视觉）
+- 新增 tokens.css、base.css、layout.css、components.css、themes.css。
+- 初期只迁移无争议且无重复的 token/基础规则；对有冲突的组件先保留旧规则。
+- 通过 CSS 变量映射保证旧 token 仍可用，禁止一次性重命名所有变量。
+- 暂不移除 style.css、theme.css、site-polish.css、ui-system.css。
+
+### 阶段 2：迁移低风险组件
+- 先处理按钮、输入框、通用卡片、进度条等明确组件。
+- 每个组件迁移后更新 HTML 引用和报告映射。
+- 对每个页面逐一检查旧规则是否仍被引用，再决定是否删除旧定义。
+
+### 阶段 3：高风险组件单独处理
+- 首页每日精选卡片（先解决深浅背景与文字颜色冲突）。
+- Header / Navigation / Learning Progress（四个以上文件共同定义）。
+- 五福品牌组件（统一迁入 brand-ip.css）。
+- Study / Admin 样式分离。
+
+### 阶段 4：主题与响应式回归
+验收组合：
+- Light + green/blue/purple/orange。
+- Dark + green/blue/purple/orange。
+- Desktop、tablet、mobile。
+- 首页精选卡片、导航、学习进度、学习会话、表单、五福 IP、AI 助手。
+- 键盘 focus-visible、原生 [hidden]、prefers-reduced-motion。
+
+### 阶段 5：清理旧样式层
+- 所有迁移完成后，才逐步移除 site-polish.css 和旧的 style/theme/ui-system 规则。
+- 每次只做一类组件的迁移，单独提交，避免无法定位回归来源。
+- 不在本阶段改变颜色方向、字体尺寸、页面布局和交互设计；这是一轮架构整理，不是重新设计。
+
+**验收标准：**页面结构和功能不退化；主题状态可组合；文字对比度可读；用户字体偏好有效；没有未解释的高优先级覆盖；关键页面的截图与基线无非预期差异。
+
+**本轮结论：**规则归属已从“候选冲突清单”推进到“目标责任文件 + 迁移/废弃条件 + 分阶段验收方案”。仍未修改任何生产 CSS/HTML/JS。下一步应进入基线截图与浏览器实际 computed-style 检查；如果当前环境无法执行浏览器回归，不应伪称已验证。
