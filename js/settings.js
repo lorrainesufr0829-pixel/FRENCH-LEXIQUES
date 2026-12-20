@@ -163,8 +163,10 @@
                 "--lexique-muted": "#aab8af",
                 "--lexique-border": "#39483f",
                 "--lexique-shadow": "0 8px 26px rgba(0, 0, 0, .18)",
-                "--lexique-accent-soft": "#293d31",
-                "--lexique-accent-wash": "#26362c"
+                // Preserve each accent hue in dark mode while blending it into
+                // the dark surface for readable, restrained tinted states.
+                "--lexique-accent-soft": `color-mix(in srgb, ${palette.accent} 18%, #202923)`,
+                "--lexique-accent-wash": `color-mix(in srgb, ${palette.accent} 10%, #202923)`
             });
         } else {
             Object.assign(variables, {
