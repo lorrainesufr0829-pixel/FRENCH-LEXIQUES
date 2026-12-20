@@ -378,6 +378,8 @@ if (fileInput) {
 let libraryWords = [];
 let activeLibraryCategory = "all";
 let librarySearchTerm = "";
+let libraryPage = 1;
+const LIBRARY_PAGE_SIZE = 50;
 
 async function loadLibrary() {
     const wordList = document.getElementById("word-list");
@@ -408,6 +410,7 @@ function setupLibraryFilters() {
             categoryList.querySelectorAll("li").forEach(li => {
                 li.classList.toggle("active", li === item);
             });
+            libraryPage = 1;
             renderLibrary();
         });
     }
@@ -416,6 +419,7 @@ function setupLibraryFilters() {
         searchInput.dataset.bound = "true";
         searchInput.addEventListener("input", () => {
             librarySearchTerm = searchInput.value.trim().toLocaleLowerCase();
+            libraryPage = 1;
             renderLibrary();
         });
     }
@@ -452,6 +456,17 @@ function renderLibrary() {
     });
 
     if (wordCount) wordCount.textContent = filteredWords.length + " Words";
+    const totalPages = Math.max(1, Math.ceil(filteredWords.length / LIBRARY_PAGE_SIZE));
+    libraryPage = Math.min(Math.max(1, libraryPage), totalPages);
+    const pageStart = (libraryPage - 1) * LIBRARY_PAGE_SIZE;
+    const visibleWords = filteredWords.slice(pageStart, pageStart + LIBRARY_PAGE_SIZE);
+    const pagination = document.getElementById("library-pagination");
+    if (pagination) pagination.hidden = filteredWords.length <= LIBRARY_PAGE_SIZE;
+    const pageInfo = document.getElementById("library-page-info");
+    if (pageInfo) pageInfo.textContent = "第 " + libraryPage + " / " + totalPages + " 页 · " + (filteredWords.length ? pageStart + 1 : 0) + "–" + Math.min(pageStart + LIBRARY_PAGE_SIZE, filteredWords.length) + " / " + filteredWords.length;
+    const prev = document.getElementById("library-prev"), next = document.getElementById("library-next");
+    if (prev) prev.disabled = libraryPage <= 1;
+    if (next) next.disabled = libraryPage >= totalPages;
     if (title) {
         const activeItem = document.querySelector("#library-category-list li.active");
         const categoryTitle = activeItem?.dataset.category === "all"
@@ -471,7 +486,7 @@ function renderLibrary() {
         return;
     }
 
-    filteredWords.forEach(word => {
+    visibleWords.forEach((word, visibleIndex) => {
         const row = document.createElement("article");
         row.className = "word-row";
 
@@ -480,9 +495,13 @@ function renderLibrary() {
 
         const heading = document.createElement("h3");
         heading.textContent = word.word || "";
+        heading.dataset.index = String(pageStart + visibleIndex + 1);
         const meaning = document.createElement("p");
         meaning.textContent = word.meaning || "";
-        info.append(heading, meaning);
+        const number = document.createElement("span");
+        number.className = "library-word-index";
+        number.textContent = String(pageStart + visibleIndex + 1);
+        info.append(number, heading, meaning);
 
         const meta = document.createElement("div");
         meta.className = "library-word-meta";
@@ -502,4 +521,8 @@ function renderLibrary() {
     });
 }
 
-if (document.getElementById("word-list")) loadLibrary();
+if (document.getElementById("word-list")) {
+    document.getElementById("library-prev")?.addEventListener("click", () => { libraryPage--; renderLibrary(); });
+    document.getElementById("library-next")?.addEventListener("click", () => { libraryPage++; renderLibrary(); });
+    loadLibrary();
+}
