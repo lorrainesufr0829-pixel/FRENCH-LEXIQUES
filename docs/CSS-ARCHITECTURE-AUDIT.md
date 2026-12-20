@@ -263,3 +263,97 @@
 6. 在完成运行时核验前，不创建会改变页面外观的 tokens.css，也不删除旧变量定义。
 
 **当前状态：完成静态变量盘点和候选语义映射；尚未完成运行时 computed-style 验证，因此没有创建或替换任何 CSS 文件。**
+
+
+---
+
+## 13. 全部 CSS 文件清点（第二轮补充，2026-12-20）
+
+本轮在审计分支上重新读取仓库文件。当前 CSS 目录共 15 个文件。以下规则块数量为静态正则扫描结果，受嵌套媒体查询、压缩格式和 keyframes 影响，只用于规模比较，不代表浏览器最终生效规则数。
+
+| 文件 | 字符数 | 行数 | 规则块（静态估算） | !important | 自定义属性 |
+|---|---:|---:|---:|---:|---:|
+| style.css | 53,692 | 3,254 | 447 | 11 | 0 |
+| theme.css | 82,386 | 2,903 | 480 | 550 | 146 |
+| site-polish.css | 17,608 | 515 | 144 | 4 | 20 |
+| ui-system.css | 44,861 | 1,020 | 353 | 25 | 71 |
+| brand-ip.css | 20,477 | 310 | 147 | 16 | 4 |
+| landing.css | 10,612 | 78 | 110 | 0 | 10 |
+| admin-exam-collections.css | 5,016 | 28 | 45 | 1 | 0 |
+| admin-reading.css | 3,138 | 1（压缩/单行） | 35 | 0 | 0 |
+| ai-assistant.css | 5,350 | 61 | 59 | 0 | 0 |
+| changelog.css | 3,044 | 34 | 33 | 0 | 0 |
+| daily-content.css | 8,388 | 215 | 61 | 41 | 8 |
+| exam-collections.css | 9,923 | 84 | 99 | 0 | 0 |
+| home-goals.css | 2,742 | 71 | 22 | 0 | 0 |
+| study-enhancements.css | 3,636 | 133 | 27 | 0 | 0 |
+| study-immersive.css | 15,708 | 522 | 117 | 24 | 0 |
+
+注：theme.css 的 550 处 !important 是当前最显著的级联复杂度来源；daily-content.css 有 41 处，study-immersive.css 有 24 处。不能直接批量删除 !important，必须逐条验证它是否在覆盖主题状态、组件状态或历史样式。
+
+### 13.1 功能型 CSS 初步归属
+
+| 文件 | 当前职责（按文件名、选择器和页面引用初步判断） | 建议目标归属 | 处理 |
+|---|---|---|---|
+| admin-exam-collections.css | 管理端词书审核/分页/列表专属 | pages/admin-exam-collections.css | 保留页面作用域，逐步移出共享层 |
+| admin-reading.css | 管理端阅读内容编辑 | pages/admin-reading.css | 保留页面作用域；目前被两个管理页面加载，需核对是否共享 |
+| ai-assistant.css | AI 助手浮窗、面板、消息交互 | components/ai-assistant.css | 作为跨页面共享组件保留，不并入通用卡片样式 |
+| changelog.css | 更新日志展示/审核相关样式 | pages/changelog.css | 页面专属 |
+| daily-content.css | 首页每日精选词汇/每日内容 | pages/home-daily-content.css | 保留功能隔离；41 处 !important 需单独审计 |
+| exam-collections.css | 用户端词书集合浏览/训练入口 | pages/exam-collections.css | 页面专属，与 admin 词书样式分离 |
+| home-goals.css | 首页学习目标/进度条 | pages/home-goals.css 或 components/progress.css | 先核对其他页面是否复用 |
+| study-enhancements.css | 学习流程增强 | pages/study.css | 核对与 study-immersive.css 重叠的卡片、按钮和状态样式 |
+| study-immersive.css | 沉浸式学习会话界面 | pages/study-session.css | 页面专属；避免反向污染通用学习组件 |
+
+## 14. HTML 页面样式加载审计
+
+本轮检查了仓库中 17 个 HTML 页面。除 welcome.html 外，其余页面大多加载主站公共样式；5 个页面含 inline <style>。实际加载顺序很重要：同特异性选择器通常由后加载的样式表覆盖。
+
+| 页面 | 额外/专属 CSS | 发现 |
+|---|---|---|
+| index.html | daily-content、brand-ip、site-polish、ui-system、home-goals、ai-assistant | 主站公共层 + 首页功能层 |
+| library.html | ai-assistant | style.css 带 library-list1 版本参数 |
+| import.html | ai-assistant | 与 library 等主站页面基本一致 |
+| study.html | study-enhancements、ai-assistant | 普通学习页 |
+| study-session.html | study-enhancements、study-immersive、ai-assistant | theme.css 使用旧参数 v=20261126-3，其他多数主站页为 v=20261128-fontfix1 |
+| statistics.html | ai-assistant | 公共样式 |
+| settings.html | changelog、ai-assistant | 公共样式 |
+| exam-collections.html | exam-collections、ai-assistant | 词书用户端专属 |
+| reading.html | ai-assistant + inline style | inline style 约 1,410 字符，主要为阅读正文、词汇和摘要组件 |
+| auth.html | inline style | inline style 约 1,967 字符，主要为认证面板和标签 |
+| auth-callback.html | inline style | inline style 约 425 字符，主要为回调状态面板 |
+| welcome.html | landing.css | 独立落地页；另加载 Google Fonts |
+| admin.html | inline style | inline style 约 1,362 字符，主要为管理员工作台卡片布局 |
+| admin-exam-collections.html | admin-reading、admin-exam-collections | 管理端词书页同时加载 admin-reading.css，需确认是否确实依赖阅读管理样式 |
+| admin-reading.html | admin-reading | 阅读管理专属 |
+| admin-changelog.html | changelog | 更新日志专属 |
+| admin-ai-access.html | inline style | inline style 约 1,033 字符，主要为 AI 访问管理面板 |
+
+### 14.1 样式版本参数不一致（需处理但不应直接判定为 bug）
+
+- style.css 在 library.html 使用 ?v=20261220-library-list1，而其他多数页面没有版本参数。
+- theme.css 在 study-session.html 使用 ?v=20261126-3；大多数主站页面使用 ?v=20261128-fontfix1；auth.html、auth-callback.html、admin.html、admin-exam-collections.html、admin-ai-access.html 使用无版本参数。
+- brand-ip.css 在 auth-callback.html、admin-reading.html 使用 ?v=20261204-loader2；其他多数页面使用 ?v=20261218-no-transition1。
+- site-polish.css、ui-system.css 的部分页面也存在带版本与不带版本混用；ui-system.css 的版本标记还出现 color-lift1 与 readable-type1 两种。
+- 这些差异会使浏览器缓存行为不一致，增加“某页面没有同步获得最新样式”的排查成本。下一阶段应建立统一资源版本策略：同一发布批次的共享 CSS 使用统一版本标记，页面专属 CSS 单独版本化；修改 CSS 后同步更新引用。版本统一前先确认文件内容与预期一致，避免只改 query string 掩盖真实差异。
+
+### 14.2 Inline style 的迁移候选
+
+- reading.html：迁移至 pages/reading.css。
+- auth.html、auth-callback.html：分别迁移至 pages/auth.css、pages/auth-callback.css；若确认共享组件，再抽取认证组件样式。
+- admin.html：迁移至 pages/admin-hub.css。
+- admin-ai-access.html：迁移至 pages/admin-ai-access.css。
+
+迁移时先逐条确认是否依赖当前公共 CSS 的变量和级联顺序；在迁移完成前不得删除 inline style。welcome.html 的 landing.css 继续保持独立，不纳入主站 token 的强制覆盖范围。
+
+### 14.3 本轮明确问题清单
+
+1. theme.css 550 处 !important，是第一优先级逐条分类对象。
+2. daily-content.css 41 处 !important，应核实是否因公共层覆盖而被迫提高优先级。
+3. study-session.html 的 theme.css 版本参数落后于多数主站页面。
+4. 多个后台页面的公共 CSS 未统一版本参数，存在缓存版本不可预测性。
+5. admin-exam-collections.html 加载 admin-reading.css，存在跨管理页面样式耦合风险。
+6. 5 个 HTML 页面保留 inline style，尚未纳入可维护的 CSS 文件职责体系。
+7. study-enhancements.css 与 study-immersive.css 需要做选择器交叉检查，防止同一学习组件被两套文件重复控制。
+
+**本轮状态：15 个 CSS 文件和 17 个 HTML 页面均已清点；5 处 inline style 已定位并初步分类。尚未执行浏览器 computed-style、亮暗主题组合、响应式断点或视觉回归测试；没有修改任何 CSS/HTML，因此线上页面行为保持不变。**
