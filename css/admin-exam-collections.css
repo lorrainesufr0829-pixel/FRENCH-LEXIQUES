@@ -13,3 +13,15 @@
 .workspace-back:hover{border-color:var(--lexique-accent);color:var(--lexique-accent)}
 [hidden]{display:none!important}
 @media(max-width:650px){.collection-mode-grid{grid-template-columns:1fr}.collection-mode-card{min-height:175px;padding:20px}}
+
+
+/* Admin vocabulary editor: searchable, paginated list for large books */
+.vocab-list-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0 12px;padding:12px 14px;border:1px solid var(--lexique-border);border-radius:10px;background:var(--lexique-page)}
+.vocab-list-toolbar label{font-size:13px;font-weight:750;color:var(--lexique-text)}
+.vocab-list-toolbar input{flex:1;min-width:220px;max-width:460px;height:40px;padding:0 12px;border:1px solid var(--lexique-border);border-radius:8px;background:var(--lexique-surface);color:var(--lexique-text);font:inherit}
+.vocab-list-toolbar span{margin-left:auto;color:var(--lexique-muted);font-size:12px;font-weight:700;white-space:nowrap}
+.vocab-list-pagination{display:flex;align-items:center;justify-content:center;gap:14px;padding:18px 0 4px}
+.vocab-list-pagination button{padding:9px 13px;border:1px solid var(--lexique-border);border-radius:8px;background:var(--lexique-surface);color:var(--lexique-text);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.vocab-list-pagination button:disabled{opacity:.4;cursor:not-allowed}
+#vocab-page-indicator{color:var(--lexique-muted);font-size:12px;font-weight:700}
+@media(max-width:600px){.vocab-list-toolbar{align-items:stretch;flex-direction:column}.vocab-list-toolbar input{max-width:none;min-width:0;width:100%}.vocab-list-toolbar span{margin-left:0}.vocab-list-pagination{gap:8px;flex-wrap:wrap}}
