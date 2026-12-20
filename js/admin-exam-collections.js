@@ -10,7 +10,7 @@ function deduplicateWords(input){
  let duplicates=0;
  for(const source of input){
   const item={...blank(),...source};
-  item.word=String(item.word||"").normalize("NFC").trim().replace(/\\s+/g," ");
+  item.word=String(item.word||"").normalize("NFC").trim().replace(/\s+/g," ");
   item.meaning_zh=String(item.meaning_zh||"").trim();
   const key=item.word.toLocaleLowerCase("fr-FR");
   if(!key)continue;
