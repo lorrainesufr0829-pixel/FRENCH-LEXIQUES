@@ -68,3 +68,15 @@ body[data-theme="dark"] .learning-goals .learning-goal-card{
 body[data-theme="dark"] .learning-goals .daily-goal-track{background:#26332d;border-color:#d7e0d5}
 body[data-theme="dark"] .learning-goals .daily-goal-count{color:#dcebdc}
 body[data-theme="dark"] .learning-goals .daily-goal-caption{color:#b2c1b5}
+
+
+/* Accent-aware goal progress: keep card surfaces neutral, tint only progress and key figures. */
+.learning-goals .daily-goal-track span {
+  background: linear-gradient(90deg, var(--lexique-accent-strong, var(--lexique-accent, #247a52)), var(--lexique-accent, #247a52));
+}
+.learning-goals .daily-goal-count {
+  color: var(--lexique-accent-strong, var(--lexique-accent, #1d6845));
+}
+body[data-theme="dark"] .learning-goals .daily-goal-count {
+  color: color-mix(in srgb, var(--lexique-accent, #247a52) 48%, #edf3ee);
+}

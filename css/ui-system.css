@@ -1017,3 +1017,18 @@ body[data-theme="dark"] textarea::placeholder {
   color: #b3c6b8;
   opacity: 1;
 }
+
+
+/* Accent-aware navigation state. Brand masthead and mascot colors intentionally remain fixed. */
+.main-navigation a:hover,
+.main-navigation a:focus-visible,
+.main-navigation a[aria-current="page"],
+.main-navigation a.active {
+  color: var(--lexique-accent-strong, var(--lexique-accent, #1d6845)) !important;
+}
+body[data-theme="dark"] .main-navigation a:hover,
+body[data-theme="dark"] .main-navigation a:focus-visible,
+body[data-theme="dark"] .main-navigation a[aria-current="page"],
+body[data-theme="dark"] .main-navigation a.active {
+  color: color-mix(in srgb, var(--lexique-accent, #247a52) 58%, #f0f5ed) !important;
+}
