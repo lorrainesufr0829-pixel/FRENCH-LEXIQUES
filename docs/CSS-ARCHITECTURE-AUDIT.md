@@ -457,3 +457,42 @@ daily-content.css 将精选卡片正文主色设为深色（例如 #20372b），
 - 在确认视觉设计方向前，不擅自将卡片改成浅色或深色；以当前首页设计基准和用户确认的高对比度要求为准。
 
 **这项冲突应列为下一阶段 UI 样式重构的 P0 项；不应通过继续追加 html body #id !important 来解决。**
+
+
+## 20. 五份公共 CSS 的跨文件选择器与属性重叠
+
+对 style.css、theme.css、site-polish.css、ui-system.css、brand-ip.css 进行同选择器文本的跨文件静态比较：
+
+- 发现 **166 组**选择器文本至少出现在两份公共 CSS 中。
+- 高重叠对象集中在 .site-header、.main-navigation、body、.learning-progress、.progress-item、.library-sidebar、.word-card、.study-*、.lx-mascot-companion 等。
+- 多个选择器不只重复定义，而且在不同文件中重复设置同一属性。例如 .site-header 的 padding/background/position；.main-navigation a 的 color/font-size/padding/transition；.learning-progress 的 display/gap/padding/background/grid-template-columns；.progress-item 的 width/padding/border-right；.lx-mascot-companion 的 gap/padding/background/border 等。
+- 这些结果是“候选级联冲突”，并不意味着所有声明都在同一页面、同一状态同时竞争；还需结合媒体查询、主题状态、选择器特异性和加载顺序判断。
+
+### 20.1 公共 CSS 职责重新划分建议
+
+| 文件 | 当前混合职责 | 目标职责 |
+|---|---|---|
+| style.css | 基础布局、页面组件、旧版首页样式、学习页样式 | 迁移完成后只保留 base + legacy 过渡，逐步拆出页面样式 |
+| theme.css | 主题变量、漫画品牌、全站组件覆盖、暗色状态、学习页面规则 | 只负责 theme tokens、主题状态和真正的品牌组件规则 |
+| site-polish.css | 多轮全站细节补丁、品牌布局和部分组件覆盖 | 逐步清空补丁式规则，迁移到明确组件/页面归属 |
+| ui-system.css | 新 UI 系统、首页卡片、全站排版、品牌角色、主题覆盖 | 拆分为 tokens、base、layout、components、pages；保留清晰语义层 |
+| brand-ip.css | 五福品牌图形、陪伴组件、按钮动效和若干通用覆盖 | 仅保留五福 IP 的图形、布局、状态与动效 |
+
+### 20.2 下一轮逐项审计优先级
+
+1. .site-header / .main-navigation / .learning-progress：五份公共 CSS 多重定义，先确定全站布局唯一来源。
+2. .word-card / .featured-word：theme.css、style.css、ui-system.css、daily-content.css 之间有明显的样式意图冲突。
+3. .lx-mascot-companion / .lx-companion-bubble / .site-header .lx-brand-dog：site-polish、ui-system、brand-ip 三份文件同时定义五福 IP 相关属性；应由 brand-ip.css 单独拥有。
+4. .study-*：style.css 与 theme.css 重复定义基础学习界面，study-enhancements / study-immersive 负责功能细节；需建立基础学习组件与沉浸式会话页面的边界。
+5. .library-sidebar / .library-header：公共层与页面样式均有布局定义，后续应归入 library 页面层。
+
+## 21. 管理端样式共享关系澄清
+
+admin-exam-collections.html 虽然同时加载 admin-reading.css 和 admin-exam-collections.css，但这不应简单判定为误加载：
+
+- admin-reading.css 中的 .admin-page、.admin-panel、.admin-form-grid、.admin-field、.admin-actions、.vocab-editor 等通用管理表单/词汇编辑器样式，在 admin-exam-collections.html 中也有对应结构。
+- admin-exam-collections.css 主要负责词书模式选择、导入、词书列表、分页和搜索等专属样式。
+- 两个 CSS 文件的选择器文本没有完全相同项，职责目前是“共享管理表单样式 + 词书页面专属样式”，不是直接重复定义。
+- admin-reading.css 的文件名容易造成误解；后续可将其通用部分抽为 admin-shared.css，再将阅读页面专属的 .admin-reading-row 等规则留在 admin-reading.css。
+
+**本轮状态：已完成五份公共 CSS 的跨文件选择器/属性候选冲突扫描，并澄清管理端共享样式不是简单误加载。所有结果已纳入审计报告；仍未修改生产 CSS。**
