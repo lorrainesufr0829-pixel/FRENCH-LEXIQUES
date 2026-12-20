@@ -357,3 +357,30 @@
 7. study-enhancements.css 与 study-immersive.css 需要做选择器交叉检查，防止同一学习组件被两套文件重复控制。
 
 **本轮状态：15 个 CSS 文件和 17 个 HTML 页面均已清点；5 处 inline style 已定位并初步分类。尚未执行浏览器 computed-style、亮暗主题组合、响应式断点或视觉回归测试；没有修改任何 CSS/HTML，因此线上页面行为保持不变。**
+
+
+## 15. 高优先级规则核查：theme.css 的重复全局覆盖段
+
+对 theme.css 进一步逐段检查后，确认一个比“!important 数量偏高”更具体的问题：
+
+- 注释标题 `LEXIQUE — Global colour system override` 在同一文件中出现 **2 次**。
+- 两段都包含相同职责的全局变量定义、四种 accent 状态（green/blue/purple/orange）、全局 body 背景/文字、导航、卡片、表单、按钮和学习进度组件覆盖。
+- 两段的结构与声明内容高度重复；对应位置约在文件字符偏移 10,445 和 17,500。
+- theme.css 全文件共统计到 550 个 !important 声明；其中重复全局覆盖段贡献了大量强制声明。文件中还存在两处 prefers-reduced-motion 规则，需在后续合并时确认是否重复。
+- 这不是单纯“同一选择器在亮暗主题中有意覆盖”的情况，而是同一套全局覆盖逻辑被重复写入。第二段位于后面，可能再次覆盖前段；即使视觉结果相同，也增加维护和调试成本。
+
+### 15.1 处理建议
+
+1. 在分支中先对两段进行完整 diff，确认声明是否逐项一致，尤其检查第二段是否包含第一段没有的修正。
+2. 若完全一致，后续仅保留一段；若有差异，则合并成单一、带明确分区的全局覆盖段。
+3. 保留 body[data-theme="dark"]、body[data-accent] 及 reduced-motion 的状态语义；不能为减少 !important 而破坏用户主题偏好或无动画要求。
+4. 对通用组件规则逐步提高选择器作用域和职责边界，避免把所有页面组件长期集中写在 theme.css。
+5. 删除重复段前，必须在分支验证亮色、暗色、四种 accent、移动端和学习会话页面；不能仅凭文本重复直接改线上文件。
+
+### 15.2 daily-content.css 与 study-immersive.css 的初步分类
+
+- daily-content.css 的 !important 主要集中在每日精选词汇的显示可见性、文字颜色/字号/行高，以及亮暗主题下的文字和面板配色；其中 display/visibility/opacity 强制声明可能用于抵消其他样式隐藏，需要回溯对应选择器来源。
+- study-immersive.css 的 !important 多数用于沉浸式学习会话布局尺寸、提示文字字号、隐藏状态以及无障碍 visually-hidden 辅助类；其中一部分属于明确的功能约束，不宜直接删除。
+- study-enhancements.css 未发现 !important。它与 study-immersive.css 是否存在同选择器重复，仍需下一步交叉扫描确认。
+
+**结论：theme.css 中至少存在一组重复的全局覆盖段，已从“疑似级联复杂”升级为“已确认的重复维护负担”。但本轮仍只记录证据，没有删除或重排任何生产 CSS。**
