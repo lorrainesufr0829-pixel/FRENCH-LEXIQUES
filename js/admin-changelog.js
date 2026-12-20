@@ -20,7 +20,7 @@ function editor(x){
  '<label>公开更新详情（必填；每行一项）<textarea class="edit-details" rows="5" placeholder="例如：统一法语例句与中文释义的排版样式。">'+esc(details.map(d=>d.description||d.file||"").join("\n"))+'</textarea><small>不要直接保留文件路径、commit 信息或纯技术操作；请改写成学习者能理解的内容。</small></label>'+
  '<div class="release-files"><strong>GitHub 变更证据（仅供审核，不会作为公开文案）</strong><ul>'+details.map(d=>'<li><code>'+esc(d.file||"文件信息未提供")+'</code> · '+esc(d.change||d.description||"变更")+'</li>').join("")+'</ul></div>'+
  '<p class="release-commit"><a href="'+esc(x.commit_url)+'" target="_blank" rel="noopener">检查 GitHub 提交 ↗</a><br><small>'+esc(x.commit_message)+'</small></p>'+
- '<div class="release-admin-actions"><button class="secondary-button save-draft" type="button">保存草稿</button>'+(x.status==="pending"?'<button class="primary-button publish-note" type="button">审核通过并发布</button>':'<button class="secondary-button withdraw-note" type="button">撤回更新日志</button>')+'</div><p class="release-feedback" aria-live="polite"></p></article>';
+ '<div class="release-admin-actions"><button class="secondary-button save-draft" type="button">保存草稿</button><button class="secondary-button delete-note" style="color:#b42318;border-color:#b42318" type="button">删除记录</button>'+(x.status==="pending"?'<button class="primary-button publish-note" type="button">审核通过并发布</button>':'<button class="secondary-button withdraw-note" type="button">撤回更新日志</button>')+'</div><p class="release-feedback" aria-live="polite"></p></article>';
 }
 async function fetchRows(){
  const {data,error}=await db.from("release_notes").select("*").order("created_at",{ascending:false}).limit(100);
@@ -53,6 +53,7 @@ async function fetchRows(){
    say(status==="published"?"发布成功。发布日期已自动记录。":status==="withdrawn"?"已撤回。":"草稿已保存。");await fetchRows();
   }
   card.querySelector(".save-draft")?.addEventListener("click",()=>save(null));
+  card.querySelector(".delete-note")?.addEventListener("click",async()=>{const record=rows.find(r=>r.id===id);const label=record?.title||"这条更新日志";if(!confirm("确定永久删除「"+label+"」吗？删除后无法恢复，也不会再出现在审核或公开更新日志中。"))return;say("正在删除……");const {error}=await db.from("release_notes").delete().eq("id",id);if(error){say("删除失败："+error.message);return;}await fetchRows();});
   card.querySelector(".publish-note")?.addEventListener("click",()=>{const v=values();if(!validate(v,true))return;if(confirm("确认发布 "+v.version+"「"+v.title+"」？发布后所有用户都能在设置页面查看。"))save("published");});
   card.querySelector(".withdraw-note")?.addEventListener("click",()=>{if(confirm("确认撤回这条更新日志？"))save("withdrawn");});
  });
