@@ -611,3 +611,87 @@ admin-exam-collections.html 虽然同时加载 admin-reading.css 和 admin-exam-
 **验收标准：**页面结构和功能不退化；主题状态可组合；文字对比度可读；用户字体偏好有效；没有未解释的高优先级覆盖；关键页面的截图与基线无非预期差异。
 
 **本轮结论：**规则归属已从“候选冲突清单”推进到“目标责任文件 + 迁移/废弃条件 + 分阶段验收方案”。仍未修改任何生产 CSS/HTML/JS。下一步应进入基线截图与浏览器实际 computed-style 检查；如果当前环境无法执行浏览器回归，不应伪称已验证。
+
+
+## 25. 强调色主题应用范围审计（第四轮：Dark + accent）
+
+本轮结合用户提供的桌面/移动端截图，重新检查 main 分支的 `js/settings.js`、`css/theme.css`、`css/ui-system.css`、`css/home-goals.css`、`css/site-polish.css`、`css/brand-ip.css` 与 `index.html`。本节是静态代码审计，未进行浏览器 computed-style 采集，也未修改生产代码。
+
+### 25.1 运行时状态：四种 accent 确实写入，但暗色模式抹平了两项语义 token
+
+`js/settings.js` 定义 green / blue / purple / orange 四组 palette，并在 `applyPreferences()` 中写入：
+- `body.dataset.theme` 与 `body.dataset.accent`；
+- 根元素 inline custom properties：`--lexique-accent`、`--lexique-accent-strong`、`--lexique-accent-soft`、`--lexique-accent-wash`、`--lexique-accent-hover`、`--lexique-focus-ring`；
+- 页面基础色 `--lexique-page`、`--lexique-surface`、`--lexique-text`、`--lexique-muted`、`--lexique-border`、`--lexique-shadow`。
+
+因此设置状态与 accent 主色变量本身不是完全失效。关键例外在 `applyPreferences()` 的 dark 分支：它通过 `Object.assign` 将 `--lexique-accent-soft` 固定覆盖为 `#293d31`，将 `--lexique-accent-wash` 固定覆盖为 `#26362c`。这两个值不再区分 green / blue / purple / orange。由于变量最终写在 documentElement inline style 上，普通 CSS data-attribute 规则无法覆盖它们。暗色主题下按钮主色变量仍保留 accent，但柔和底色、wash、部分状态面和依赖这两个变量的组件会失去颜色差异。
+
+### 25.2 主题 CSS 中存在重复 palette 定义与重复 dark override
+
+`theme.css` 至少有两段重复的全局颜色覆盖区：
+- 第一段约第 452–648 行；
+- 第二段约第 729–925 行。
+
+两段都定义四种 `body[data-accent]` palette，也都在 dark 状态下把 `--lexique-accent-soft` / `--lexique-accent-wash` 固定为绿色值。重复区域增加了维护和回归风险。由于 JS 在 documentElement 写入 inline custom properties，审计时必须区分“CSS 变量规则存在”与“运行时最终 computed value”：不能仅凭 data-attribute CSS 规则就认定最终值生效。
+
+### 25.3 首页目标卡片几乎不消费 accent token
+
+`home-goals.css` 当前对 `.learning-goal-card` 使用固定边框 `#e3dfc9` 和固定阴影；进度轨道固定为白色背景、深色边框；`.daily-goal-count` 固定深绿 `#173f35`。dark 状态仅改卡片 surface/border/shadow、轨道背景/边框、计数文字和 caption，仍没有将轨道填充色显式绑定到 `--lexique-accent`。因此首页目标模块在切换 blue / purple / orange 时外观大部分不变，是截图表现的直接代码原因之一。
+
+### 25.4 ui-system.css 的首页与布局规则大量使用品牌固定色
+
+`ui-system.css` 同时负责 Header、learning progress、navigation、daily goal 等全局组件，并包含大量 `--lx-forest`、`--lx-lake`、硬编码绿色/奶油白与金色。其 dark 状态区主要通过固定深绿表面与浅色文字实现，并非完整的 accent-aware 组件系统。部分按钮规则使用 `--lexique-accent`，但 Header、学习数据卡片、导航 active 状态及目标卡片的许多声明仍引用品牌色或固定色。故“登录状态图标随 accent 变化、主体仍近似原配色”的截图现象与代码职责现状一致。
+
+### 25.5 site-polish.css 与 brand-ip.css 的职责边界仍混合
+
+- `site-polish.css` 定义了品牌色 token（如 `--lx-lake`、`--lx-goose`）并直接设置 Header、学习进度、导航和目标区域的固定色；这些规则会让布局组件继续保持森林绿/金色，不会因 accent 变化而整体变色。
+- `brand-ip.css` 中五福品牌图形、气泡、装饰色大量使用固定暖棕色，属于应保留的 IP 品牌色；不应为了让四种 accent“看起来变化明显”而将五福本体颜色替换为用户 accent。
+- 登录状态勾选图标等少量控件呈现 accent 色，并不能证明整个 accent 系统已覆盖所有组件。
+
+### 25.6 当前可确认的问题与尚不能确认的事项
+
+**静态代码已确认：**
+1. dark 模式下 soft / wash token 被 JS 固定覆盖为绿色，四种 accent 的这两项差异丢失。
+2. home-goals.css 的进度轨道、计数文字等关键视觉元素使用固定色，不完整响应 accent。
+3. ui-system.css / site-polish.css 对 Header、学习数据、导航、目标区仍保留品牌固定色；accent 的实际覆盖范围有限。
+4. theme.css 有重复 palette 与 dark override 区块，需在未来架构迁移中合并为单一来源。
+
+**截图与静态代码共同支持的判断：**
+- 用户切换 blue / purple 后，首页主体仍呈现相似的深棕 Header、森林绿内容区和深绿目标卡片，是现有固定品牌色规则与 accent token 覆盖不完整共同造成的，不应归因于用户操作错误。
+
+**仍需浏览器验证：**
+- 各组件最终 computed color / background / border-color；
+- 当前线上 GitHub Pages 与 main 对应提交是否一致；
+- light/dark × 四种 accent 下，按钮、导航 active、进度填充、表单 focus、标签和卡片的实际状态；
+- 移动端媒体查询是否产生额外覆盖。
+
+### 25.7 目标设计契约与修复优先级
+
+不建议把整站品牌背景改成四种 accent。建议明确两层颜色职责：
+
+| 语义层 | 应固定还是响应 accent | 示例 |
+|---|---|---|
+| LEXIQUE 品牌资产 | 固定 | Logo、五福 IP、品牌 Header 装饰、品牌金色 |
+| 页面主题表面 | 响应 light/dark | page、surface、文字、边框、阴影 |
+| 交互强调色 | 必须响应 accent | primary action、active navigation、focus ring、进度填充、选中状态、标签/提示点 |
+| 功能状态色 | 独立语义色 | success、warning、error、disabled |
+
+建议修复顺序：
+1. **P0：修正 settings.js dark 分支对 soft / wash 的固定覆盖**，让四种 palette 在 dark 下仍有各自可读、可区分的暗色语义值；需做对比度验证，不能直接复用浅色值。
+2. **P0：为 home-goals.css 建立 accent-aware 规则**，至少覆盖进度填充、焦点/交互状态；轨道与卡片表面继续由 light/dark 管理。
+3. **P1：统一 ui-system.css / site-polish.css 的导航 active、主按钮和共享交互状态 token**，移除不必要的品牌固定色对交互状态的覆盖。
+4. **P1：合并 theme.css 两段 palette / global override 重复区**，保留 dark 专属规则，避免一次性删除。
+5. **P2：明确品牌固定色组件清单**，确保五福、Logo、Header 装饰保留品牌身份，不被 accent 误染。
+
+### 25.8 验收矩阵
+
+| 维度 | 必测组合 |
+|---|---|
+| Theme | light / dark |
+| Accent | green / blue / purple / orange |
+| Viewport | desktop / tablet / mobile |
+| 首页组件 | Header、progress、navigation、goal cards、daily featured word、AI assistant、mascot |
+| 交互状态 | default、hover、active/current、focus-visible、disabled、progress > 0 |
+| 可访问性 | 文本对比度、焦点可见性、触控目标、减少动态效果 |
+
+本轮新增结论：强调色问题已从截图现象推进到明确的运行时变量覆盖和组件硬编码原因。下一步应先在独立分支完成 token 修正方案/最小原型，再执行浏览器 computed-style 与截图回归；在缺少真实浏览器能力时不得宣称视觉修复已验证。生产 main 与 GitHub Pages 仍未修改。
