@@ -354,7 +354,7 @@ auth.html ──认证回调/邮件流程──> auth-callback.html（待核实�
 | `settings.html` | `supabase.js`、`auth-nav.js`、`storage.js`、`app.js`、`i18n.js`、`settings.js`、`settings-tabs.js`、`changelog.js`、`brand-loader.js`、`ai-assistant.js` | `settings-tabs.js` 负责 tab/panel 显示状态；设置持久化由 settings.js；更新日志列表由 changelog.js |
 | `reading.html` | `supabase.js`、`reading.js`、`brand-loader.js`、`ai-assistant.js` | **文章查询、渲染、词汇注释和加入个人词库由 `js/reading.js` 负责；页面样式由 `css/reading.css` 负责** |
 | `auth.html` | `supabase.js`、`auth-redirect.js`、`auth-nav.js`、`i18n.js`、`auth-page.js`、`brand-loader.js` | `auth-redirect.js` 负责同源白名单回跳解析和本机暂存；`auth-page.js` 负责登录/注册与回跳；`supabase.js` 提供认证客户端 |
-| `auth-callback.html` | `supabase.js`、`auth-redirect.js`、`auth-callback.js` | `auth-redirect.js` 负责同源白名单回跳解析；`auth-callback.js` 负责 token_hash / PKCE code 交换、session 判断、错误展示与成功回跳 |
+| `auth-callback.html` | `supabase.js`、`auth-redirect.js`、`auth-callback.js`、`auth-callback.css` | `auth-redirect.js` 负责同源白名单回跳解析；`auth-callback.js` 负责 token_hash / PKCE code 交换、邮箱确认、密码恢复表单与密码更新；`auth-callback.css` 负责回调和恢复表单样式 |
 | `welcome.html` | 无本地 JS | 独立 landing 页面，交互以静态链接为主；待核实无脚本控件 |
 | `admin.html` | `supabase.js`、`brand-loader.js`、`admin-hub.js` | `admin-hub.css` 负责入口卡片与门禁布局；`admin-hub.js` 负责管理员身份检查和工作区切换 |
 | `admin-exam-collections.html` | `supabase.js`、`auth-nav.js`、`admin-exam-collections.js`、`brand-loader.js` | 创建/编辑模式、词汇编辑器、CSV 解析和管理列表由 admin-exam-collections.js |
@@ -1239,6 +1239,46 @@ admin-ai-access.html
 - [x] 登录、立即注册成功、邮箱验证成功共用同一解析规则。
 - [x] 邮件验证回跳状态只保存站内页面路径，不把任意外部 URL 写入 localStorage。
 - [ ] 浏览器实测登录、注册立即会话、同浏览器邮箱验证、不同浏览器回退、恶意外站 URL、路径穿越 URL。
-- [ ] 单独审计忘记密码回调：当前 `resetPassword` 使用 `window.location.origin`，且尚未确认完整的密码更新页面/流程；不在本 PR 修改。
+- [x] PR #37 已修复忘记密码回调地址和密码更新表单；真实邮件回归仍待完成。
 
 **验收边界：** 本 PR 修复源码中的回跳目标解析，并通过本机 localStorage 在同一浏览器中跨邮箱验证流程暂存返回路径；尚未进行真实 Supabase 邮件点击和浏览器会话端到端测试。
+
+
+## 21. 忘记密码与密码恢复流程（PR #37）
+
+### 21.1 页面元素树
+
+```text
+auth.html
+└── 忘记密码
+    └── js/auth-page.js
+        └── js/supabase.js: resetPasswordForEmail()
+            └── auth-callback.html
+                ├── 邮箱确认/回调状态标题与消息
+                ├── recovery-form（初始隐藏）
+                │   ├── 新密码输入
+                │   ├── 确认新密码输入
+                │   ├── 更新密码按钮
+                │   └── 状态/错误提示
+                └── 返回 LEXIQUE 链接
+```
+
+### 21.2 本轮修复
+
+- `resetPasswordForEmail` 的 `redirectTo` 从 `window.location.origin` 改为现有且已用于注册确认的精确回调地址：`https://lorrainesufr0829-pixel.github.io/FRENCH-LEXIQUES/auth-callback.html`。
+- `auth-callback.js` 识别 query/hash 中的 `type=recovery`，并监听 Supabase `PASSWORD_RECOVERY` 事件。
+- recovery session 验证成功后显示新密码和确认密码表单，不再直接跳转首页。
+- 表单校验两次密码一致且至少 6 个字符；通过 `supabaseClient.auth.updateUser({ password })` 更新密码。
+- 成功后显示完成状态并提供返回 LEXIQUE 的链接。
+- `supabase.js` 是全站共享资源，16 个引用页面统一更新为 `?v=20261221-password-recovery1`；`auth-callback.css`、`auth-callback.js` 也更新缓存版本。
+
+### 21.3 验收状态
+
+- [x] 回调 URL 使用既有精确地址，不新增 Supabase Redirect URL allowlist 要求。
+- [x] 页面具备 recovery form、密码确认和错误状态。
+- [x] 代码通过 `PASSWORD_RECOVERY` 事件或 `type=recovery` 判断恢复流程。
+- [ ] 使用真实 Supabase 测试邮箱发起重置、打开邮件链接、提交新密码。
+- [ ] 测试无效/过期 token、密码不一致、弱密码、更新失败与重复提交。
+- [ ] 确认新密码可正常登录，旧密码不能登录。
+
+**验收边界：** 本 PR 完成源码流程和页面控件；未声称真实邮件、Supabase recovery token 或浏览器交互已经通过。
