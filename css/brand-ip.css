@@ -381,7 +381,7 @@ body[data-theme="dark"] .lx-floating-greeting:after{background:#342d28;border-co
 @media(max-width:600px){
   .lx-floating-mascot{left:14px;bottom:14px;gap:9px}
   .lx-floating-mascot-button{width:68px;height:68px;min-width:68px;min-height:68px;border-radius:50%;padding:6px}
-  .lx-floating-greeting{max-width:min(300px,calc(100vw - 28px));padding:12px 15px;font-size:16px}
+  .lx-floating-greeting{max-width:calc(100vw - 28px);padding:12px 15px;font-size:16px}
 }
 
 /* Keep the floating mascot anchored when its greeting appears.
@@ -404,6 +404,10 @@ body[data-theme="dark"] .lx-floating-greeting:after{background:#342d28;border-co
   top:auto;
   z-index:1;
   margin:0;
+  width:max-content;
+  max-width:min(520px,calc(100vw - 28px));
+  white-space:normal;
+  overflow-wrap:break-word;
 }
 .lx-floating-greeting:after{
   bottom:-8px;
