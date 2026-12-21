@@ -1,0 +1,97 @@
+/* LEXIQUE card surface system
+   Remove decorative outlines from content cards only.
+   Keep form controls, buttons, table separators, focus rings, and brand/mascot
+   illustration strokes intact. Backgrounds, radius, and soft elevation remain. */
+:is(
+  .word-card,
+  .vocabulary-card,
+  .import-card,
+  .settings-panel,
+  .settings-content,
+  .study-setup,
+  .study-flashcard,
+  .study-complete,
+  .study-launch-panel,
+  .statistics-module,
+  .distribution-item,
+  .activity-grid > div,
+  .exam-collection-card,
+  .exam-book-card,
+  .exam-hero,
+  .exam-filters,
+  .exam-path-aside,
+  .exam-detail,
+  .exam-state-card,
+  .auth-panel,
+  .admin-panel,
+  .reading-vocab,
+  .reading-summary,
+  .mode-panel,
+  .release-card,
+  .release-review-card,
+  .learning-goal-card,
+  .collection-mode-card,
+  .feature-card,
+  .path-panel,
+  .closing,
+  .level,
+  .daily-highlight-text,
+  #daily-featured-word h3
+) {
+  border:  0 !important;
+}
+
+/* Card hover states must not reintroduce a colored outline. */
+:is(.exam-collection-card, .exam-book-card, .collection-mode-card):hover {
+  border-color: transparent !important;
+}
+
+/* Preserve the floating-card language: rely on surface contrast and elevation,
+   not a perimeter stroke. */
+:is(
+  .word-card,
+  .vocabulary-card,
+  .import-card,
+  .settings-content,
+  .study-setup,
+  .study-flashcard,
+  .study-complete,
+  .statistics-module,
+  .exam-collection-card,
+  .exam-book-card,
+  .auth-panel,
+  .admin-panel,
+  .mode-panel,
+  .release-card,
+  .release-review-card,
+  .learning-goal-card,
+  .collection-mode-card,
+  .feature-card
+) {
+  box-shadow: var(--lexique-shadow, 0 8px 24px rgba(28, 52, 38, .07));
+}
+
+/* Dark surfaces keep their existing theme backgrounds and receive a restrained
+   shadow only; no fixed light border is introduced. */
+body[data-theme="dark"] :is(
+  .word-card,
+  .vocabulary-card,
+  .import-card,
+  .settings-content,
+  .study-setup,
+  .study-flashcard,
+  .study-complete,
+  .statistics-module,
+  .exam-collection-card,
+  .exam-book-card,
+  .auth-panel,
+  .admin-panel,
+  .mode-panel,
+  .release-card,
+  .release-review-card,
+  .learning-goal-card,
+  .collection-mode-card,
+  .feature-card
+) {
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .16);
+}
