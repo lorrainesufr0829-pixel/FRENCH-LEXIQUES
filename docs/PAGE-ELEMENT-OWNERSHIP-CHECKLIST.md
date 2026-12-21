@@ -1143,9 +1143,9 @@ admin-ai-access.html
 
 检查文件：`css/style.css`、`css/theme.css`、`css/site-polish.css`、`css/ui-system.css`、`css/card-surfaces.css`、`css/brand-ip.css`。
 
-- 初步提取 649 个 selector 组。
-- 155 个 selector 在多个文件中重复出现。
-- 137 个重复 selector 存在相同 CSS property 跨文件声明。
+- 使用保留 at-rule 上下文的静态规则解析器提取 2,606 个 CSS rule block。
+- 255 个 selector 在多个文件中重复出现。
+- 890 个 selector-property 组合在多个文件中重复声明；其中仍需结合页面 DOM 和加载顺序区分有效覆盖与上下文隔离。
 - 源码文本中 `theme.css` 出现 547 次 `!important`；其他五份文件分别为：`style.css` 11、`site-polish.css` 4、`ui-system.css` 27、`card-surfaces.css` 4、`brand-ip.css` 16。
 - 上述是正则初筛，不是 CSS AST 解析结果；媒体查询、主题上下文、嵌套伪类与 selector specificity 尚未完整展开。
 
@@ -1171,7 +1171,7 @@ admin-ai-access.html
 |---|---|---|---|
 | `.site-header .lx-brand-wordmark` | `site-polish.css`、`ui-system.css` | display、gap、font-family、font-size、font-weight、line-height、letter-spacing、text-shadow | 两套品牌字标字体/字重/阴影定义并存；明确唯一品牌字标源 |
 | `.site-header h1` | `theme.css`、`site-polish.css`、`ui-system.css` | font-size、font-weight、letter-spacing、color、text-shadow、gap | theme 中存在高优先级声明，可能压过后加载的系统排版 |
-| `.primary-button` | 五个共享 CSS | background、border、border-radius、box-shadow、color、transition、min-height、padding、font-weight | 主题按钮、系统按钮、品牌 hover 装饰混在多个层 |
+| `.primary-button` / `.study-primary-button` | 五个共享 CSS | background、border、border-radius、box-shadow、color、transition、min-height、padding、font-weight、margin-top | `.study-primary-button` 单 selector 有 14 个跨文件属性重叠项；theme 对 border/background/color/font-weight 等存在高优先级声明 |
 | `.main-navigation ul` | `style.css`、`theme.css`、`site-polish.css`、`ui-system.css` | justify-content、gap、padding、min-height、width、flex-wrap | 存在 wrap / nowrap 不同值；需按桌面/移动端媒体查询确认胜出规则 |
 | `.main-navigation a` | `style.css`、`theme.css`、`site-polish.css`、`ui-system.css` | color、font-size、font-weight、letter-spacing、min-height | 普通状态、当前页、hover、focus-visible 规则分散 |
 | `.study-flashcard` | `style.css`、`theme.css`、`site-polish.css`、`ui-system.css`、`card-surfaces.css`、`brand-ip.css` | min-height、padding、background、border、border-radius、box-shadow | 学习专属布局、主题外观、卡片表面和品牌装饰需要分层 |
@@ -1282,3 +1282,52 @@ auth.html
 - [ ] 确认新密码可正常登录，旧密码不能登录。
 
 **验收边界：** 本 PR 完成源码流程和页面控件；未声称真实邮件、Supabase recovery token 或浏览器交互已经通过。
+
+
+## 22. 全站 CSS 加载顺序与剩余资源版本核验（PR #38）
+
+### 22.1 17 页 CSS 加载顺序清单
+
+以下顺序来自各 HTML 的 stylesheet link 实际排列；这是浏览器级联计算的 source order 输入，不等于最终 computed style。
+
+| 页面 | CSS 加载顺序（按文件） |
+|---|---|
+| `index.html` | style → theme → daily-content → brand-ip → site-polish → ui-system → home-goals → ai-assistant → card-surfaces |
+| `library.html` | style → theme → brand-ip → site-polish → ui-system → ai-assistant → card-surfaces |
+| `study.html` | style → theme → study-enhancements → brand-ip → site-polish → ui-system → ai-assistant → card-surfaces |
+| `study-session.html` | style → theme → study-enhancements → study-immersive → brand-ip → site-polish → ui-system → ai-assistant → card-surfaces |
+| `exam-collections.html` | style → theme → exam-collections → brand-ip → site-polish → ui-system → ai-assistant → card-surfaces |
+| `import.html` | style → theme → brand-ip → site-polish → ui-system → ai-assistant → card-surfaces |
+| `reading.html` | style → theme → reading → brand-ip → site-polish → ui-system → ai-assistant → card-surfaces |
+| `statistics.html` | style → theme → brand-ip → site-polish → ui-system → ai-assistant → card-surfaces |
+| `settings.html` | style → theme → brand-ip → site-polish → ui-system → changelog → ai-assistant → card-surfaces |
+| `auth.html` | style → theme → auth → brand-ip → site-polish → ui-system → card-surfaces |
+| `auth-callback.html` | style → theme → brand-ip → site-polish → ui-system → auth-callback → card-surfaces |
+| `welcome.html` | landing → card-surfaces |
+| `admin.html` | style → theme → brand-ip → site-polish → ui-system → admin-hub → card-surfaces |
+| `admin-exam-collections.html` | style → theme → admin-shared → admin-exam-collections → brand-ip → site-polish → ui-system → card-surfaces |
+| `admin-reading.html` | style → theme → admin-shared → admin-reading → brand-ip → site-polish → ui-system → card-surfaces |
+| `admin-changelog.html` | style → theme → brand-ip → site-polish → ui-system → changelog → card-surfaces |
+| `admin-ai-access.html` | style → theme → brand-ip → site-polish → ui-system → admin-ai-access → card-surfaces |
+
+### 22.2 剩余五组共享资源版本差异（PR #38）
+
+| 资源 | 最新文件提交 | 统一参数 | 页面范围 |
+|---|---|---|---|
+| `css/style.css` | `9274d0e3`（2026-12-21，移除过时每日精选卡片基础样式） | `?v=20261221-style-cleanup1` | 16 页 |
+| `js/app.js` | `e66b343f`（2026-12-18，首页目标进度条刷新） | `?v=20261218-goals2` | 8 页 |
+| `js/vocabulary.js` | `f6c23253`（2026-12-20，词库列表布局调整） | `?v=20261220-library-list1` | 词库页、导入页 |
+| `js/study.js` | `1ac2994c`（2026-12-06，修复合并冲突后的模块问题） | `?v=20261206-module-fix1` | 学习页、学习会话页 |
+| `css/changelog.css` | `65e82440`（2026-12-14，更新日志审核表单样式） | `?v=20261214-release1` | 设置页、管理员更新日志页 |
+
+### 22.3 当前资源版本盘点结果
+
+- [x] 17 个 HTML 页面已读取并提取本地 CSS/JS 资源引用。
+- [x] 共识别 47 个唯一资源路径。
+- [x] PR #34 已统一 settings.js、auth-nav.js、brand-loader.js、brand-ip.css、site-polish.css。
+- [x] PR #37 已统一 supabase.js 的 16 页缓存参数。
+- [x] PR #38 将本节剩余五组资源差异统一到各自最新文件提交。
+- [ ] 仍需对 47 个资源逐一核对版本参数是否与最新文件提交一致；本节优先处理的是跨页面出现不同 query 的共享资源。
+- [ ] 仍需浏览器 Network 面板确认部署后实际下载的资源版本。
+
+**验收边界：** CSS 加载顺序与 query 参数来自 HTML 源码；没有读取浏览器 CSSOM、computed styles 或缓存命中状态。
