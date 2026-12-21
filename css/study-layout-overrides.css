@@ -500,3 +500,108 @@ body:has(.study-launch-panel) .study-setup-controls {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+
+/* FINAL REQUESTED REFINEMENT — viewport-width study layout and compact title.
+   The page body remains the width authority; no decorative panel frame is used. */
+body:has(.study-launch-panel) > .study-container {
+  box-sizing: border-box;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: clamp(18px, 2.2vw, 32px) 0 56px !important;
+}
+
+body:has(.study-launch-panel) .study-launch-panel {
+  display: grid !important;
+  box-sizing: border-box;
+  grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
+  align-items: stretch;
+  gap: clamp(20px, 2.4vw, 40px);
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+
+body:has(.study-launch-panel) .study-heading {
+  min-height: 0 !important;
+  padding: 18px clamp(18px, 2.4vw, 40px) !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+body:has(.study-launch-panel) .study-heading h2 {
+  max-width: 100%;
+  margin: 4px 0 12px !important;
+  white-space: nowrap;
+  word-break: keep-all;
+  text-wrap: nowrap;
+  font-size: clamp(32px, 4.6vw, 68px) !important;
+  line-height: 1.08 !important;
+  letter-spacing: .02em !important;
+}
+
+body:has(.study-launch-panel) .study-heading h2 span {
+  display: inline;
+  padding: 0;
+}
+
+body:has(.study-launch-panel) .study-setup {
+  min-height: 0 !important;
+  align-self: stretch;
+  justify-self: stretch;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: clamp(18px, 2.4vw, 36px) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+body:has(.study-launch-panel) .study-setup-topline {
+  margin-bottom: 16px !important;
+  padding-bottom: 10px !important;
+}
+
+body:has(.study-launch-panel) .study-setup-controls {
+  width: 100% !important;
+  max-width: none !important;
+  margin-top: 18px !important;
+}
+
+@media (max-width: 900px) {
+  body:has(.study-launch-panel) .study-launch-panel {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  body:has(.study-launch-panel) .study-heading {
+    padding: 16px 22px 8px !important;
+  }
+  body:has(.study-launch-panel) .study-setup {
+    padding: 12px 22px 28px !important;
+  }
+  body:has(.study-launch-panel) .study-heading h2 {
+    font-size: clamp(30px, 7vw, 48px) !important;
+  }
+}
+
+@media (max-width: 600px) {
+  body:has(.study-launch-panel) .study-heading h2 {
+    font-size: clamp(27px, 8vw, 38px) !important;
+  }
+  body:has(.study-launch-panel) .study-setup {
+    padding-inline: 16px !important;
+  }
+}
