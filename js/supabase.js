@@ -59,7 +59,7 @@ window.lexiqueAuth = {
             type: "signup",
             email: email.trim(),
             options: {
-                emailRedirectTo: "https://lorrainesufr0829-pixel.github.io/FRENCH-LEXIQUES/auth-callback.html"
+                emailRedirectTo: getAuthCallbackUrl()
             }
         });
     },
