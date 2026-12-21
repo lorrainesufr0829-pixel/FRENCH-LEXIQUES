@@ -95,3 +95,69 @@ body[data-theme="dark"] :is(
 ) {
   box-shadow: 0 10px 28px rgba(0, 0, 0, .16);
 }
+
+
+
+/* Remove hard-edged and dark shadows from all card-like content surfaces,
+   including hover states. Surface color, spacing, and radius provide separation.
+   Focus indicators, form controls, buttons, and mascot artwork remain untouched. */
+:is(
+  [class*="card"],
+  [class*="panel"],
+  [class*="module"],
+  [class*="tile"],
+  .word-row,
+  .plan-item,
+  .activity-grid > div,
+  .distribution-item,
+  .trust-strip,
+  .level,
+  .closing
+),
+:is(
+  [class*="card"],
+  [class*="panel"],
+  [class*="module"],
+  [class*="tile"],
+  .word-row,
+  .plan-item,
+  .activity-grid > div,
+  .distribution-item,
+  .trust-strip,
+  .level,
+  .closing
+):hover {
+  box-shadow: none !important;
+}
+
+
+/* Dark-theme legacy selectors can be more specific; enforce the same flat
+   card treatment there without touching interactive focus rings. */
+body[data-theme="dark"] :is(
+  [class*="card"],
+  [class*="panel"],
+  [class*="module"],
+  [class*="tile"],
+  .word-row,
+  .plan-item,
+  .activity-grid > div,
+  .distribution-item,
+  .trust-strip,
+  .level,
+  .closing
+),
+body[data-theme="dark"] :is(
+  [class*="card"],
+  [class*="panel"],
+  [class*="module"],
+  [class*="tile"],
+  .word-row,
+  .plan-item,
+  .activity-grid > div,
+  .distribution-item,
+  .trust-strip,
+  .level,
+  .closing
+):hover {
+  box-shadow: none !important;
+}
