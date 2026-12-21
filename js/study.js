@@ -236,10 +236,19 @@
             // in the book's stable order. Words not yet due stay out of today's queue.
             const dueWords = filtered.filter(word => !isNew(word) && isDue(word))
                 .sort((a, b) => new Date(getSchedule(a)?.due_at || 0) - new Date(getSchedule(b)?.due_at || 0));
-            const newWords = filtered.filter(isNew)
-                .sort((a, b) => Number(a.sort_order || 0) - Number(b.sort_order || 0));
             const dailyNewLimit = Math.max(1, Math.min(20, Number(sessionConfig.newWordsPerSession || 20)));
-            const selected = [...dueWords, ...newWords.slice(0, dailyNewLimit)];
+            const orderedBookWords = [...filtered].sort((a, b) =>
+                Number(a.sort_order || 0) - Number(b.sort_order || 0) || String(a.word).localeCompare(String(b.word))
+            );
+            const firstUnlearnedIndex = orderedBookWords.findIndex(isNew);
+            const groupNumber = firstUnlearnedIndex < 0 ? 0 : Math.floor(firstUnlearnedIndex / dailyNewLimit) + 1;
+            const groupStart = groupNumber > 0 ? (groupNumber - 1) * dailyNewLimit : 0;
+            // Keep group boundaries stable: if a learner leaves halfway through a group,
+            // the next session resumes the remaining unseen words in that same group.
+            const newWords = groupNumber > 0
+                ? orderedBookWords.slice(groupStart, groupStart + dailyNewLimit).filter(isNew)
+                : [];
+            const selected = [...dueWords, ...newWords];
             if (!selected.length) {
                 if (loadMessage) {
                     loadMessage.hidden = false;
@@ -248,7 +257,7 @@
                 return;
             }
             queue = selected.map(word => ({ word, retries: 0 }));
-            sessionConfig.sessionBreakdown = { due: dueWords.length, fresh: Math.min(newWords.length, dailyNewLimit), remainingNew: Math.max(0, newWords.length - dailyNewLimit) };
+            sessionConfig.sessionBreakdown = { groupNumber, due: dueWords.length, fresh: newWords.length };
         } else {
             const amount = sessionConfig.count === "all" ? filtered.length : Number(sessionConfig.count || 20);
             queue = shuffle(filtered).slice(0, amount).map(word => ({ word, retries: 0 }));
@@ -264,7 +273,10 @@
             ? String(sessionConfig.collectionTitle || "EXAM COLLECTION").toUpperCase()
             : (category === "all" ? "ALL VOCABULARY" : category.toUpperCase());
         const modeNames = { flashcards: "Flashcards", choice: "Multiple choice", recall: "Active recall", listening: "Listening" };
-        $("session-mode-title").textContent = modeNames[getMode()] || "Vocabulary practice";
+        $("session-mode-title").textContent = (modeNames[getMode()] || "Vocabulary practice") +
+            (collectionMode && sessionConfig.sessionBreakdown?.groupNumber
+                ? " · Group " + sessionConfig.sessionBreakdown.groupNumber
+                : "");
         if (collectionMode && loadMessage) loadMessage.hidden = true;
         if (setup) setup.hidden = true;
         complete.hidden = true;
