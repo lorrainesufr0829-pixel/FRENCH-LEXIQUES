@@ -126,7 +126,9 @@
                 console.warn("Spaced repetition schedule unavailable:", error);
                 if (loadMessage) loadMessage.textContent = error.message === "STUDY_REVIEW_TABLE_MISSING"
                     ? "Vocabulary loaded. Run the Supabase migration to activate long-term review scheduling."
-                    : "Vocabulary loaded, but review schedules could not be retrieved.";
+                    : error.message === "BOOK_REVIEW_TABLE_MISSING"
+                        ? "词书 SM-2 复习表尚未创建，请先执行词书复习迁移。"
+                        : "Vocabulary loaded, but review schedules could not be retrieved.";
             } else {
                 reviewStates = reviewResult.data || {};
                 scheduleReady = true;
