@@ -2,11 +2,13 @@ const tabButtons = document.querySelectorAll("[data-auth-tab]");
         const loginForm = document.getElementById("login-form");
         const signupForm = document.getElementById("signup-form");
         const message = document.getElementById("auth-message");
-        const postAuthDestination = window.lexiqueAuthRedirect.resolve(
-            new URLSearchParams(window.location.search).get("redirect")
-        );
+        const requestedRedirect = new URLSearchParams(window.location.search).get("redirect");
+        const postAuthDestination = window.lexiqueAuthRedirect.resolve(requestedRedirect);
+        if (requestedRedirect) window.lexiqueAuthRedirect.remember(postAuthDestination);
+        else window.lexiqueAuthRedirect.clearRemembered();
 
         function redirectAfterAuth() {
+            window.lexiqueAuthRedirect.clearRemembered();
             window.location.href = postAuthDestination;
         }
 
