@@ -1,4 +1,4 @@
-.reading-page{max-width:900px;margin:36px auto;padding:0 22px}
+.reading-page{padding:0 22px}
 .reading-body{white-space:pre-wrap;line-height:1.95;font-size:17px}
 .reading-vocab,.reading-summary{margin:24px 0;padding:18px;border-radius:12px;background:var(--lexique-surface,#f5f5f5)}
 .reading-vocab-list{list-style:none;padding:0}
@@ -13,4 +13,3 @@
 .reading-add-button:disabled{opacity:.55;cursor:not-allowed}
 .reading-vocab-status{flex-basis:100%;margin:0;font-size:13px}
 .reading-login-link{margin-left:8px}
-@media(max-width:600px){.reading-vocab-actions{align-items:stretch;flex-direction:column}.reading-vocab-actions select,.reading-add-button{width:100%}}
