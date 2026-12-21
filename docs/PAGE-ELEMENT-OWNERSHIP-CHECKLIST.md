@@ -1404,16 +1404,25 @@ admin-ai-access.html
 
 - [x] 仓库 Edge Function 源码已改为 JWT + 管理员邮箱 + Secret 三重校验。
 - [x] 管理前端已增加 Authorization Bearer header。
-- [ ] PR #41 静态检查通过并合并。
-- [ ] 将 main 上的 `supabase/functions/lexique-ai-trial/index.ts` 部署到项目 `uccznppecrkdbgykrucx`。
+- [x] PR #41 静态检查通过并合并。
+- [x] 已将 main 上的 `supabase/functions/lexique-ai-trial/index.ts` 部署到项目 `uccznppecrkdbgykrucx`；Edge Function 当前 ACTIVE，版本 10，`verify_jwt=false`（函数内部自行校验 JWT）。
 - [ ] 无 JWT + 正确管理 Secret → 401。
 - [ ] 普通用户 JWT + 正确管理 Secret → 401。
 - [ ] 管理员 JWT + 错误 Secret → 401。
 - [ ] 管理员 JWT + 正确 Secret → admin-status / set-password / tags / skill-source 成功。
 - [ ] 普通学习者 verify-password、7 天会话和聊天请求不受影响。
 
-**重要：** PR 合并不等于 Edge Function 已部署。部署成功前，线上函数仍按旧版本授权；必须以部署后的负向/正向请求回归作为完成标准。
+**重要：** Edge Function 已部署为版本 10；但尚未执行带真实管理员/普通用户 JWT 和 Secret 的完整负向/正向请求矩阵，因此不能宣称双重授权已端到端验收。
 
+
+### 23.4 部署回读（2026-12-21）
+
+- PR #41 合并提交：`be97076801c1c7ddf650f41e9b9f146fb546e46c`。
+- 部署目标：Supabase project `uccznppecrkdbgykrucx`，function `lexique-ai-trial`。
+- 部署结果：`ACTIVE`，版本 `10`，`verify_jwt=false`。
+- 从 Supabase 已部署函数源码回读，确认 `admin(req)` 已执行 `authenticatedUser(req)`，并要求 `emailConfirmed=true`、邮箱匹配指定管理员，再校验 `LEXIQUE_AI_ACCESS_TOKEN` Secret。
+- 已部署源码与 main 的本轮函数文件一致（回读 SHA: `b18332ec70287593e5638e9aa9a0409b24bd0ea7`）。
+- 尚未用真实用户 JWT/Secret 发送四种授权组合请求，也未进行 AI 学习者会话回归；待验证项仍保持未勾选。
 
 ## 12. CSS 层叠责任修复（2026-12-21）
 
