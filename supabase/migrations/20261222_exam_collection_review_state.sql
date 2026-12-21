@@ -15,7 +15,7 @@ create table if not exists public.exam_collection_review_state (
     last_reviewed_at timestamptz,
     created_at timestamptz not null default now(),
     updated_at timestamptz not null default now(),
-    unique (user_id, collection_word_id),
+    unique (user_id, collection_word_id)
 );
 create index if not exists exam_collection_review_due_idx
     on public.exam_collection_review_state(user_id, collection_id, due_at);
