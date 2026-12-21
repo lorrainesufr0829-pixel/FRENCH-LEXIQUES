@@ -95,3 +95,62 @@ body[data-theme="dark"] :is(
 ) {
   box-shadow: 0 10px 28px rgba(0, 0, 0, .16);
 }
+
+
+/* Remove hard-edged and dark shadows from all card-like content surfaces.
+   Visual separation comes from surface color, spacing, and radius instead.
+   Interactive controls and the mascot illustration are intentionally excluded. */
+:where(
+  [class*="card"],
+  [class*="panel"],
+  [class*="module"],
+  [class*="tile"],
+  .word-row,
+  .plan-item,
+  .activity-grid > div,
+  .distribution-item,
+  .trust-strip,
+  .level,
+  .closing
+),
+:where(
+  [class*="card"],
+  [class*="panel"],
+  [class*="module"],
+  [class*="tile"],
+  .word-row,
+  .plan-item,
+  .activity-grid > div,
+  .distribution-item,
+  .trust-strip,
+  .level,
+  .closing
+):hover,
+:where(
+  [class*="card"],
+  [class*="panel"],
+  [class*="module"],
+  [class*="tile"],
+  .word-row,
+  .plan-item,
+  .activity-grid > div,
+  .distribution-item,
+  .trust-strip,
+  .level,
+  .closing
+):focus,
+:where(
+  [class*="card"],
+  [class*="panel"],
+  [class*="module"],
+  [class*="tile"],
+  .word-row,
+  .plan-item,
+  .activity-grid > div,
+  .distribution-item,
+  .trust-strip,
+  .level,
+  .closing
+):focus-visible {
+  box-shadow: none !important;
+}
