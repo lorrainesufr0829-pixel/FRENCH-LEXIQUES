@@ -1413,3 +1413,24 @@ admin-ai-access.html
 - [ ] 普通学习者 verify-password、7 天会话和聊天请求不受影响。
 
 **重要：** PR 合并不等于 Edge Function 已部署。部署成功前，线上函数仍按旧版本授权；必须以部署后的负向/正向请求回归作为完成标准。
+
+
+## 12. CSS 层叠责任修复（2026-12-21）
+
+本轮按管理员表单、沉浸式学习、考试词书、阅读页、认证页的顺序完成源码级清理。只处理确认存在的重复声明或被后加载规则覆盖的旧声明；未将正常的断点适配误判为缺陷。
+
+| 顺序 | 页面 / 组件 | 责任源调整 | 处理结果 | 验证边界 |
+|---|---|---|---|---|
+| 1 | admin-exam-collections.html、admin-reading.html | ui-system.css 负责 admin-page 框架、admin-panel 表面与内边距；admin-shared.css 负责共享表单/词汇编辑器，并保留面板顶部间距 | 移除共享 CSS 中已被后加载全局规则覆盖的页面宽度、卡片表面和内边距声明；删除移动端重复的 panel padding | 已做源码与加载顺序核验；桌面/移动浏览器视觉待验收 |
+| 2 | study-session.html | study-immersive.css 负责沉浸式闪卡释义与揭示按钮；theme.css 保留学习评分按钮的主题状态与用户字体设置 | 删除主题文件中对 .study-reveal-button、.study-meaning 的旧 !important 强制样式，并从评分按钮状态组中剥离揭示按钮，避免压过沉浸式组件 | 已检查 !important 与后加载顺序；需浏览器核对明暗主题与强调色 |
+| 3 | exam-collections.html | 页面 CSS 负责 Hero 尺寸、网格基础列数；site-polish.css 负责 Hero 圆角/裁切及目录间距、响应式单列 | 删除页面 CSS 中被全局规则覆盖的 Hero 圆角/溢出、目录 gap 和重复的 max-width 850px 单列声明 | 保留 max-width 900px/850px 的全局响应式切换；未更改内容布局数据逻辑 |
+| 4 | reading.html | ui-system.css 负责阅读页宽度、外边距和 640px 以下操作区堆叠；reading.css 负责阅读内容与词汇注释细节 | 移除被全局覆盖的 max-width/margin 以及重复的 600px 操作区媒体查询 | 已核对 600–640px 断点由全局规则覆盖；待浏览器验收 |
+| 5 | auth.html | ui-system.css / card-surfaces.css 负责认证页容器、卡片表面与内边距；auth.css 负责认证表单、标签页、按钮和消息状态 | 移除认证 CSS 中被后加载系统样式覆盖的容器 margin/padding、卡片表面和移动端 padding；保留 480px 内容宽度上限 | 登录/注册 JS 未修改；仅静态 CSS 核验，认证流程未重新执行 |
+
+**纠正此前静态审计中的两项误判：** .admin-form-grid 桌面端两列定义并未被 ui-system.css 改成单列；单列规则只在移动断点生效。 .exam-catalog-layout 的单列规则同样属于 900px/850px 以下的响应式布局，不是桌面布局冲突。本轮保留这些行为。
+
+**本轮未修改：** 页面业务 JS、Supabase 表结构、RLS、Edge Functions、管理员鉴权和学习复习算法。所有相关 HTML 的 CSS query 版本已更新，避免继续命中旧缓存。
+
+| 日期 | 变更编号 | 页面/元素 | 责任文件 | 变更内容 | 分支/PR/Commit | 验证 | 状态 |
+|---|---|---|---|---|---|---|---|
+| 2026-12-21 | CSS-CASCADE-01 | 管理员表单、学习会话、考试词书、阅读、认证 | css/admin-shared.css、css/theme.css、css/exam-collections.css、css/reading.css、css/auth.css 与对应 HTML | 清理失效覆盖和重复声明，明确组件样式责任源并更新资源版本 | fix/css-ownership-cascade-20261221 / 待 PR | 静态源码/选择器/加载顺序检查；无真实浏览器截图 | 进行中 |
