@@ -1,0 +1,112 @@
+/* Study page layout: borderless surfaces with full-width content.
+   Scope changes to the two study pages; keep interactive controls outlined. */
+
+.study-container {
+  width: min(calc(100% - clamp(28px, 5vw, 72px)), 1680px);
+  max-width: none;
+  margin-inline: auto;
+  padding: clamp(24px, 3vw, 42px) 0 72px;
+}
+
+.study-launch-panel {
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  gap: clamp(20px, 3vw, 42px);
+}
+
+.study-heading,
+.study-setup {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+.study-setup {
+  justify-content: flex-start;
+}
+
+.study-setup-controls,
+.study-field {
+  min-width: 0;
+}
+
+.study-setup-controls {
+  width: 100%;
+}
+
+.study-field select {
+  width: 100%;
+}
+
+.study-complete {
+  width: 100%;
+  max-width: none;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+body[data-study-page="session"] .study-immersive-shell {
+  width: min(calc(100% - clamp(28px, 5vw, 72px)), 1680px);
+  max-width: none;
+}
+
+body[data-study-page="session"] .study-session,
+body[data-study-page="session"] .study-word-meta,
+body[data-study-page="session"] .study-rating,
+body[data-study-page="session"] .study-complete {
+  width: 100%;
+  max-width: none !important;
+}
+
+body[data-study-page="session"] .mode-panel {
+  width: 100%;
+  max-width: none;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+body[data-study-page="session"] .study-complete {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+body[data-study-page="session"] .mode-choice .choice-meaning-options,
+body[data-study-page="session"] .mode-listening .listening-word-options {
+  width: 100%;
+  max-width: none;
+}
+
+body[data-study-page="session"] .study-load-message {
+  border: 0;
+  box-shadow: none;
+}
+
+@media (max-width: 760px) {
+  .study-container {
+    width: calc(100% - 28px);
+    padding-top: 20px;
+    padding-bottom: 48px;
+  }
+
+  .study-launch-panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .study-heading,
+  .study-setup {
+    padding: clamp(20px, 5vw, 30px);
+  }
+
+  body[data-study-page="session"] .study-immersive-shell {
+    width: calc(100% - 28px);
+  }
+}
+
+@media (max-width: 600px) {
+  body[data-study-page="session"] .study-complete {
+    padding: 26px 18px;
+  }
+}
