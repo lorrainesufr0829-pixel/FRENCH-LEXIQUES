@@ -4,9 +4,7 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>管理员平台 | LEXIQUE</title>
 <link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/theme.css?v=20261221-theme-refresh1"><link rel="stylesheet" href="css/brand-ip.css?v=20261218-no-transition1"><link rel="stylesheet" href="css/site-polish.css"><link rel="stylesheet" href="css/ui-system.css?v=20261221-shell-accent1">
-<style>
-.admin-hub{width:min(1080px,calc(100% - 32px));margin:34px auto 72px}.hub-intro{margin-bottom:22px}.hub-intro h2{color:var(--lexique-primary,#315f4e);margin:5px 0 8px}.hub-kicker{font-size:12px;letter-spacing:.14em;font-weight:800;color:var(--lexique-accent,#27845b)}.hub-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.hub-card{display:flex;flex-direction:column;gap:10px;padding:24px;background:var(--lexique-surface,#fff);border:1px solid var(--lexique-border,#dce5dc);border-radius:18px;box-shadow:0 8px 24px #203d3010;text-decoration:none;color:inherit;transition:transform .18s ease,box-shadow .18s ease}.hub-card:hover{transform:translateY(-3px);box-shadow:0 14px 30px #203d3018}.hub-card strong{font-size:19px;color:var(--lexique-primary,#315f4e)}.hub-card p{margin:0;line-height:1.65;color:var(--lexique-muted,#728078)}.hub-card em{font-style:normal;font-weight:750;color:var(--lexique-accent,#27845b);margin-top:4px}.hub-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:#e8f2e9;color:#28664a;font-size:22px}.hub-gate{padding:24px;background:var(--lexique-surface,#fff);border:1px solid var(--lexique-border,#dce5dc);border-radius:16px}.hub-gate a{color:var(--lexique-accent,#27845b);font-weight:700}@media(max-width:640px){.hub-grid{grid-template-columns:1fr}.hub-card{padding:20px}}
-</style>  <link rel="stylesheet" href="css/card-surfaces.css?v=20261221-borderless1">
+<link rel="stylesheet" href="css/admin-hub.css?v=20261221-extract1">  <link rel="stylesheet" href="css/card-surfaces.css?v=20261221-borderless1">
 </head>
 <body><header class="site-header"><h1>LEXIQUE</h1><p>ADMINISTRATOR PLATFORM · 管理员工作台</p></header>
 <nav class="main-navigation"><ul><li><a href="index.html">HOME</a></li><li><a href="settings.html">SETTINGS</a></li></ul></nav>
@@ -18,6 +16,4 @@
 <a class="hub-card" href="admin-ai-access.html"><span class="hub-icon" aria-hidden="true">✧</span><strong>AI 访问权限管理</strong><p>检查 AI 服务访问配置，设置或更新学习者使用的 AI 专属口令。</p><em>进入 AI 权限设置 →</em></a>
 <a class="hub-card" href="admin-changelog.html"><span class="hub-icon" aria-hidden="true">≡</span><strong>更新日志审核与发布</strong><p>审核自动生成的更新草稿、编辑公开说明，并发布或撤回记录。</p><em>进入更新日志管理 →</em></a>
 </section></div></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/supabase.js"></script><script>
-(async()=>{const gate=document.getElementById("hub-gate"),workspace=document.getElementById("hub-workspace"),status=document.getElementById("hub-status");try{const {data,error}=await window.lexiqueAuth.getUser();if(error||!data?.user){status.textContent="请先登录管理员账户。";return;}if((data.user.email||"").toLowerCase()!=="lorrainesufr@outlook.com"){status.textContent="当前账户没有管理员权限。请切换至管理员账户。";document.getElementById("hub-login").textContent="切换账户";return;}gate.hidden=true;workspace.hidden=false;}catch(e){status.textContent="暂时无法验证账户，请刷新页面或重新登录。";}})();
-</script><script src="js/brand-loader.js?v=20261218-lazy-mascot1"></script></body></html>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/supabase.js"></script><script src="js/admin-hub.js?v=20261221-extract1"></script><script src="js/brand-loader.js?v=20261218-lazy-mascot1"></script></body></html>
