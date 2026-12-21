@@ -934,6 +934,7 @@ admin-ai-access.html
 | #20 | 学习会话四种模式面板 | `css/study-immersive.css` | 删除被统一卡片层覆盖的 `.mode-panel` 边框/阴影声明 | `2e804bd` | 静态回读通过 |
 | #21 | 管理员阅读/词书页面 | 新增 `css/admin-shared.css`；更新两页 HTML 与 `admin-reading.css` | 抽出共享管理表单和词汇编辑器样式；词书页不再依赖阅读专属 CSS | `c4eda0b` | 四个文件回读及依赖检查通过 |
 | #23 | 管理员阅读/词书页面 | `css/admin-shared.css`, `css/admin-exam-collections.css` | 删除已由 `card-surfaces.css` 接管的 `.admin-panel`、`.collection-mode-card` 边框/阴影声明 | `73ec0c3` | 分支源码回读与选择器覆盖检查通过 |
+| #25 | 学习者词书目录 | `css/exam-collections.css` | 移除已由共享卡片层接管的边框与书卡阴影声明；保留 hero/detail 软阴影与书卡 hover 位移 | `dd184da` | 选择器覆盖与保留规则静态检查通过 |
 
 ### 14.2 当前初步 CSS 责任归属
 
@@ -947,6 +948,7 @@ admin-ai-access.html
 | 管理员共享表单/词汇编辑器 | `admin-shared.css` | 阅读页专属 CSS 不再作为词书页共享依赖 |
 | 管理阅读专属列表/容器 | `admin-reading.css` | 不再承担通用管理框架和通用词汇编辑器 |
 | 管理词书专属模式/列表/分页 | `admin-exam-collections.css` | 不依赖 `admin-reading.css` |
+| 学习者词书目录卡片/详情 | `exam-collections.css` 负责布局、排版、响应式与内部列表；`card-surfaces.css` 负责统一边框/书卡阴影约束 |
 
 ### 14.3 验收边界与未完成项
 
