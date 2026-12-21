@@ -307,3 +307,45 @@ body.lx-is-entering .reading-page,
 body.lx-is-entering .admin-page,
 body.lx-is-entering .auth-page{animation:none!important;opacity:1!important;transform:none!important}
 .lx-loader-mascot,.lx-loader-track:after,.lx-loader-sparkle,.lx-intro-art,.lx-companion-spark{animation:none!important}
+
+
+/* Homepage floating mascot button and on-demand greeting */
+.lx-floating-mascot{
+  position:fixed;left:14px;bottom:14px;
+  z-index:100001;display:flex;flex-direction:column;align-items:flex-end;gap:12px;
+}
+.lx-floating-mascot-button{
+  display:grid;place-items:center;width:82px;height:82px;padding:8px;
+  border:1px solid rgba(57,123,104,.22);border-radius:28px;
+  background:linear-gradient(145deg,#fffdf4,#f1e7b0);
+  box-shadow:0 8px 24px rgba(43,68,51,.16),inset 0 1px 0 rgba(255,255,255,.9);
+  cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .2s ease,box-shadow .2s ease;
+}
+.lx-floating-mascot-button:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(43,68,51,.2)}
+.lx-floating-mascot-button:active{cursor:grabbing;transform:scale(.97)}
+.lx-floating-mascot-button:focus-visible{outline:3px solid #397b68;outline-offset:4px}
+.lx-floating-mascot-button img{display:block;width:100%;height:100%;object-fit:contain}
+.lx-floating-greeting{
+  position:relative;max-width:min(360px,calc(100vw - 38px));padding:15px 20px;
+  border:1px solid rgba(57,123,104,.2);border-radius:20px;
+  background:#fffdf8;color:#214d3e;font-family:Georgia,"Times New Roman",serif;
+  font-size:clamp(16px,1.5vw,20px);font-weight:700;line-height:1.45;
+  box-shadow:0 10px 30px rgba(43,68,51,.15);
+  animation:lx-greeting-pop .2s ease-out both;
+}
+.lx-floating-greeting:after{
+  content:"";position:absolute;right:25px;bottom:-8px;width:14px;height:14px;
+  background:#fffdf8;border-right:1px solid rgba(57,123,104,.2);
+  border-bottom:1px solid rgba(57,123,104,.2);transform:rotate(45deg);
+}
+.lx-floating-greeting[hidden]{display:none}
+body[data-theme="dark"] .lx-floating-mascot-button{background:linear-gradient(145deg,#4a5b43,#293d33);border-color:rgba(225,183,142,.3)}
+body[data-theme="dark"] .lx-floating-greeting{background:#342d28;color:#f1d6b8;border-color:rgba(225,183,142,.25)}
+body[data-theme="dark"] .lx-floating-greeting:after{background:#342d28;border-color:rgba(225,183,142,.25)}
+@keyframes lx-greeting-pop{from{opacity:0;transform:translateY(6px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:600px){
+  .lx-floating-mascot{left:14px;bottom:14px;gap:9px}
+  .lx-floating-mascot-button{width:66px;height:66px;border-radius:23px}
+  .lx-floating-greeting{padding:12px 15px;font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){.lx-floating-mascot-button,.lx-floating-greeting{transition:none;animation:none}}
