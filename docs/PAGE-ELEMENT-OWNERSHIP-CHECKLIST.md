@@ -1,0 +1,416 @@
+# LEXIQUE 页面元素与代码责任追踪清单
+
+> 目的：把“页面有什么元素、元素由哪个文件负责、规则在哪里覆盖、改动影响哪些页面、如何验收”变成可持续追踪的工程清单。此文档是活文档；每次审计、重构、修复后更新，不以增加补丁文件代替责任归属治理。
+
+## 0. 当前基线与状态
+
+- 审计基线：GitHub `main`，本轮读取的 17 个 HTML 页面。
+- 本文档所在分支：`docs/page-element-ownership-checklist`。
+- 当前阶段：**P0 页面结构盘点已完成初步静态提取；P1 代码责任核实尚未完成。**
+- 本轮没有修改页面 HTML、CSS、JS，也没有修改线上站点。
+- 静态读取可确认 HTML 中的 ID、class、标题和资源引用；不能单独证明运行时 DOM、条件渲染、权限控制、Supabase 数据行为或浏览器最终样式。
+- 页面元素列表中，已从 HTML 提取的节点为“静态结构已盘点”；由 JS 注入、列表循环、条件显示的内容必须继续追踪对应 JS，不能仅凭空容器认定其完整结构。
+
+### 状态标记
+
+- [x] 已完成静态 HTML 结构初盘
+- [ ] 已追踪动态 DOM / 模板 / 事件绑定
+- [ ] 已确认 CSS 唯一主要责任源
+- [ ] 已确认 JS 数据与交互责任源
+- [ ] 已审计 CSS 重复选择器、特异性、加载顺序和覆盖关系
+- [ ] 已核实 Supabase 表、RLS、角色与数据流
+- [ ] 已完成桌面浏览器视觉回归
+- [ ] 已完成移动端视觉回归
+- [ ] 已完成主题与强调色回归
+- [ ] 已完成权限角色回归
+
+## 1. 五份架构资料的追踪范围
+
+| 编号 | 架构资料 | 必须回答的问题 | 状态 |
+|---|---|---|---|
+| A | 页面导航树 | 页面之间真实的 href、跳转条件、认证重定向是什么？ | [ ] 待核实全量链接与脚本跳转 |
+| B | 页面元素树 | 每页有哪些结构区、组件、状态、动态内容？ | [x] 静态初盘；[ ] 动态补全 |
+| C | CSS/JS 责任矩阵 | 每个元素的唯一主要样式负责人、行为负责人、数据负责人是谁？ | [ ] 待逐项确认 |
+| D | 样式冲突与覆盖图 | 哪些规则重复、被覆盖、依赖特异性/加载顺序/!important？ | [ ] 待逐项审计 |
+| E | 权限与数据关系图 | 元素读取/写入哪些数据，受何种认证、角色和 RLS 保护？ | [ ] 待核实 |
+
+## 2. 页面导航树（静态链接初盘）
+
+```text
+welcome.html ──登录/注册──> auth.html
+     │                         │
+     └──开始学习───────────────> index.html
+                               │
+                               ├── library.html
+                               ├── exam-collections.html
+                               ├── study.html ──> study-session.html（由学习流程启动，待核实）
+                               ├── import.html
+                               ├── statistics.html
+                               ├── settings.html
+                               └── reading.html（首页入口/脚本跳转待核实）
+
+admin.html（管理员入口）
+  ├── admin-exam-collections.html
+  ├── admin-reading.html
+  ├── admin-changelog.html
+  └── admin-ai-access.html
+
+auth.html ──认证回调/邮件流程──> auth-callback.html（待核实完整回调配置）
+```
+
+说明：这是根据本轮 HTML 中可见链接与页面用途整理的导航初稿，不是完整的运行时路由图。JS 的 location 跳转、URL 参数、Supabase Auth 回调和条件入口仍需补查。
+
+## 3. 公共框架元素树（跨页面）
+
+- [ ] **站点 Header / 品牌**
+  - [ ] Logo / LEXIQUE 标识
+  - [ ] 五福 IP / mascot 容器与加载占位
+  - [ ] 页面标题或品牌副标题
+  - [ ] 登录状态、用户入口、退出入口（按页面启用情况）
+- [ ] **学习进度栏**（首页、词库、学习设置、导入、统计、设置等页面）
+  - [ ] 已学词数 `words-learned`
+  - [ ] 今日复习 `today-review`
+  - [ ] 连续学习 `memory-streak`
+  - [ ] 当前级别 `current-level`
+- [ ] **主导航**
+  - [ ] Home / Library / Exam Collections / Study / Import / Statistics / Settings
+  - [ ] 当前页面 active 状态
+  - [ ] 管理入口（管理员权限下）
+- [ ] **全局视觉与运行时状态**
+  - [ ] 明暗主题
+  - [ ] 四种强调色及其 CSS variables
+  - [ ] 字体偏好（英文、法文、中文）
+  - [ ] 全局容器宽度、间距、断点
+  - [ ] 焦点态、键盘可访问性、减少动态效果
+- [ ] **全局辅助组件**
+  - [ ] AI 助手入口与聊天侧栏（仅已接入页面）
+  - [ ] 通知/状态消息
+  - [ ] 通用卡片表面（无描边、无硬黑阴影的统一约束）
+
+公共元素的 CSS/JS 唯一责任文件尚未最终确认。当前页面普遍加载 `style.css`、`theme.css`、`brand-ip.css`、`site-polish.css`、`ui-system.css`、`card-surfaces.css` 中的多个文件；需用选择器与加载顺序审计确定最终归属，不能仅凭文件名指定负责人。
+
+## 4. 逐页元素树与核验清单
+
+以下按 HTML 静态 ID、class、标题和可见链接归类。它是逐页盘点基线；动态列表内部的行、卡片、空状态、弹窗、筛选结果和错误状态需要沿 JS 补全。
+
+### 4.1 `index.html` — 首页 / 学习仪表盘
+- [x] Header、学习进度、主导航
+- [x] 学习目标区：Daily / Weekly / Monthly goal；进度轨道、完成数、目标数、说明文字
+- [x] 每日精选词汇：标题 `featured-word-title`、容器 `daily-featured-word`、词卡
+- [x] 每日阅读：`daily-reading-title`、`daily-reading-entry`、来源、摘要/说明、状态
+- [x] 每日听力：`daily-listening-title`、`daily-listening-entry`、来源、摘要/说明、状态
+- [ ] 追踪每日精选词、阅读、听力的 JS 渲染模板、缓存、空/错/加载状态
+- [ ] 确认各卡片视觉是否分别由单一 CSS 负责人控制
+- [ ] 确认目标数据与个人学习统计的数据来源、读写权限
+
+### 4.2 `library.html` — 个人词库
+- [x] Header、学习进度、主导航
+- [x] 词库布局：侧栏分类、主内容区
+- [x] 搜索框 `library-search`
+- [x] 词汇列表 `word-list`、词数 `word-count`
+- [x] 分页：上一页、页码信息、下一页
+- [ ] 追踪分类树、词汇行/卡片、编辑/删除/详情操作的动态 DOM
+- [ ] 追踪搜索、筛选、分页、排序的 JS 责任与状态
+- [ ] 核实个人词汇数据表与用户隔离策略
+
+### 4.3 `study.html` — 学习任务设置
+- [x] Header、学习进度、主导航
+- [x] 学习启动面板与标题
+- [x] 学习模式选择 `study-mode`
+- [x] 学习重点/范围 `study-focus`
+- [x] 分类选择 `study-category`
+- [x] 题量选择 `study-count`
+- [x] 开始学习按钮 `start-study-btn`、加载/错误消息
+- [ ] 追踪各模式的条件字段与校验逻辑
+- [ ] 追踪启动会话、词汇抽取、路由跳转和个人复习算法
+- [ ] 核实学习设置如何传递到 `study-session.html`
+
+### 4.4 `study-session.html` — 沉浸式学习会话
+- [x] 沉浸式顶栏、退出按钮、会话标签
+- [x] 学习进度条、当前词汇级别/分类
+- [x] 闪卡模式：正面、答案揭示、释义、反馈
+- [x] 选择模式：目标词、选项、反馈
+- [x] 回忆模式：释义提示、输入表单、答案校验、正确答案揭示
+- [x] 听力模式：音频按钮、提示、状态、来源、选项、反馈
+- [x] 熟练度评价：Again / Hard / Good / Easy
+- [x] 完成界面：准确率、复习数量、用时、再次学习
+- [ ] 追踪模式切换、快捷键、音频资源、评分事件和状态机
+- [ ] 核实个人复习算法、学习记录与 Supabase 写入路径
+- [ ] 核实退出/刷新/会话恢复行为
+
+### 4.5 `exam-collections.html` — 考试词书目录
+- [x] Header、主导航
+- [x] Hero / 页面介绍 / 装饰插画
+- [x] 工具栏：词书数量、级别筛选、类型筛选、搜索
+- [x] 词书网格 `exam-collection-grid`
+- [x] 词书详情：标题、说明、关闭按钮、词数
+- [x] 词书内搜索、词汇列表、分页、状态消息
+- [x] 跳转个人词库入口
+- [ ] 追踪词书卡片、详情面板、加入/训练等实际操作
+- [ ] 核实词书与词汇多对多关联、发布状态及公开/私有边界
+
+### 4.6 `import.html` — 词汇导入
+- [x] Header、学习进度、主导航
+- [x] 手动新增表单：单词、释义、分类、级别、提交按钮
+- [x] 文件上传区、上传按钮、格式说明
+- [x] 导入历史与空状态
+- [ ] 追踪文件解析、字段映射、重复词处理、错误报告、批量写入
+- [ ] 核实 xlsx 外部库、文件大小/类型限制与安全校验
+- [ ] 核实导入数据的用户归属和 RLS
+
+### 4.7 `statistics.html` — 学习统计
+- [x] Header、学习进度、主导航
+- [x] 总览指标：词汇总数、掌握词数、目标完成率
+- [x] 级别分布、分类分布
+- [x] 今日复习、今日掌握、连续学习
+- [x] 图表/空状态/提示消息容器
+- [ ] 追踪图表实际渲染库、数据转换、加载失败和无数据状态
+- [ ] 核实统计指标口径与个人学习记录来源
+
+### 4.8 `settings.html` — 设置与更新日志
+- [x] Header、学习进度、主导航
+- [x] 设置侧栏与内容面板
+- [x] 外观：主题、强调色、英/法/中文字体
+- [x] 语言设置
+- [x] 显示设置
+- [x] 学习设置
+- [x] 词库设置
+- [x] 网站更新：更新日志列表、管理员入口
+- [x] 关于：版本、词数
+- [ ] 逐个追踪 checkbox/select 的持久化、默认值和重置行为
+- [ ] 核实主题运行时变量、localStorage 与跨页面初始化一致性
+- [ ] 核实公开更新日志读取与管理员权限边界
+
+### 4.9 `reading.html` — 阅读学习
+- [x] Header
+- [x] 阅读文章容器 `reading-article`
+- [x] 词汇注释：词条、例句、翻译、分类、级别
+- [x] 添加到词库按钮与状态
+- [x] 文章摘要、正文
+- [ ] 追踪文章内容、词汇注释的 JS 模板与数据来源
+- [ ] 核实加入个人词库动作及重复处理
+- [ ] 核实阅读内容发布权限与学习者读取策略
+
+### 4.10 `auth.html` — 登录与注册
+- [x] Header / 品牌
+- [x] 登录/注册标签
+- [x] 登录表单：邮箱、密码、忘记密码
+- [x] 注册表单：邮箱、密码
+- [x] 重发确认邮件、状态消息、返回首页
+- [ ] 追踪邮箱验证、密码重置、错误状态和 redirect 参数
+- [ ] 核实 Supabase Auth 配置及开放重定向风险
+
+### 4.11 `auth-callback.html` — 认证回调
+- [x] 品牌、回调标题、处理状态、返回登录入口
+- [ ] 追踪 token/session 处理、错误回退、目标页面跳转
+- [ ] 核实回调 URL 与 Supabase Auth 配置一致
+
+### 4.12 `welcome.html` — 公开欢迎页
+- [x] Landing 导航与品牌
+- [x] Hero 文案、主/次 CTA、五福插画
+- [x] 信任/功能介绍区
+- [x] 学习路径与级别展示
+- [x] 收尾 CTA、Footer
+- [ ] 核实所有 CTA 的实际目标与移动端导航
+- [ ] 核实公开页与登录后学习系统的样式隔离
+
+### 4.13 `admin.html` — 管理员平台入口
+- [x] Header、主导航
+- [x] 管理员身份验证区、状态消息
+- [x] 管理工作区
+- [x] 管理入口卡片：词书、阅读、AI 访问、更新日志
+- [ ] 追踪管理员鉴权、角色校验与各入口显示条件
+- [ ] 核实直接访问子管理页是否仍有独立权限保护
+
+### 4.14 `admin-exam-collections.html` — 词书管理
+- [x] 管理员身份验证与工作区
+- [x] 模式选择：创建词书 / 管理词书
+- [x] 词书编辑表单：名称、副标题、级别、类型、出版社、封面、描述、排序、状态
+- [x] 词汇编辑：手动新增、CSV 上传、搜索、数量、分页、空状态
+- [x] 保存/新建操作、管理列表、状态消息
+- [ ] 追踪创建/编辑模式切换、词汇列表动态渲染与分页
+- [ ] 核实批量导入去重、事务/失败恢复与关联表写入
+- [ ] 核实管理员权限与审计日志
+
+### 4.15 `admin-reading.html` — 每日阅读管理
+- [x] 管理员身份验证与工作区
+- [x] 阅读表单：标题、日期、多语言标题、级别、主题、正文、中文摘要
+- [x] 词汇注释编辑器
+- [x] 来源名称、来源 URL、发布状态
+- [x] 保存/重置、管理列表、状态消息
+- [ ] 追踪词汇注释动态新增/删除、表单校验和编辑回填
+- [ ] 核实草稿/发布状态和学习者读取权限
+
+### 4.16 `admin-changelog.html` — 更新日志审核
+- [x] 管理员验证区
+- [x] 工作区
+- [x] 发布规范说明
+- [x] 待审核草稿列表
+- [x] 已发布/已撤回记录
+- [x] 刷新入口
+- [ ] 追踪审核、编辑、发布、撤回、删除操作的动态控件
+- [ ] 核实不同状态的允许操作与数据库权限
+
+### 4.17 `admin-ai-access.html` — AI 访问管理
+- [x] 管理员身份验证/拒绝访问状态
+- [x] AI 访问工作区
+- [x] 管理员令牌、状态检查
+- [x] 学习者共享口令设置、保存、状态提示
+- [ ] 追踪口令读取/写入与掩码展示逻辑
+- [ ] 核实口令仅服务端存储、权限隔离、轮换和审计
+- [ ] 核实前端不暴露服务密钥或管理员 token
+
+## 5. CSS / JS / 数据责任矩阵（待审计填写）
+
+| 元素/功能 | 页面 | 当前候选文件（依据 HTML 引用） | 唯一责任源 | 状态 |
+|---|---|---|---|---|
+| 全局基础布局与通用控件 | 多页面 | `css/style.css`, `css/ui-system.css` | 待核实 | [ ] |
+| 主题、颜色、字体运行时 | 多页面 | `css/theme.css`, `js/settings.js` | 待核实 | [ ] |
+| Header / 导航 / 进度 | 多页面 | `css/ui-system.css`, `js/auth-nav.js`, `js/app.js` | 待核实 | [ ] |
+| 五福 IP | 多页面 | `css/brand-ip.css`, `js/brand-loader.js` | 待核实 | [ ] |
+| 通用卡片表面 | 多页面 | `css/card-surfaces.css` 及各页 CSS | 待核实冲突与覆盖 | [ ] |
+| 首页精选词汇 | 首页 | `css/daily-content.css`, `js/daily-content.js` | 待核实 | [ ] |
+| 首页目标进度 | 首页 | `css/home-goals.css`, `js/app.js` | 待核实 | [ ] |
+| AI 助手 | 已接入页面 | `css/ai-assistant.css`, `js/ai-assistant.js` | 待核实 | [ ] |
+| 学习设置/会话 | study 两页 | `css/study-enhancements.css`, `css/study-immersive.css`, `js/study.js` | 待核实 | [ ] |
+| 词书学习者目录 | 词书页 | `css/exam-collections.css`, `js/exam-collections.js` | 待核实 | [ ] |
+| 词书管理 | 管理词书页 | `css/admin-reading.css`, `css/admin-exam-collections.css`, `js/admin-exam-collections.js` | 待核实 | [ ] |
+| 阅读管理 | 管理阅读页 | `css/admin-reading.css`, `js/admin-reading.js` | 待核实 | [ ] |
+| 更新日志 | 设置/管理页 | `css/changelog.css`, `js/changelog.js`, `js/admin-changelog.js` | 待核实 | [ ] |
+| 认证与权限 | 多页面 | `js/supabase.js`, `js/auth-nav.js` 及页面脚本 | 待核实 | [ ] |
+| 词汇与学习数据 | 多页面 | `js/storage.js`, `js/vocabulary.js`, 页面脚本 | 待核实 | [ ] |
+
+**填写规则：** 每一行必须最终指定一个主要负责人；其他文件只能承担明确的基础 token、布局、状态或适配职责。若两个文件同时定义同一组件的主要视觉属性，必须说明谁是 source of truth，或通过重构消除重复。不能用“多个 CSS 都有关”作为最终结论。
+
+## 6. CSS 冲突与覆盖审计清单
+
+- [ ] 逐页记录 CSS 实际加载顺序（包括版本 query）。
+- [ ] 汇总各 CSS 的 selector、媒体查询、状态伪类、层叠层级。
+- [ ] 对跨文件重复 selector 做差异比较，区分有意复用与冲突。
+- [ ] 记录 specificity、source order、inline style、`!important` 的实际胜出规则。
+- [ ] 重点审计 `theme.css` 与 `ui-system.css`、`site-polish.css`、功能 CSS 的重复定义。
+- [ ] 审计 `card-surfaces.css` 是否被更高特异性、inline style 或动态 class 覆盖。
+- [ ] 审计暗色/亮色、四种强调色、窄屏断点下的规则分支。
+- [ ] 每次修复优先修改唯一责任源；新增 override 必须写明无法修改源头的原因和移除条件。
+- [ ] 完成后记录浏览器 computed styles 与截图，不以 grep 命中作为视觉验收。
+
+## 7. JS 动态元素与数据流审计清单
+
+- [ ] 对每页脚本记录入口、初始化顺序、DOMContentLoaded/模块依赖。
+- [ ] 列出 createElement、innerHTML、模板字符串、循环渲染产生的 DOM。
+- [ ] 为每个交互元素记录事件监听器、触发条件、状态变化和错误处理。
+- [ ] 追踪 localStorage/sessionStorage 的 key、读写位置、跨页初始化。
+- [ ] 追踪 Supabase 查询/写入、Edge Function 调用和数据转换。
+- [ ] 区分公开数据、个人数据、管理员数据。
+- [ ] 为每个写操作记录认证要求、角色校验、RLS policy 和失败反馈。
+
+## 8. 变更追踪日志
+
+| 日期 | 变更编号 | 页面/元素 | 责任文件 | 变更内容 | 分支/PR/Commit | 验证 | 状态 |
+|---|---|---|---|---|---|---|---|
+| 2026-12-21 | BASE-01 | 全站 17 个页面 | 17 个 HTML 的 CSS/JS 引用 | 建立页面元素清单初版；未修改站点功能代码 | `docs/page-element-ownership-checklist` | 静态 HTML 提取 | 进行中 |
+| 2026-12-21 | UI-READ-01 | 首页每日阅读/每日听力卡片 | `css/card-surfaces.css` | PR #11 将 `.daily-content-entry` 纳入无描边/无阴影选择器 | `fix/daily-reading-listening-borderless` / PR #11 / `ba42e34` | 分支静态回读；未做浏览器视觉验收 | 暂缓合并，待架构审计 |
+
+## 9. 每次修改的强制记录模板
+
+每个变更在实施前先补齐：
+1. **页面元素树：** 页面 → 区域 → 元素/状态。
+2. **影响范围：** 直接页面、共享组件页面、可能受 CSS 加载顺序影响的页面。
+3. **唯一责任源：** HTML/模板、CSS、JS、数据表/RLS。
+4. **现状证据：** 文件路径、选择器/函数/DOM ID、必要时行号。
+5. **实施策略：** 修改源头还是兼容层；如新增覆盖，解释原因。
+6. **验收标准：** 静态检查、功能测试、桌面/移动端、主题、权限。
+7. **结果：** 分支、PR、commit、是否合并、是否部署、线上验证截图/记录。
+
+## 10. 后续执行顺序
+
+- [ ] P1：补齐 17 页实际 DOM 层级、语义区域和动态渲染节点。
+- [ ] P2：逐页读取 CSS/JS 源码，建立精确责任矩阵。
+- [ ] P3：生成重复 selector / specificity / source-order 冲突清单。
+- [ ] P4：建立页面元素 → JS 状态 → Supabase 表/RLS 的数据关系图。
+- [ ] P5：对公共组件和功能页分别提出“单一责任源”重构方案，先审计，不直接批量改写。
+- [ ] P6：按小范围 PR 实施；每个 PR 附影响页面清单和验收记录。
+- [ ] P7：桌面、移动端、亮/暗主题、强调色、认证角色完成回归后再合并。
+
+---
+**维护原则：** 这份清单的目标不是把所有文件都列出来，而是让任何一个页面元素都能回答“它在哪里定义、谁负责、谁覆盖它、改它会影响哪里、如何证明改对了”。未经核实的责任关系必须保持“待核实”，不能为了填满表格而猜测。
+
+
+## 11. P1 静态资源与动态 DOM 追踪结果（2026-12-21）
+
+本节来自对 `main` 分支 17 个 HTML 的 CSS/JS 引用和部分 JS 源码回读。它补充第 4 节元素树，不代表已完成全部运行时验证。
+
+### 11.1 各页面脚本入口（HTML 实际引用）
+
+| 页面 | 本地脚本入口（按 HTML 加载顺序） | 动态元素/交互责任初判 |
+|---|---|---|
+| `index.html` | `supabase.js`、`auth-nav.js`、`storage.js`、`app.js`、`i18n.js`、`settings.js`、`daily-content.js`、`brand-loader.js`、`ai-assistant.js` | 首页统计/进度、每日精选词、阅读与听力内容、品牌与 AI 浮层 |
+| `library.html` | `supabase.js`、`auth-nav.js`、`storage.js`、`vocabulary.js`、`app.js`、`i18n.js`、`settings.js`、`brand-loader.js`、`ai-assistant.js` | 分类列表、词汇行、搜索筛选、分页主要由 vocabulary.js |
+| `study.html` | `supabase.js`、`auth-nav.js`、`storage.js`、`app.js`、`i18n.js`、`settings.js`、`study.js`、`brand-loader.js`、`ai-assistant.js` | 学习选项、会话启动与配置校验由 study.js |
+| `study-session.html` | `supabase.js`、`auth-nav.js`、`storage.js`、`app.js`、`i18n.js`、`settings.js`、`study.js`、`brand-loader.js`、`ai-assistant.js` | 闪卡、选择、回忆、听力、评分与完成状态由 study.js |
+| `exam-collections.html` | `supabase.js`、`auth-nav.js`、`app.js`、`i18n.js`、`settings.js`、`exam-collections.js`、`brand-loader.js`、`ai-assistant.js` | 词书目录、详情、词汇列表、分页和训练入口由 exam-collections.js |
+| `import.html` | `supabase.js`、`auth-nav.js`、`storage.js`、`vocabulary.js`、`app.js`、`i18n.js`、`settings.js`、`brand-loader.js`、`ai-assistant.js`；另有 XLSX CDN | 导入表单与文件解析由 vocabulary.js；内联脚本另做登录检查 |
+| `statistics.html` | `supabase.js`、`auth-nav.js`、`storage.js`、`app.js`、`statistics.js`、`i18n.js`、`settings.js`、`brand-loader.js`、`ai-assistant.js` | 统计值、分布内容和目标进度由 statistics.js |
+| `settings.html` | `supabase.js`、`auth-nav.js`、`storage.js`、`app.js`、`i18n.js`、`settings.js`、`changelog.js`、`brand-loader.js`、`ai-assistant.js` | 设置持久化由 settings.js；更新日志列表由 changelog.js |
+| `reading.html` | `supabase.js`、`brand-loader.js`、`ai-assistant.js`；HTML 内含约 89 行内联脚本 | **阅读文章渲染和“加入个人词库”操作由页面内联脚本承担，不存在外部 reading.js 引用** |
+| `auth.html` | `supabase.js`、`auth-nav.js`、`i18n.js`、`brand-loader.js` | 登录/注册 DOM 在 HTML；认证逻辑需继续核对 Supabase/Auth 事件 |
+| `auth-callback.html` | `supabase.js` | 回调处理需继续核对 supabase.js 与 HTML 内联逻辑 |
+| `welcome.html` | 无本地 JS | 独立 landing 页面，交互以静态链接为主；待核实无脚本控件 |
+| `admin.html` | `supabase.js`、`brand-loader.js` | 管理入口的鉴权与入口行为需继续核对内联脚本 |
+| `admin-exam-collections.html` | `supabase.js`、`auth-nav.js`、`admin-exam-collections.js`、`brand-loader.js` | 创建/编辑模式、词汇编辑器、CSV 解析和管理列表由 admin-exam-collections.js |
+| `admin-reading.html` | `supabase.js`、`auth-nav.js`、`admin-reading.js`、`brand-loader.js` | 阅读词汇编辑器、阅读记录编辑/删除由 admin-reading.js |
+| `admin-changelog.html` | `supabase.js`、`auth-nav.js`、`admin-changelog.js`、`brand-loader.js` | 待审核/已发布记录、编辑、删除、发布、撤回由 admin-changelog.js |
+| `admin-ai-access.html` | `supabase.js`、`auth-nav.js`、`admin-ai-access.js`、`brand-loader.js` | 管理员状态检查和共享访问口令由 admin-ai-access.js |
+
+### 11.2 已回读 JS 动态 DOM / 事件证据
+
+| JS 文件 | 已确认的动态责任 | 证据摘要 |
+|---|---|---|
+| `js/app.js` | 学习进度摘要 | 读取 streak、words learned、today review、current level；监听 DOMContentLoaded / visibilitychange |
+| `js/settings.js` | 外观、语言等设置 | 读取主题、强调色、字体与语言控件；监听 change 和 vocabulary-updated |
+| `js/vocabulary.js` | 词库、手动添加、文件导入 | 动态写入约 17 处；处理分类、搜索、词表、分页、文件上传 |
+| `js/study.js` | 学习会话状态机 | 动态写入约 8 处；包含卡片/选项渲染、听力准备、答案校验、评分、结束会话 |
+| `js/daily-content.js` | 首页每日内容 | 动态写入约 4 处；精选词渲染、AI 精选词加载、个性化词、每日阅读加载 |
+| `js/exam-collections.js` | 学习者词书目录 | 动态写入约 10 处；词书渲染、加载、详情、词汇列表、开始训练 |
+| `js/statistics.js` | 统计内容 | 动态写入约 2 处；统计加载、分布渲染 |
+| `js/changelog.js` | 设置页更新日志 | 动态写入约 5 处；更新日志加载和列表渲染 |
+| `js/admin-exam-collections.js` | 词书管理 | 动态写入约 2 处；去重、词汇渲染、CSV 解析、列表加载、编辑模式 |
+| `js/admin-reading.js` | 阅读管理词汇编辑器 | 动态写入约 5 处；增加/刷新词汇行、读写词汇、编辑/删除列表 |
+| `js/admin-changelog.js` | 更新日志审核 | 动态写入约 2 处；编辑器、草稿保存、删除、发布、撤回 |
+| `js/admin-ai-access.js` | AI 访问口令管理 | 通过现有 ID 控件执行状态检查和口令保存 |
+| `js/auth-nav.js` | 认证状态导航 | 动态写入约 4 处；处理登录态导航和退出交互 |
+| `js/brand-loader.js` | 品牌与吉祥物 | 动态写入约 10 处；操作 Header、h1、mascot 节点 |
+| `js/ai-assistant.js` | AI 助手浮层 | 动态写入约 2 处；处理点击与键盘事件 |
+
+“动态写入约 N 处”是源码中 `innerHTML`、`insertAdjacentHTML`、`createElement` 的静态命中数，不等于最终生成节点数量。
+
+### 11.3 CSS 实际加载分布与初步风险
+
+- 17 个 HTML 页面都引用 `css/card-surfaces.css?v=20261221-borderless1`，但该文件并非所有页面最后一个资源（脚本通常位于后部；CSS 本身在各页样式列表末端）。需要进一步检查页面内联 style 和运行时注入样式。
+- 多数学习者页面共享 `style.css`、`theme.css`、`brand-ip.css`、`site-polish.css`、`ui-system.css`、`card-surfaces.css`；功能页再加载对应专属 CSS。
+- `welcome.html` 是明显例外：仅加载 `landing.css` 和 `card-surfaces.css`，不走常规学习系统样式栈。
+- `reading.html` 没有独立 reading CSS，阅读结构主要落在 `style.css` / 全局层；阅读逻辑在 HTML 内联脚本。
+- `admin-exam-collections.html` 同时加载 `admin-reading.css` 与 `admin-exam-collections.css`；前者仍承担管理页基础表单和词汇编辑器样式，是未来抽取 admin-shared 的候选。
+- 初步规则规模：`style.css` 约 449 个选择器命中、11 个 !important；`theme.css` 约 480 个选择器命中、550 个 !important；`brand-ip.css` 约 154 个选择器命中、16 个 !important；`site-polish.css` 约 144 个选择器命中、4 个 !important；`ui-system.css` 约 355 个选择器命中、27 个 !important。统计为粗略正则提取，需用 CSS parser 精确化。
+- `card-surfaces.css` 当前仅约 6 个大选择器组、4 个 !important。其泛化属性选择器覆盖面较广，必须审计表单、管理面板和嵌套卡片是否被误伤。
+- `daily-content.css` 有约 65 个 !important，需重点确认是否承担了首页精选卡片的单一视觉责任，避免与 `ui-system.css` 的通用精选词规则竞争。
+- `study-immersive.css` 有约 24 个 !important；与 `study-enhancements.css` 的责任边界需按组件逐项确认。
+- `admin-reading.css` 与 `admin-exam-collections.css` 目前存在共享管理样式与专属样式分层，不能简单将任一文件认定为整个管理页面的唯一责任人。
+
+### 11.4 本轮发现的需要纠正/继续核实事项
+
+1. 先前初稿将 `reading.html` 逻辑笼统归入外部脚本；实际 HTML 没有 `reading.js`，渲染与加词逻辑写在内联脚本中。今后应把阅读页内联脚本作为需迁移/归属治理的对象。
+2. `import.html` 有独立内联登录检查；它与 `vocabulary.js` 的导入逻辑是不同责任。
+3. `study-session.html` 和 `study.html` 共用 `study.js`，但通过页面 DOM/状态承担不同职责；应继续拆分学习设置与会话控制的责任边界。
+4. 多个页面的 CSS 版本 query 不一致（例如 theme.css、brand-ip.css、auth-nav.js、settings.js、study.js）；必须记录版本差异，确认是否为有意回滚或遗留缓存参数。
+5. 当前已确认的仅为静态资源引用和源码线索；尚未执行浏览器 DOM 快照、computed styles、交互流程或 RLS 实测。
+
+### 11.5 P1 完成标准更新
+
+- [x] 17 个页面静态 ID/class/标题初盘
+- [x] 17 个页面 CSS/JS 外部资源引用初盘
+- [x] 阅读页与导入页内联脚本存在性确认
+- [x] 主要 JS 动态写入与事件类型初盘
+- [ ] 逐个页面完整重建动态 DOM 层级与状态分支
+- [ ] 对所有内联脚本逐行归属和迁移风险核查
+- [ ] 浏览器运行时 DOM 与元素树核验
