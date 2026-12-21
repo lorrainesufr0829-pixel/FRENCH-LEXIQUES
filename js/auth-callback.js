@@ -3,7 +3,7 @@
       const message = document.getElementById("callback-message");
       const link = document.getElementById("callback-link");
       const params = new URLSearchParams(window.location.search);
-      const postAuthDestination = window.lexiqueAuthRedirect.resolve(params.get("redirect"));
+      const postAuthDestination = window.lexiqueAuthRedirect.consume(params.get("redirect"));
       const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
       const authError = params.get("error_description") || hashParams.get("error_description") || params.get("error") || hashParams.get("error");
 
