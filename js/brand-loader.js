@@ -42,7 +42,7 @@
     window.setTimeout(function () { paw.remove(); }, 720);
   }, true);
 
-  // One draggable floating mascot interaction across the site.
+  // Shared floating mascot: hover-to-greet, touch-to-toggle, reliable pointer dragging.
   const pagePath = window.location.pathname.toLowerCase();
   const greetings = [
     { match: '/index.html', image: 'assets/mascot-happy.webp', message: 'Bonjour ! Let’s learn French.' },
@@ -60,14 +60,13 @@
   if (!document.querySelector('.lx-floating-mascot')) {
     const dock = document.createElement('div');
     dock.className = 'lx-floating-mascot';
-
     const toggle = document.createElement('button');
     toggle.className = 'lx-floating-mascot-button';
     toggle.type = 'button';
-    toggle.setAttribute('aria-label', 'Open mascot greeting');
+    toggle.setAttribute('aria-label', 'Mascot greeting');
     toggle.setAttribute('aria-expanded', 'false');
     toggle.setAttribute('aria-controls', 'lx-mascot-greeting');
-    toggle.setAttribute('title', 'Drag to move · Click to greet');
+    toggle.setAttribute('title', 'Drag to move');
 
     const dog = document.createElement('img');
     dog.src = new URL(config.image, document.baseURI).href;
@@ -86,27 +85,15 @@
     function setGreetingOpen(open) {
       bubble.hidden = !open;
       toggle.setAttribute('aria-expanded', String(open));
-      toggle.setAttribute('aria-label', open ? 'Close mascot greeting' : 'Open mascot greeting');
       dock.classList.toggle('is-open', open);
     }
-    toggle.addEventListener('click', function (event) {
-      if (dragState.moved) {
-        event.preventDefault();
-        dragState.moved = false;
-        return;
-      }
-      setGreetingOpen(bubble.hidden);
-    });
 
-    // Restore the user's last position; otherwise start at the bottom-left.
     const positionKey = 'lexique-mascot-position';
     function clampPosition(left, top) {
-      const rect = dock.getBoundingClientRect();
-      const maxLeft = Math.max(8, window.innerWidth - rect.width - 8);
-      const maxTop = Math.max(8, window.innerHeight - rect.height - 8);
+      const size = toggle.getBoundingClientRect();
       return {
-        left: Math.min(Math.max(8, left), maxLeft),
-        top: Math.min(Math.max(8, top), maxTop)
+        left: Math.min(Math.max(8, left), Math.max(8, window.innerWidth - size.width - 8)),
+        top: Math.min(Math.max(8, top), Math.max(8, window.innerHeight - size.height - 8))
       };
     }
     function place(left, top, save) {
@@ -119,53 +106,77 @@
         try { localStorage.setItem(positionKey, JSON.stringify(p)); } catch (_) {}
       }
     }
+
     dock.appendChild(bubble);
     dock.appendChild(toggle);
     document.body.appendChild(dock);
 
-    let restored = null;
-    try { restored = JSON.parse(localStorage.getItem(positionKey) || 'null'); } catch (_) {}
-    if (restored && Number.isFinite(restored.left) && Number.isFinite(restored.top)) {
-      place(restored.left, restored.top, false);
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(positionKey) || 'null'); } catch (_) {}
+    if (saved && Number.isFinite(saved.left) && Number.isFinite(saved.top)) {
+      place(saved.left, saved.top, false);
     } else {
-      const rect = dock.getBoundingClientRect();
-      place(14, window.innerHeight - rect.height - 14, false);
+      const size = toggle.getBoundingClientRect();
+      place(14, window.innerHeight - size.height - 14, false);
     }
 
-    const dragState = { pointerId: null, startX: 0, startY: 0, originLeft: 0, originTop: 0, moved: false };
+    const drag = { pointerId: null, startX: 0, startY: 0, left: 0, top: 0, moved: false, suppressClick: false };
     toggle.addEventListener('pointerdown', function (event) {
-      if (event.button !== undefined && event.button !== 0) return;
-      const rect = dock.getBoundingClientRect();
-      dragState.pointerId = event.pointerId;
-      dragState.startX = event.clientX;
-      dragState.startY = event.clientY;
-      dragState.originLeft = rect.left;
-      dragState.originTop = rect.top;
-      dragState.moved = false;
-      toggle.setPointerCapture(event.pointerId);
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+      const rect = toggle.getBoundingClientRect();
+      drag.pointerId = event.pointerId;
+      drag.startX = event.clientX;
+      drag.startY = event.clientY;
+      drag.left = rect.left;
+      drag.top = rect.top;
+      drag.moved = false;
+      try { toggle.setPointerCapture(event.pointerId); } catch (_) {}
     });
     toggle.addEventListener('pointermove', function (event) {
-      if (dragState.pointerId !== event.pointerId) return;
-      const dx = event.clientX - dragState.startX;
-      const dy = event.clientY - dragState.startY;
-      if (!dragState.moved && Math.hypot(dx, dy) < 6) return;
-      dragState.moved = true;
+      if (drag.pointerId !== event.pointerId) return;
+      const dx = event.clientX - drag.startX;
+      const dy = event.clientY - drag.startY;
+      if (!drag.moved && Math.hypot(dx, dy) < 7) return;
+      drag.moved = true;
       setGreetingOpen(false);
-      place(dragState.originLeft + dx, dragState.originTop + dy, false);
+      place(drag.left + dx, drag.top + dy, false);
     });
-    function finishDrag(event) {
-      if (dragState.pointerId !== event.pointerId) return;
-      if (dragState.moved) {
-        const rect = dock.getBoundingClientRect();
+    function finishPointer(event) {
+      if (drag.pointerId !== event.pointerId) return;
+      if (drag.moved) {
+        const rect = toggle.getBoundingClientRect();
         place(rect.left, rect.top, true);
+        drag.suppressClick = true;
+        // Clear after the browser's synthesized click has had a chance to fire.
+        window.setTimeout(function () { drag.suppressClick = false; }, 0);
       }
-      dragState.pointerId = null;
+      drag.pointerId = null;
     }
-    toggle.addEventListener('pointerup', finishDrag);
-    toggle.addEventListener('pointercancel', finishDrag);
+    toggle.addEventListener('pointerup', finishPointer);
+    toggle.addEventListener('pointercancel', finishPointer);
 
+    // Desktop: hover opens and leaving the whole dock closes the greeting.
+    dock.addEventListener('pointerenter', function (event) {
+      if (event.pointerType === 'mouse') setGreetingOpen(true);
+    });
+    dock.addEventListener('pointerleave', function (event) {
+      if (event.pointerType === 'mouse' && !drag.pointerId) setGreetingOpen(false);
+    });
+
+    // Touch devices have no hover, so tap toggles the greeting.
+    toggle.addEventListener('click', function (event) {
+      if (drag.suppressClick) {
+        event.preventDefault();
+        event.stopPropagation();
+        drag.suppressClick = false;
+        return;
+      }
+      if (event.detail === 0 || (window.matchMedia && window.matchMedia('(hover: none)').matches)) {
+        setGreetingOpen(bubble.hidden);
+      }
+    });
     window.addEventListener('resize', function () {
-      const rect = dock.getBoundingClientRect();
+      const rect = toggle.getBoundingClientRect();
       place(rect.left, rect.top, true);
     });
     document.addEventListener('keydown', function (event) {
