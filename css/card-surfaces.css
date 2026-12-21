@@ -39,7 +39,6 @@
   #daily-featured-word h3
 ) {
   border:  0 !important;
-  outline: 0;
 }
 
 /* Card hover states must not reintroduce a colored outline. */
