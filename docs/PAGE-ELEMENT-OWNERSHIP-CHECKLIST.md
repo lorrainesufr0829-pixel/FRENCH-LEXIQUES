@@ -32,7 +32,7 @@
 | B | 页面元素树 | 每页有哪些结构区、组件、状态、动态内容？ | [x] 静态初盘；[ ] 动态补全 |
 | C | CSS/JS 责任矩阵 | 每个元素的唯一主要样式负责人、行为负责人、数据负责人是谁？ | [ ] 待逐项确认 |
 | D | 样式冲突与覆盖图 | 哪些规则重复、被覆盖、依赖特异性/加载顺序/!important？ | [ ] 待逐项审计 |
-| E | 权限与数据关系图 | 元素读取/写入哪些数据，受何种认证、角色和 RLS 保护？ | [ ] 待核实 |
+| E | 权限与数据关系图 | 元素读取/写入哪些数据，受何种认证、角色和 RLS 保护？ | [~] 已回读 14 张 public 表的 RLS/策略及 3 个 Edge Functions；页面调用链与角色回归待完成 |
 
 ## 2. 页面导航树（静态链接初盘）
 
@@ -994,3 +994,62 @@ admin-ai-access.html
 - [ ] 测试 AI 访问页在亮/暗主题、四种强调色和窄屏下的可读性。
 - [ ] 继续核对所有页面资源版本 query 参数，区分有意版本冻结与缓存遗漏。
 
+
+
+## 16. Supabase 数据关系与权限基线（2026-12-21）
+
+本节依据当前 Supabase 项目 `LEXIQUE` 的实时 schema、`pg_policies`、表级 ACL、Edge Function 部署清单与源码回读整理。它是数据库静态权限基线，不代表匿名/普通用户/管理员真实登录态的端到端测试已经完成。
+
+### 16.1 页面元素到数据表的关系
+
+| 页面/功能元素 | 数据表 | 读写路径 | 权限边界 |
+|---|---|---|---|
+| 个人词库列表、搜索、编辑、删除 | `vocabulary` | `js/vocabulary.js`、`js/storage.js` | RLS：`auth.uid() = user_id` |
+| 个人词库分类与多对多关联 | `vocabulary_categories`、`vocabulary_category_links` | 词库/分类管理脚本 | 分类表公开读取；关联表通过所属 `vocabulary.user_id` 校验当前用户 |
+| 学习进度、每日目标 | `user_progress` | `js/app.js`、学习会话流程 | RLS：当前用户只能管理自己的 `user_id` 行 |
+| 闪卡复习排期与熟练度 | `vocabulary_review_state` | 学习会话流程 | RLS：当前用户只能管理自己的状态，并要求关联词汇属于本人 |
+| 个人外观/显示偏好（表已存在） | `user_settings` | 当前 `js/settings.js` 主要写入 localStorage | RLS：当前用户只能管理自己的设置行；页面与该表的实际同步关系仍需核实 |
+| 首页每日精选词 | `daily_words` | `daily-featured-word` Edge Function | anon/authenticated 仅 SELECT；写入由 Edge Function 的 service role 执行 |
+| 每日阅读内容 | `daily_readings` | `js/reading.js`、`js/admin-reading.js` | 公开读取已发布内容；管理员 JWT email claim 控制管理操作 |
+| 考试词书目录与词汇 | `exam_collections`、`exam_collection_words` | `js/exam-collections.js`、`js/admin-exam-collections.js` | 公开读取已发布词书及其词汇；管理员 JWT email claim 控制写操作 |
+| 设置页公开更新日志 | `release_notes` | `js/changelog.js` | 公开读取已发布记录 |
+| 管理员更新日志审核 | `release_notes` | `js/admin-changelog.js` | 管理员 JWT email claim 控制读取全部、更新和删除；草稿 INSERT 由 GitHub Actions 脚本使用服务端凭据完成 |
+| AI 专属口令、尝试与频率限制 | `lexique_ai_access_control`、`lexique_ai_access_attempts`、`lexique_ai_rate_limits` | `lexique-ai-trial` Edge Function | RLS 开启；无 anon/authenticated 表权限，仅 service_role；AI access control 不向浏览器直接读取 |
+
+### 16.2 实时 RLS 策略概况
+
+当前读取到的 14 张 public 表均启用了 RLS。已发现的策略按访问模型归纳如下：
+
+| 表 | 公开/学习者读取 | 用户写入 | 管理员写入/读取 |
+|---|---|---|---|
+| `vocabulary` | 无公开读取策略 | 仅本人全部操作 | 无独立管理员策略 |
+| `user_progress` | 无公开读取策略 | 仅本人全部操作 | 无独立管理员策略 |
+| `user_settings` | 无公开读取策略 | 仅本人全部操作 | 无独立管理员策略 |
+| `vocabulary_review_state` | 无公开读取策略 | 仅本人状态，且关联词汇必须属于本人 | 无独立管理员策略 |
+| `vocabulary_category_links` | 无公开读取策略 | 仅本人词汇对应的关联行 | 无独立管理员策略 |
+| `vocabulary_categories` | anon/authenticated 可读取 | 无写策略 | 需通过管理流程另行核实 |
+| `daily_words` | anon/authenticated 可读取全部每日精选行 | 无客户端写策略 | 由 Edge Function service_role 写入 |
+| `daily_readings` | anon/authenticated 仅读取 `status='published'`；管理员可读取全部 | 管理员 JWT email claim | 管理员 JWT email claim |
+| `exam_collections` | anon/authenticated 仅读取 `is_published=true`；管理员可读取全部 | 管理员 JWT email claim | 管理员 JWT email claim |
+| `exam_collection_words` | 仅读取已发布词书关联词汇；管理员可读取全部 | 管理员 JWT email claim | 管理员 JWT email claim |
+| `release_notes` | 仅读取 `status='published'`；管理员可读取全部 | GitHub Actions 服务端凭据创建草稿 | 管理员 JWT email claim 更新/删除 |
+| 三张 `lexique_ai_*` 内部表 | 无 anon/authenticated 策略或表权限 | 仅 service_role | 仅 service_role |
+
+### 16.3 Edge Functions 与数据库安全边界
+
+- `daily-featured-word`：部署状态 ACTIVE，`verify_jwt=false`。函数使用 service_role 读取/写入 `daily_words`，当天已有记录时返回缓存，否则请求模型生成并保存。公开入口的 CORS 白名单不是认证边界；当前代码通过“每日缓存”控制常规重复生成，但并发首次请求的重复生成保护仍需压测/审计。
+- `lexique-ai-trial`：部署状态 ACTIVE，`verify_jwt=false`。普通学习者的请求由函数自行调用 Supabase Auth 验证用户，并校验绑定 user id、过期时间与 token_version 的 HMAC 会话令牌；个人学习数据读取使用用户 JWT，而不是 service_role。
+- `lexique-ai-trial` 管理动作（`admin-status`、`set-password`、`tags`、`skill-source`）当前由 `x-studio-admin-token` 与服务端 Secret 比对授权；`admin-ai-access.js` 页面另有管理员邮箱门禁，但请求没有携带 Supabase Authorization JWT。因此管理 API 的实际授权依赖服务端 Secret，而不是双重验证的管理员用户身份。应作为单独安全设计决策评估，不在本次页面资源抽离 PR 中擅自改变。
+- `lexique_ai_consume_rate_limit` 是 public schema 下的 SECURITY DEFINER 函数；其 search_path 已固定，实时权限核对确认 anon/authenticated 无 EXECUTE，只有 service_role 可执行。
+- `french-pronunciation`：部署状态 ACTIVE，`verify_jwt=true`；函数内部业务权限与调用页面仍需纳入后续完整数据流审计。
+
+### 16.4 需要后续处理的权限风险/验证项
+
+- [ ] `daily_readings`、`exam_collections`、`exam_collection_words` 的 ACL 显示 anon 角色拥有 INSERT/UPDATE/DELETE 等表级权限，但当前 RLS 没有 anon 写策略，写操作仍被 RLS 拦截。建议单独评估将 anon 表级权限收窄为 SELECT；修改前先确认没有匿名写入业务依赖。
+- [ ] 以普通学习者、管理员、未登录三种身份执行真实 API 回归，覆盖读取/插入/更新/删除和跨用户 IDOR。
+- [ ] 验证管理员 JWT email claim 与前端管理员入口、Edge Function Secret 门禁的身份一致性。
+- [ ] 核实 `user_settings` 表是否应由设置页同步；当前设置脚本主要持久化到 localStorage。
+- [ ] 对每日精选词 Edge Function 做并发首次请求测试，确认不会重复消耗模型调用。
+- [ ] Supabase Security Advisor 当前报告：Leaked Password Protection Disabled（此前用户选择暂停该付费保护）；三张 AI 内部表 RLS enabled/no policy 属于 service_role-only 访问设计，需与权限矩阵一起持续核对。
+
+**边界说明：** 本节基于数据库 schema、策略、ACL 和已部署函数源码；尚未执行真实用户身份的端到端 RLS 测试，也未修改任何生产数据库权限或 Edge Function。
