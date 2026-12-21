@@ -1545,7 +1545,6 @@ h1, h2, h3, h4 { color: var(--comic-ink); }
     background: var(--comic-yellow);
     border: 1.5px solid var(--comic-ink);
     border-radius: 7px;
-    box-shadow: 2px 2px 0 var(--comic-ink);
     font-weight: 900 !important;
 }
 .daily-content-source,
