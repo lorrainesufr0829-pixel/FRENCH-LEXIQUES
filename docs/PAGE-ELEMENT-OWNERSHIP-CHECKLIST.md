@@ -354,7 +354,7 @@ auth.html ──认证回调/邮件流程──> auth-callback.html（待核实�
 | `settings.html` | `supabase.js`、`auth-nav.js`、`storage.js`、`app.js`、`i18n.js`、`settings.js`、`settings-tabs.js`（本分支拟新增）、`changelog.js`、`brand-loader.js`、`ai-assistant.js` | `settings-tabs.js` 负责 tab/panel 显示状态；设置持久化由 settings.js；更新日志列表由 changelog.js |
 | `reading.html` | `supabase.js`、`reading.js`、`brand-loader.js`、`ai-assistant.js` | **文章查询、渲染、词汇注释和加入个人词库由 `js/reading.js` 负责；页面样式由 `css/reading.css` 负责** |
 | `auth.html` | `supabase.js`、`auth-nav.js`、`i18n.js`、`brand-loader.js` | 登录/注册 DOM 在 HTML；认证逻辑需继续核对 Supabase/Auth 事件 |
-| `auth-callback.html` | `supabase.js` | 回调处理需继续核对 supabase.js 与 HTML 内联逻辑 |
+| `auth-callback.html` | `supabase.js`、`auth-callback.js` | `auth-callback.js` 负责 token_hash / PKCE code 交换、session 判断、错误展示与成功回跳 |
 | `welcome.html` | 无本地 JS | 独立 landing 页面，交互以静态链接为主；待核实无脚本控件 |
 | `admin.html` | `supabase.js`、`brand-loader.js`、`admin-hub.js`（本分支拟新增） | `admin-hub.css` 负责入口卡片与门禁布局；`admin-hub.js` 负责管理员身份检查和工作区切换 |
 | `admin-exam-collections.html` | `supabase.js`、`auth-nav.js`、`admin-exam-collections.js`、`brand-loader.js` | 创建/编辑模式、词汇编辑器、CSV 解析和管理列表由 admin-exam-collections.js |
@@ -736,7 +736,7 @@ settings.html
 ```
 
 - **交互责任：** 页面内联脚本负责 tab 与 panel 的 active 切换；`js/settings.js` 负责主题、强调色、字体、语言等偏好应用与持久化；`js/changelog.js` 负责公开更新日志列表。
-- **注意：** 静态提取到的 tab 与 panel 映射需在后续 DOM 解析时逐一配对；本轮不把“设置分区数量”作为已验收事实。HTML 内联 tab 脚本不应与偏好持久化混为一谈。
+- **注意：** 静态提取到的 tab 与 panel 通过 `data-tab` 与 panel `id` 配对；`settings-tabs.js` 仅负责 active 状态切换，`settings.js` 负责偏好持久化。实际点击和键盘行为仍待浏览器验收。
 
 #### `auth.html` — 登录与注册
 
@@ -937,6 +937,7 @@ admin-ai-access.html
 | #25 | 学习者词书目录 | `css/exam-collections.css` | 移除已由共享卡片层接管的边框与书卡阴影声明；保留 hero/detail 软阴影与书卡 hover 位移 | `dd184da` | 选择器覆盖与保留规则静态检查通过 |
 | #27 | 每日阅读页 | 新增 `css/reading.css`、`js/reading.js`；更新 `reading.html` | 抽离页面内联样式与文章/词汇加词控制器，保持 CSS/JS 加载顺序 | `39d2fd8` | 3 个文件回读；无内联块；资源顺序与关键逻辑标记检查通过 |
 | #29 | 个人词汇导入页 | 新增 `js/import-page.js`；更新 `import.html` | 抽离页面级登录门禁，保留原脚本位置（auth-nav 后、storage 前）与重定向行为 | `9937437` | 2 个文件回读；无内联脚本；原始脚本顺序与会话逻辑检查通过 |
+| #31 | 登录/注册与认证回调 | 新增 `css/auth.css`、`js/auth-page.js`、`css/auth-callback.css`、`js/auth-callback.js`；更新两个 HTML | 抽离认证页面样式与认证/回调控制器 | `b3c249c` | main 回读确认两个页面无内联 style/script；浏览器认证流程待回归 |
 
 ### 14.2 当前初步 CSS 责任归属
 
@@ -950,6 +951,7 @@ admin-ai-access.html
 | 管理员共享表单/词汇编辑器 | `admin-shared.css` | 阅读页专属 CSS 不再作为词书页共享依赖 |
 | 管理阅读专属列表/容器 | `admin-reading.css` | 不再承担通用管理框架和通用词汇编辑器 |
 | 管理词书专属模式/列表/分页 | `admin-exam-collections.css` | 不依赖 `admin-reading.css` |
+| 管理员入口卡片/门禁布局 | `admin-hub.css` | 不承担公共 Header/导航样式 |
 | 每日阅读页面 | `js/reading.js` 负责查询/渲染/加词；`css/reading.css` 负责正文/摘要/词汇注释/加词控件 | 不再由 HTML 内联脚本/样式承担 |
 | 个人词汇导入页面 | `js/import-page.js` 负责页面会话门禁；`js/vocabulary.js` 负责词汇/文件导入 | 门禁与词汇业务逻辑分离；前端门禁不替代 RLS |
 | 学习者词书目录卡片/详情 | `exam-collections.css` 负责布局、排版、响应式与内部列表；`card-surfaces.css` 负责统一边框/书卡阴影约束 |
