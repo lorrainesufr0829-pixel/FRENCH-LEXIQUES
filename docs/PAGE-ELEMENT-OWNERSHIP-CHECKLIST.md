@@ -5,9 +5,9 @@
 ## 0. 当前基线与状态
 
 - 审计基线：GitHub `main`，本轮读取的 17 个 HTML 页面。
-- 本文档所在分支：`docs/page-element-ownership-checklist`。
-- 当前阶段：**P0 页面结构盘点已完成初步静态提取；P1 代码责任核实尚未完成。**
-- 本轮没有修改页面 HTML、CSS、JS，也没有修改线上站点。
+- 本文档当前位于 `main`；PR #12 建立初版，PR #14 补齐动态 DOM 静态追踪。
+- 当前阶段：**P0 静态页面结构初盘完成；P1 动态 DOM/源码责任追踪已覆盖主要页面，但仍需逐项核验；P2 CSS/JS 唯一责任源、P3 冲突图、P4 数据权限图尚未完成。**
+- 本文档记录的后续 PR #15–#21 已对 CSS 与 HTML 资源引用做小批次整理；浏览器运行时和线上视觉验收仍未完成。
 - 静态读取可确认 HTML 中的 ID、class、标题和资源引用；不能单独证明运行时 DOM、条件渲染、权限控制、Supabase 数据行为或浏览器最终样式。
 - 页面元素列表中，已从 HTML 提取的节点为“静态结构已盘点”；由 JS 注入、列表循环、条件显示的内容必须继续追踪对应 JS，不能仅凭空容器认定其完整结构。
 
@@ -274,8 +274,8 @@ auth.html ──认证回调/邮件流程──> auth-callback.html（待核实�
 | AI 助手 | 已接入页面 | `css/ai-assistant.css`, `js/ai-assistant.js` | 待核实 | [ ] |
 | 学习设置/会话 | study 两页 | `css/study-enhancements.css`, `css/study-immersive.css`, `js/study.js` | 待核实 | [ ] |
 | 词书学习者目录 | 词书页 | `css/exam-collections.css`, `js/exam-collections.js` | 待核实 | [ ] |
-| 词书管理 | 管理词书页 | `css/admin-reading.css`, `css/admin-exam-collections.css`, `js/admin-exam-collections.js` | 待核实 | [ ] |
-| 阅读管理 | 管理阅读页 | `css/admin-reading.css`, `js/admin-reading.js` | 待核实 | [ ] |
+| 管理员共享表单/词汇编辑器 | 管理阅读、管理词书页 | `css/admin-shared.css`, `js/admin-reading.js`, `js/admin-exam-collections.js` | `admin-shared.css` 承担共享表单/编辑器基础；页面专属 CSS 承担页面差异 | [x] 初步拆分 |\n| 词书管理 | 管理词书页 | `css/admin-exam-collections.css`, `css/admin-shared.css`, `js/admin-exam-collections.js` | 待核实 | [ ] |
+| 阅读管理 | 管理阅读页 | `css/admin-shared.css`, `css/admin-reading.css`, `js/admin-reading.js` | 待核实 | [ ] |
 | 更新日志 | 设置/管理页 | `css/changelog.css`, `js/changelog.js`, `js/admin-changelog.js` | 待核实 | [ ] |
 | 认证与权限 | 多页面 | `js/supabase.js`, `js/auth-nav.js` 及页面脚本 | 待核实 | [ ] |
 | 词汇与学习数据 | 多页面 | `js/storage.js`, `js/vocabulary.js`, 页面脚本 | 待核实 | [ ] |
@@ -309,7 +309,7 @@ auth.html ──认证回调/邮件流程──> auth-callback.html（待核实�
 | 日期 | 变更编号 | 页面/元素 | 责任文件 | 变更内容 | 分支/PR/Commit | 验证 | 状态 |
 |---|---|---|---|---|---|---|---|
 | 2026-12-21 | BASE-01 | 全站 17 个页面 | 17 个 HTML 的 CSS/JS 引用 | 建立页面元素清单初版；未修改站点功能代码 | `docs/page-element-ownership-checklist` | 静态 HTML 提取 | 进行中 |
-| 2026-12-21 | UI-READ-01 | 首页每日阅读/每日听力卡片 | `css/card-surfaces.css` | PR #11 将 `.daily-content-entry` 纳入无描边/无阴影选择器 | `fix/daily-reading-listening-borderless` / PR #11 / `ba42e34` | 分支静态回读；未做浏览器视觉验收 | 暂缓合并，待架构审计 |
+| 2026-12-21 | UI-READ-01 | 首页每日阅读/每日听力卡片 | `css/card-surfaces.css` | PR #11 将 `.daily-content-entry` 纳入无描边/无阴影选择器 | `fix/daily-reading-listening-borderless` / PR #11 / `58f7171` | main 源码回读；未做浏览器视觉验收 | 已合并，视觉待验收 |
 
 ## 9. 每次修改的强制记录模板
 
@@ -390,12 +390,12 @@ auth.html ──认证回调/邮件流程──> auth-callback.html（待核实�
 - 多数学习者页面共享 `style.css`、`theme.css`、`brand-ip.css`、`site-polish.css`、`ui-system.css`、`card-surfaces.css`；功能页再加载对应专属 CSS。
 - `welcome.html` 是明显例外：仅加载 `landing.css` 和 `card-surfaces.css`，不走常规学习系统样式栈。
 - `reading.html` 没有独立 reading CSS，阅读结构主要落在 `style.css` / 全局层；阅读逻辑在 HTML 内联脚本。
-- `admin-exam-collections.html` 同时加载 `admin-reading.css` 与 `admin-exam-collections.css`；前者仍承担管理页基础表单和词汇编辑器样式，是未来抽取 admin-shared 的候选。
+- `admin-exam-collections.html` 已改为加载 `admin-shared.css` 与 `admin-exam-collections.css`；`admin-reading.html` 加载 `admin-shared.css` 与 `admin-reading.css`。公共表单/词汇编辑器样式已从阅读专属文件中抽出（PR #21）。
 - 初步规则规模：`style.css` 约 449 个选择器命中、11 个 !important；`theme.css` 约 480 个选择器命中、550 个 !important；`brand-ip.css` 约 154 个选择器命中、16 个 !important；`site-polish.css` 约 144 个选择器命中、4 个 !important；`ui-system.css` 约 355 个选择器命中、27 个 !important。统计为粗略正则提取，需用 CSS parser 精确化。
 - `card-surfaces.css` 当前仅约 6 个大选择器组、4 个 !important。其泛化属性选择器覆盖面较广，必须审计表单、管理面板和嵌套卡片是否被误伤。
 - `daily-content.css` 有约 65 个 !important，需重点确认是否承担了首页精选卡片的单一视觉责任，避免与 `ui-system.css` 的通用精选词规则竞争。
 - `study-immersive.css` 有约 24 个 !important；与 `study-enhancements.css` 的责任边界需按组件逐项确认。
-- `admin-reading.css` 与 `admin-exam-collections.css` 目前存在共享管理样式与专属样式分层，不能简单将任一文件认定为整个管理页面的唯一责任人。
+- 管理员公共表单/词汇编辑器由 `admin-shared.css` 承担；`admin-reading.css` 与 `admin-exam-collections.css` 只负责各自页面特有模块。
 
 ### 11.4 本轮发现的需要纠正/继续核实事项
 
@@ -606,7 +606,7 @@ admin-exam-collections.html
 | 学习设置 | `study.html` 静态表单 | `js/study.js` | `study-enhancements.css` 等待 computed style 核实 | 与会话页共用脚本 |
 | 会话模式/选项/评分/完成 | `study-session.html` 静态容器 + JS 生成选项 | `js/study.js` | `study-enhancements.css`、`study-immersive.css` | 行为责任已定位，视觉唯一负责人未确认 |
 | 学习者词书卡片/词条 | 静态容器 + `js/exam-collections.js` 模板 | `js/exam-collections.js` | `exam-collections.css` | 动态状态已初步还原 |
-| 管理员词汇编辑行/词书列表 | 静态容器 + `js/admin-exam-collections.js` 模板 | `js/admin-exam-collections.js` | `admin-exam-collections.css` 与 `admin-reading.css` 可能交叉 | 动态节点已定位，CSS 唯一责任仍待审计 |
+| 管理员词汇编辑行/词书列表 | 静态容器 + `js/admin-exam-collections.js` 模板 | `js/admin-exam-collections.js` | `admin-shared.css`（共用编辑器基础）+ `admin-exam-collections.css`（词书分页/列表） | 已解除对阅读专属 CSS 的依赖；视觉待浏览器验收 |
 
 ### 12.3 本轮明确的架构问题与下一步
 
@@ -837,7 +837,7 @@ admin-reading.html
 
 - **责任：** `js/admin-reading.js` 负责管理员校验、词汇行增删与序号刷新、表单回填、文章列表、删除、插入/更新 `daily_readings`。
 - **状态：** 无权限、词汇字段缺失、读取失败、空列表、保存失败/成功、删除确认与结果。
-- **CSS：** `admin-reading.css` 当前还被其他管理页面复用，未来需区分通用表单样式与阅读专属样式。
+- **CSS：** 公共表单与词汇编辑器基础样式已迁移到 `admin-shared.css`；`admin-reading.css` 仅保留阅读列表、阅读词汇区等专属样式。
 
 #### `admin-changelog.html` — 更新日志审核
 
@@ -896,7 +896,7 @@ admin-ai-access.html
 
 1. **多个 HTML 仍保留业务内联脚本：** `auth.html`、`auth-callback.html`、`admin.html`、`settings.html`、`import.html`、`reading.html`。这些脚本分别承担认证、回调、门禁、tab 切换、路由检查和内容写入；后续应按业务边界评估抽离，不应简单全部集中到一个公共脚本。
 2. **共享组件跨页面注入：** `auth-nav.js`、`brand-loader.js`、`ai-assistant.js` 的动态 DOM 不能只出现在页面静态树中；必须作为跨页面子树纳入 CSS/JS 责任矩阵。
-3. **资源版本参数不一致：** 页面间 `theme.css`、`brand-ip.css`、`settings.js`、`auth-nav.js` 等 query 参数不同。当前只确认实际引用差异，尚未判断哪些是有意版本冻结、哪些是缓存遗留。
+3. **资源版本参数不一致：** `theme.css` 已在 16 个加载该文件的 HTML 页面统一为 `?v=20261221-theme-refresh1`（PR #19）；`welcome.html` 不加载该文件。`brand-ip.css`、`settings.js`、`auth-nav.js` 等其他资源的版本参数仍不一致，需继续核对。
 4. **权限前端门禁重复：** 管理员 hub、词书管理、阅读管理、更新日志管理和 AI 访问管理各自有前端身份判断；必须继续比对账号判定逻辑、Edge Function 和数据库 RLS，不能把前端邮箱判断当成安全边界。
 5. **设置 tab/panel 映射：** 当前静态提取显示设置分区与 tab 数据属性需要精确配对核验；后续要将隐藏/active 状态作为元素状态列出，而非只记录面板名称。
 
@@ -916,3 +916,45 @@ admin-ai-access.html
 | 日期 | 变更编号 | 页面/元素 | 责任文件 | 变更内容 | 分支/PR/Commit | 验证 | 状态 |
 |---|---|---|---|---|---|---|---|
 | 2026-12-21 | P1-DOM-03 | 首页、词库、统计、设置、认证/回调、欢迎、管理阅读/日志/AI访问 | 11 个 HTML、9 个 JS | 补齐其余页面内部元素树、共享动态组件及状态责任 | `docs/p1-dynamic-dom-audit-20261221` / PR #14 | main 源码回读；待分支文档回读 | 静态追踪已补充，P1 未完成 |
+
+
+## 14. 2026-12-21 页面 CSS 责任清理与合并记录
+
+本节记录 PR #15–#21 的已合并改动。它们以“删除已被后加载统一规则覆盖的重复声明、明确专属/共享 CSS 责任、修复缓存版本不一致”为目标；没有宣称完成浏览器视觉验收。
+
+### 14.1 已合并变更
+
+| PR | 页面/范围 | 文件 | 责任调整/改动 | 合并 commit | 验证状态 |
+|---|---|---|---|---|---|
+| #15 | 首页学习目标区 | `css/home-goals.css` | 删除被 `card-surfaces.css` 覆盖的目标卡片边框/阴影声明；布局、进度、排版仍由 home-goals 负责 | `4406ea3` | 静态回读通过 |
+| #16 | 首页每日精选词卡片 | `css/style.css` | 删除失效的基础/暗色表面声明，保留手机端内边距 | `9274d0e` | 静态回读通过 |
+| #17 | 个人词库行 | `css/theme.css` | 删除旧漫画式 `.word-row` 边框和硬阴影，保留间距、圆角、hover 位移/背景 | `ee9b767` | 静态回读通过 |
+| #18 | 首页精选词标题标签 | `css/theme.css` | 删除残留硬黑阴影，保留标题标签布局与字重 | `03b914b` | 静态回读通过 |
+| #19 | 16 个页面 | 16 个 HTML | 统一 `theme.css?v=20261221-theme-refresh1`；welcome 不加载 theme.css，未改 | `faf8a2c` | 17 页逐一回读通过 |
+| #20 | 学习会话四种模式面板 | `css/study-immersive.css` | 删除被统一卡片层覆盖的 `.mode-panel` 边框/阴影声明 | `2e804bd` | 静态回读通过 |
+| #21 | 管理员阅读/词书页面 | 新增 `css/admin-shared.css`；更新两页 HTML 与 `admin-reading.css` | 抽出共享管理表单和词汇编辑器样式；词书页不再依赖阅读专属 CSS | `c4eda0b` | 四个文件回读及依赖检查通过 |
+
+### 14.2 当前初步 CSS 责任归属
+
+| 页面/组件 | 主要责任源 | 明确不再承担的责任 |
+|---|---|---|
+| 首页学习目标布局/进度 | `home-goals.css` + `js/app.js` | 不再声明卡片边框/阴影 |
+| 首页精选词内容与强调色 | `daily-content.css` + `js/daily-content.js` | `style.css` 不再保留旧卡片基础/暗色表面规则 |
+| 全站卡片描边/阴影约束 | `card-surfaces.css` | 各页面功能 CSS 不应重复声明同一表面属性 |
+| 个人词库动态词行 | `js/vocabulary.js` 生成；`theme.css` 负责词行间距/圆角/交互状态；`card-surfaces.css` 负责边框/阴影约束 | `theme.css` 不再为词行声明漫画式硬阴影 |
+| 学习会话模式面板 | `study-immersive.css` 负责布局/内容排版；`card-surfaces.css` 负责表面约束 | `study-immersive.css` 不再声明面板边框/阴影 |
+| 管理员共享表单/词汇编辑器 | `admin-shared.css` | 阅读页专属 CSS 不再作为词书页共享依赖 |
+| 管理阅读专属列表/容器 | `admin-reading.css` | 不再承担通用管理框架和通用词汇编辑器 |
+| 管理词书专属模式/列表/分页 | `admin-exam-collections.css` | 不依赖 `admin-reading.css` |
+
+### 14.3 验收边界与未完成项
+
+- [x] PR #14 架构文档已合并；PR #15–#21 已逐项合并。
+- [x] 目标页 HTML/CSS 文件均已从对应分支回读；资源版本参数在 17 页中核验。
+- [x] 管理员共享样式已从阅读专属 CSS 中抽离。
+- [ ] 尚未在真实浏览器检查亮/暗主题、四种强调色、桌面/移动端 computed styles。
+- [ ] 尚未验证 GitHub Pages 部署后的缓存刷新效果。
+- [ ] 尚未完成学习页、管理员页所有高特异性 `!important` 规则的冲突图。
+- [ ] 尚未完成 RLS、Edge Function 和管理员角色回归。
+
+**禁止把上述静态源码验证写成页面视觉验收通过。**
