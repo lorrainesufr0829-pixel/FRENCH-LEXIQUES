@@ -351,12 +351,12 @@ auth.html ──认证回调/邮件流程──> auth-callback.html（待核实�
 | `exam-collections.html` | `supabase.js`、`auth-nav.js`、`app.js`、`i18n.js`、`settings.js`、`exam-collections.js`、`brand-loader.js`、`ai-assistant.js` | 词书目录、详情、词汇列表、分页和训练入口由 exam-collections.js |
 | `import.html` | `supabase.js`、`auth-nav.js`、`import-page.js`、`storage.js`、`vocabulary.js`、`app.js`、`i18n.js`、`settings.js`、`brand-loader.js`、`ai-assistant.js`；另有 XLSX CDN | `import-page.js` 负责页面会话门禁；`vocabulary.js` 负责导入表单、文件解析与词库操作 |
 | `statistics.html` | `supabase.js`、`auth-nav.js`、`storage.js`、`app.js`、`statistics.js`、`i18n.js`、`settings.js`、`brand-loader.js`、`ai-assistant.js` | 统计值、分布内容和目标进度由 statistics.js |
-| `settings.html` | `supabase.js`、`auth-nav.js`、`storage.js`、`app.js`、`i18n.js`、`settings.js`、`changelog.js`、`brand-loader.js`、`ai-assistant.js` | 设置持久化由 settings.js；更新日志列表由 changelog.js |
+| `settings.html` | `supabase.js`、`auth-nav.js`、`storage.js`、`app.js`、`i18n.js`、`settings.js`、`settings-tabs.js`（本分支拟新增）、`changelog.js`、`brand-loader.js`、`ai-assistant.js` | `settings-tabs.js` 负责 tab/panel 显示状态；设置持久化由 settings.js；更新日志列表由 changelog.js |
 | `reading.html` | `supabase.js`、`reading.js`、`brand-loader.js`、`ai-assistant.js` | **文章查询、渲染、词汇注释和加入个人词库由 `js/reading.js` 负责；页面样式由 `css/reading.css` 负责** |
 | `auth.html` | `supabase.js`、`auth-nav.js`、`i18n.js`、`brand-loader.js` | 登录/注册 DOM 在 HTML；认证逻辑需继续核对 Supabase/Auth 事件 |
 | `auth-callback.html` | `supabase.js` | 回调处理需继续核对 supabase.js 与 HTML 内联逻辑 |
 | `welcome.html` | 无本地 JS | 独立 landing 页面，交互以静态链接为主；待核实无脚本控件 |
-| `admin.html` | `supabase.js`、`brand-loader.js` | 管理入口的鉴权与入口行为需继续核对内联脚本 |
+| `admin.html` | `supabase.js`、`brand-loader.js`、`admin-hub.js`（本分支拟新增） | `admin-hub.css` 负责入口卡片与门禁布局；`admin-hub.js` 负责管理员身份检查和工作区切换 |
 | `admin-exam-collections.html` | `supabase.js`、`auth-nav.js`、`admin-exam-collections.js`、`brand-loader.js` | 创建/编辑模式、词汇编辑器、CSV 解析和管理列表由 admin-exam-collections.js |
 | `admin-reading.html` | `supabase.js`、`auth-nav.js`、`admin-reading.js`、`brand-loader.js` | 阅读词汇编辑器、阅读记录编辑/删除由 admin-reading.js |
 | `admin-changelog.html` | `supabase.js`、`auth-nav.js`、`admin-changelog.js`、`brand-loader.js` | 待审核/已发布记录、编辑、删除、发布、撤回由 admin-changelog.js |
@@ -894,7 +894,7 @@ admin-ai-access.html
 
 ### 13.3 新增的结构/责任风险
 
-1. **多个 HTML 仍保留业务内联脚本：** `auth.html`、`auth-callback.html`、`admin.html`、`settings.html`。这些脚本分别承担认证、回调、管理员门禁和设置 tab 切换；后续按业务边界评估抽离。阅读页和导入页已分别于 PR #27、#29 完成抽离。
+1. **内联资源抽离状态已更新：** PR #31 已将 `auth.html`、`auth-callback.html` 的页面 CSS/JS 抽离；本次分支进一步处理 `settings.html`、`admin.html`、`admin-ai-access.html`。抽离合并前，仍需以 main 回读为准。阅读页和导入页已分别于 PR #27、#29 完成抽离。
 2. **共享组件跨页面注入：** `auth-nav.js`、`brand-loader.js`、`ai-assistant.js` 的动态 DOM 不能只出现在页面静态树中；必须作为跨页面子树纳入 CSS/JS 责任矩阵。
 3. **资源版本参数不一致：** `theme.css` 已在 16 个加载该文件的 HTML 页面统一为 `?v=20261221-theme-refresh1`（PR #19）；`welcome.html` 不加载该文件。`brand-ip.css`、`settings.js`、`auth-nav.js` 等其他资源的版本参数仍不一致，需继续核对。
 4. **权限前端门禁重复：** 管理员 hub、词书管理、阅读管理、更新日志管理和 AI 访问管理各自有前端身份判断；必须继续比对账号判定逻辑、Edge Function 和数据库 RLS，不能把前端邮箱判断当成安全边界。
@@ -906,7 +906,7 @@ admin-ai-access.html
 - [x] 本轮补充阅读、导入、学习设置/会话、学习者词书、管理员词书的动态 DOM。
 - [x] 本轮补充首页、词库、统计、设置、认证、回调、欢迎页及三类管理页的动态责任。
 - [x] 已识别 Header、五福、AI 助手、学习进度、主题、更新日志等共享注入组件。
-- [ ] 仍需完整核对所有页面内联脚本的边界、所有 JS 动态模板和事件委托细节。
+- [ ] 仍需完整核对所有页面 JS 动态模板和事件委托细节；本分支拟抽离的内联资源须待 PR 合并后回读 main 确认。
 - [ ] 仍需浏览器运行时 DOM 快照、computed styles 和真实交互验证。
 - [ ] 仍需完成 CSS 唯一责任源、冲突图、Supabase 表/RLS 与角色数据流。
 - [ ] 仍需桌面/手机、亮/暗主题、四种强调色回归。
@@ -965,3 +965,30 @@ admin-ai-access.html
 - [ ] 尚未完成 RLS、Edge Function 和管理员角色回归。
 
 **禁止把上述静态源码验证写成页面视觉验收通过。**
+
+
+## 15. 认证与剩余管理/设置页面资源抽离（2026-12-21）
+
+### 15.1 已合并认证资源抽离（PR #31）
+
+- `auth.html` 使用 `css/auth.css` 与 `js/auth-page.js`；`auth-callback.html` 使用 `css/auth-callback.css` 与 `js/auth-callback.js`。
+- main 回读确认两个认证页面当前均无内联 `<style>` 或业务 `<script>` 块。
+- 认证页面业务责任已从 HTML 内联代码迁移到对应独立文件；认证流程、回调流程和权限安全仍需独立功能/配置回归。
+
+### 15.2 本分支拟抽离资源
+
+| 页面元素 | 页面 | 新责任文件 | 保留的职责边界 | 验证状态 |
+|---|---|---|---|---|
+| 设置侧栏 tab 与内容面板 active 状态 | `settings.html` | `js/settings-tabs.js` | 只负责 tab/panel 切换；偏好持久化继续由 `js/settings.js` 负责 | 待 PR 检查 |
+| 管理员入口布局、门禁区与管理卡片 | `admin.html` | `css/admin-hub.css` | 只负责该页 hub 样式，不接管公共 Header/导航 | 待 PR 检查 |
+| 管理员身份检查、工作区显隐 | `admin.html` | `js/admin-hub.js` | 保留原邮箱判断与提示行为；前端判断不构成安全边界 | 待 PR 检查 |
+| AI 访问管理页面局部样式 | `admin-ai-access.html` | `css/admin-ai-access.css` | 页面样式外置；分隔线内联样式改为类选择器 | 待 PR 检查 |
+
+### 15.3 本轮尚未完成的验证
+
+- [ ] PR 合并后回读 main，确认三页资源引用与内联块数量。
+- [ ] 浏览器测试设置 tab/panel 映射、键盘操作与所有设置持久化行为。
+- [ ] 测试管理员入口登录、非管理员拒绝、管理员工作区显示和子页面直接访问。
+- [ ] 测试 AI 访问页在亮/暗主题、四种强调色和窄屏下的可读性。
+- [ ] 继续核对所有页面资源版本 query 参数，区分有意版本冻结与缓存遗漏。
+
