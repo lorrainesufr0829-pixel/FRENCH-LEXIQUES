@@ -4,9 +4,10 @@
 body:has(.study-workspace) .study-container {
   box-sizing: border-box;
   width: 100%;
+  width: 100%;
   max-width: none;
   margin: 0;
-  padding: clamp(22px, 3vw, 44px) clamp(20px, 4vw, 68px) 64px;
+  padding: clamp(18px, 2vw, 28px) clamp(20px, 3vw, 48px) 52px;
 }
 
 .study-workspace {
@@ -19,11 +20,11 @@ body:has(.study-workspace) .study-container {
 
 .study-workspace-hero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(190px, .42fr);
+  grid-template-columns: minmax(0, 1fr) minmax(150px, .32fr);
   align-items: center;
-  gap: 28px;
-  min-height: 205px;
-  padding: clamp(26px, 4vw, 52px);
+  gap: 22px;
+  min-height: 148px;
+  padding: clamp(18px, 2.2vw, 30px) clamp(22px, 3vw, 42px);
   overflow: hidden;
   border: 0;
   border-radius: 22px;
@@ -47,9 +48,9 @@ body:has(.study-workspace) .study-container {
 }
 
 .study-workspace-hero h2 {
-  margin: 10px 0 8px;
+  margin: 5px 0 4px;
   color: var(--lexique-text, #202923);
-  font-size: clamp(38px, 5vw, 64px);
+  font-size: clamp(34px, 4vw, 52px);
   font-weight: 800;
   line-height: 1.08;
   letter-spacing: .015em;
@@ -75,7 +76,7 @@ body:has(.study-workspace) .study-container {
 .study-workspace-hero-mark {
   position: relative;
   display: grid;
-  min-height: 140px;
+  min-height: 112px;
   place-content: center;
   justify-items: center;
   gap: 8px;
@@ -84,7 +85,7 @@ body:has(.study-workspace) .study-container {
 
 .study-workspace-mark-ring {
   position: absolute;
-  width: 142px;
+  width: 116px;
   aspect-ratio: 1;
   border: 1px solid color-mix(in srgb, var(--lexique-accent, #245b42) 28%, transparent);
   border-radius: 50%;
@@ -93,7 +94,7 @@ body:has(.study-workspace) .study-container {
 .study-workspace-mark-icon {
   position: relative;
   display: grid;
-  width: 104px;
+  width: 84px;
   aspect-ratio: 1;
   place-items: center;
   border: 1px solid color-mix(in srgb, var(--lexique-accent, #245b42) 28%, transparent);
@@ -125,10 +126,10 @@ body:has(.study-workspace) .study-container {
   flex-direction: column;
   min-width: 0;
   padding: clamp(22px, 2.5vw, 34px);
-  border: 1px solid var(--lexique-border, #dce5de);
+  border: 0;
   border-radius: 18px;
   background: var(--lexique-surface, #fff);
-  box-shadow: var(--lexique-shadow, 0 8px 24px rgba(28,55,39,.055));
+  box-shadow: none;
 }
 
 .study-workspace-card-heading {
@@ -188,7 +189,7 @@ body:has(.study-workspace) .study-container {
   min-width: 0;
   min-height: 50px;
   padding: 0 14px;
-  border: 1px solid var(--lexique-border, #dce5de);
+  border: 0;
   border-radius: 10px;
   background: var(--lexique-page, #f5f7f5);
   color: var(--lexique-text, #202923);
@@ -239,8 +240,8 @@ body:has(.study-workspace) .study-container {
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  padding: clamp(22px, 2.5vw, 32px) 0 0;
-  border-top: 1px solid var(--lexique-border, #dce5de);
+  padding: clamp(12px, 1.5vw, 20px) 0 0;
+  border-top: 0;
 }
 
 .study-workspace-summary-copy {
@@ -321,7 +322,7 @@ body[data-theme="dark"] .study-field select,
 body[data-theme="dark"] .study-setup-controls select {
   background: var(--lexique-page, #171b19);
   color: var(--lexique-text);
-  border-color: var(--lexique-border);
+  border: 0;
 }
 
 @media (max-width: 900px) {
@@ -331,7 +332,7 @@ body[data-theme="dark"] .study-setup-controls select {
 
   .study-workspace-hero {
     grid-template-columns: minmax(0, 1fr) 150px;
-    min-height: 180px;
+    min-height: 132px;
   }
 
   .study-workspace-grid {
