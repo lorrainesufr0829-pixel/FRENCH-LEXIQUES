@@ -81,7 +81,7 @@ async function control() {
 }
 async function admin(req: Request) {
   const user=await authenticatedUser(req);
-  if(!user||user.email.toLowerCase()!=="lorrainesufr@outlook.com") return false;
+  if(!user||!user.emailConfirmed||user.email.toLowerCase()!=="lorrainesufr@outlook.com") return false;
   const expected=Deno.env.get("LEXIQUE_AI_ACCESS_TOKEN")||"";
   const supplied=req.headers.get("x-studio-admin-token")||req.headers.get("x-studio-access-token")||"";
   return !!expected&&!!supplied&&equal(await sha256(supplied),await sha256(expected));
@@ -93,7 +93,7 @@ async function authenticatedUser(req: Request) {
   const response=await fetch(base()+"/auth/v1/user",{headers:{apikey:apiKey,Authorization:authorization}});
   if(!response.ok) return null;
   const user=await response.json().catch(()=>null);
-  return user?.id?{id:String(user.id),email:String(user.email||""),authorization,apiKey}:null;
+  return user?.id?{id:String(user.id),email:String(user.email||""),emailConfirmed:!!user.email_confirmed_at,authorization,apiKey}:null;
 }
 async function session(req: Request,row: any,userId: string) {
   const secret=Deno.env.get("LEXIQUE_AI_SESSION_SECRET")||"";
