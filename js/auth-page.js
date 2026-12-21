@@ -2,14 +2,9 @@ const tabButtons = document.querySelectorAll("[data-auth-tab]");
         const loginForm = document.getElementById("login-form");
         const signupForm = document.getElementById("signup-form");
         const message = document.getElementById("auth-message");
-        const allowedRedirects = new Set([
-            "index.html", "library.html", "study.html",
-            "import.html", "statistics.html", "settings.html", "exam-collections.html", "admin.html", "admin-reading.html", "admin-exam-collections.html", "admin-ai-access.html"
-        ]);
-        const requestedRedirect = new URLSearchParams(window.location.search).get("redirect");
-        const postAuthDestination = allowedRedirects.has(requestedRedirect)
-            ? requestedRedirect
-            : "index.html";
+        const postAuthDestination = window.lexiqueAuthRedirect.resolve(
+            new URLSearchParams(window.location.search).get("redirect")
+        );
 
         function redirectAfterAuth() {
             window.location.href = postAuthDestination;
@@ -82,7 +77,7 @@ const tabButtons = document.querySelectorAll("[data-auth-tab]");
             }
             if (data.session) {
                 showMessage("账户创建成功，正在跳转…");
-                window.location.href = "index.html";
+                redirectAfterAuth();
             } else {
                 document.getElementById("login-email").value = email;
                 showMessage("账户创建成功。请检查收件箱及垃圾邮件文件夹，并点击验证邮件中的链接完成验证。如果链接已过期，可点击下方按钮重新发送。");
