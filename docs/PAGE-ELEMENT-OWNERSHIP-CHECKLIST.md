@@ -717,7 +717,7 @@ settings.html
 └── .settings-page
     └── .settings-layout
         ├── .settings-sidebar
-        │   └── .settings-tab × 6
+        │   └── .settings-tab × 7
         │       ├── appearance
         │       ├── language
         │       ├── display
