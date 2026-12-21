@@ -1,5 +1,4 @@
-.auth-page { max-width: 480px; margin: 55px auto; padding: 0 22px; }
-        .auth-panel { background: var(--lexique-surface, #fff); border: 1px solid var(--lexique-border, #e2e2e2); border-radius: 10px; padding: 32px; }
+.auth-page { max-width: 480px; }
         .auth-tabs { display: flex; gap: 22px; border-bottom: 1px solid var(--lexique-border, #e2e2e2); margin-bottom: 26px; }
         .auth-tab { border: 0; background: none; padding: 0 0 13px; cursor: pointer; color: inherit; font: inherit; font-weight: 600; opacity: .6; }
         .auth-tab.active { opacity: 1; border-bottom: 2px solid var(--lexique-accent, #1d8f5a); }
@@ -14,4 +13,3 @@
         .auth-forgot { display: block; margin-top: 14px; text-align: right; color: inherit; font-size: 13px; }
         .auth-resend { display: none; width: 100%; margin-top: 10px; padding: 11px 14px; border: 1px solid var(--lexique-accent, #1d8f5a); border-radius: 6px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
         .auth-resend.visible { display: block; }
-        @media (max-width: 480px) { .auth-panel { padding: 24px 19px; } .auth-page { margin-top: 35px; } }
