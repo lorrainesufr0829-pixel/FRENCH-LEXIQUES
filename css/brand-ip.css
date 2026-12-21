@@ -311,7 +311,7 @@ body.lx-is-entering .auth-page{animation:none!important;opacity:1!important;tran
 
 /* Homepage floating mascot button and on-demand greeting */
 .lx-floating-mascot{
-  position:fixed;right:clamp(18px,2.2vw,34px);bottom:clamp(18px,2.2vw,34px);
+  position:fixed;left:14px;bottom:14px;
   z-index:100001;display:flex;flex-direction:column;align-items:flex-end;gap:12px;
 }
 .lx-floating-mascot-button{
@@ -319,9 +319,10 @@ body.lx-is-entering .auth-page{animation:none!important;opacity:1!important;tran
   border:1px solid rgba(57,123,104,.22);border-radius:28px;
   background:linear-gradient(145deg,#fffdf4,#f1e7b0);
   box-shadow:0 8px 24px rgba(43,68,51,.16),inset 0 1px 0 rgba(255,255,255,.9);
-  cursor:pointer;transition:transform .2s ease,box-shadow .2s ease;
+  cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .2s ease,box-shadow .2s ease;
 }
-.lx-floating-mascot-button:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(43,68,51,.2)}
+.lx-floating-mascot-button:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(43,68,51,.2)}
+.lx-floating-mascot-button:active{cursor:grabbing;transform:scale(.97)}
 .lx-floating-mascot-button:focus-visible{outline:3px solid #397b68;outline-offset:4px}
 .lx-floating-mascot-button img{display:block;width:100%;height:100%;object-fit:contain}
 .lx-floating-greeting{
@@ -343,7 +344,7 @@ body[data-theme="dark"] .lx-floating-greeting{background:#342d28;color:#f1d6b8;b
 body[data-theme="dark"] .lx-floating-greeting:after{background:#342d28;border-color:rgba(225,183,142,.25)}
 @keyframes lx-greeting-pop{from{opacity:0;transform:translateY(6px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:600px){
-  .lx-floating-mascot{right:14px;bottom:14px;gap:9px}
+  .lx-floating-mascot{left:14px;bottom:14px;gap:9px}
   .lx-floating-mascot-button{width:66px;height:66px;border-radius:23px}
   .lx-floating-greeting{padding:12px 15px;font-size:16px}
 }
