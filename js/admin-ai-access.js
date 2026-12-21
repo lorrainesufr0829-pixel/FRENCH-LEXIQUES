@@ -13,9 +13,12 @@
  async function call(action,body){
   const token=document.getElementById("admin-token").value.trim();
   if(!token)throw new Error("请先输入管理员服务口令。");
+  const {data:sessionData,error:sessionError}=await window.lexiqueAuth.getSession();
+  const accessToken=sessionData?.session?.access_token;
+  if(sessionError||!accessToken)throw new Error("管理员登录状态已失效，请重新登录。");
   const response=await fetch(window.LEXIQUE_SUPABASE_URL+"/functions/v1/lexique-ai-trial",{
    method:"POST",
-   headers:{"Content-Type":"application/json","apikey":window.LEXIQUE_SUPABASE_KEY,"x-studio-action":action,"x-studio-admin-token":token},
+   headers:{"Content-Type":"application/json","apikey":window.LEXIQUE_SUPABASE_KEY,"Authorization":"Bearer "+accessToken,"x-studio-action":action,"x-studio-admin-token":token},
    body:JSON.stringify(body||{})
   });
   const data=await response.json().catch(()=>({}));
