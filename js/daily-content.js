@@ -219,70 +219,101 @@
         addButton.disabled = false;
       }
     });
-    // Warm up the browser voice list without delaying the user's click gesture.
-    const speechEngine = "speechSynthesis" in window ? window.speechSynthesis : null;
-    speechEngine?.getVoices();
-    let activeUtterance = null;
-    let speechResetTimer = null;
+    // Reuse the same pronunciation service as the Study interface.
+    // The Edge Function prefers human-recorded Wiktionary / Wikimedia audio,
+    // then applies its configured fallback only when no recording is available.
+    let dailyAudio = null;
+    let dailyAudioWord = "";
+    let dailyAudioReady = false;
+    let dailyAudioRequest = 0;
 
-    speak?.addEventListener("click", () => {
-      if (!speechEngine || typeof window.SpeechSynthesisUtterance !== "function") {
-        addStatus.textContent = language === "zh"
-          ? "当前浏览器暂不支持语音播放。"
-          : language === "fr" ? "La synthèse vocale n'est pas disponible." : "Speech playback is not available in this browser.";
-        return;
-      }
-
-      // Do not call cancel() on the first tap: Android Chrome can leave its
-      // speech service stalled when cancel() is immediately followed by speak().
-      if (speechEngine.speaking || speechEngine.pending) {
-        speechEngine.cancel();
-        activeUtterance = null;
-        if (speechResetTimer) window.clearTimeout(speechResetTimer);
-      }
-
-      const utterance = new window.SpeechSynthesisUtterance(item.word);
-      utterance.lang = "fr-FR";
-      utterance.rate = 0.92;
-      const voices = speechEngine.getVoices();
-      const frenchVoice = voices.find(voice => /^fr[-_]?fr$/i.test(voice.lang))
-        || voices.find(voice => /^fr([-_]|$)/i.test(voice.lang));
-      if (frenchVoice) utterance.voice = frenchVoice;
-
-      const originalLabel = t.play;
+    const prepareDailyAudio = async word => {
+      const requestId = ++dailyAudioRequest;
+      dailyAudio = null;
+      dailyAudioWord = "";
+      dailyAudioReady = false;
       speak.disabled = true;
-      speak.textContent = language === "zh" ? "正在播放…" : language === "fr" ? "Lecture…" : "Playing…";
+      speak.textContent = language === "zh" ? "正在准备真人发音…" : language === "fr" ? "Préparation de l’audio…" : "Preparing audio…";
       addStatus.textContent = "";
 
-      const restoreButton = () => {
-        if (activeUtterance !== utterance) return;
-        activeUtterance = null;
-        speak.disabled = false;
-        speak.textContent = originalLabel;
-      };
-      utterance.onend = restoreButton;
-      utterance.onerror = event => {
-        restoreButton();
-        console.warn("Daily word pronunciation failed:", event.error || event);
-        addStatus.textContent = language === "zh"
-          ? "发音播放失败，请检查手机的语音服务设置后重试。"
-          : language === "fr" ? "Échec de la lecture. Vérifiez le service vocal de votre appareil."
-          : "Playback failed. Check your device's speech service and try again.";
-      };
-
-      activeUtterance = utterance;
       try {
-        if (speechEngine.paused) speechEngine.resume();
-        speechEngine.speak(utterance);
+        const { data, error } = await window.supabaseClient.functions.invoke(
+          "french-pronunciation",
+          { body: { word } }
+        );
+        if (error) throw error;
+        if (!data || typeof data.audioUrl !== "string" || !data.audioUrl) {
+          throw new Error(data?.error || "No pronunciation audio is available for this word.");
+        }
+        const audio = new Audio();
+        audio.preload = "auto";
+        audio.src = data.audioUrl;
+        audio.load();
+        audio.oncanplay = () => {
+          if (requestId !== dailyAudioRequest) return;
+          dailyAudio = audio;
+          dailyAudioWord = word;
+          dailyAudioReady = true;
+          speak.disabled = false;
+          speak.textContent = t.play;
+          if (data.source && data.sourceUrl) {
+            addStatus.textContent = (language === "zh" ? "发音来源：" : language === "fr" ? "Source audio : " : "Audio source: ") + data.source;
+          }
+        };
+        audio.onerror = () => {
+          if (requestId !== dailyAudioRequest) return;
+          dailyAudioReady = false;
+          speak.disabled = true;
+          speak.textContent = language === "zh" ? "发音暂不可用" : language === "fr" ? "Audio indisponible" : "Audio unavailable";
+          addStatus.textContent = language === "zh"
+            ? "真人发音音频暂时无法加载，请稍后重试。"
+            : language === "fr" ? "Impossible de charger l’enregistrement audio. Réessayez plus tard."
+            : "The pronunciation recording could not be loaded. Please try again later.";
+        };
+        if (audio.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) {
+          audio.oncanplay();
+        }
       } catch (error) {
-        restoreButton();
-        console.error("Daily word pronunciation could not start:", error);
-        addStatus.textContent = language === "zh"
-          ? "无法启动发音，请稍后重试。"
-          : language === "fr" ? "Impossible de lancer la lecture. Réessayez."
-          : "Could not start pronunciation. Please try again.";
+        if (requestId !== dailyAudioRequest) return;
+        console.error("Daily word pronunciation service unavailable:", error);
+        dailyAudioReady = false;
+        speak.disabled = true;
+        speak.textContent = language === "zh" ? "发音暂不可用" : language === "fr" ? "Audio indisponible" : "Audio unavailable";
+        addStatus.textContent = error?.message || (language === "zh" ? "暂时没有可用的法语发音。" : "No French pronunciation is currently available.");
+      }
+    };
+
+    speak?.addEventListener("click", async () => {
+      const word = String(item.word || "").normalize("NFC").trim();
+      if (!dailyAudio || dailyAudioWord !== word || !dailyAudioReady) {
+        addStatus.textContent = language === "zh" ? "发音音频仍在准备中，请稍候。" : "Pronunciation audio is still loading. Please wait.";
+        return;
+      }
+      try {
+        dailyAudio.currentTime = 0;
+        const playback = dailyAudio.play();
+        if (playback && typeof playback.catch === "function") {
+          playback.catch(error => {
+            console.warn("Daily word audio playback was blocked:", error);
+            addStatus.textContent = language === "zh"
+              ? "浏览器阻止了音频播放，请检查网站声音权限后重试。"
+              : "The browser blocked audio playback. Check site sound permissions and try again.";
+          });
+        }
+      } catch (error) {
+        console.warn("Daily word audio could not start:", error);
+        addStatus.textContent = language === "zh" ? "无法启动音频播放，请重试。" : "Audio playback could not start. Please try again.";
       }
     });
+
+    if (window.supabaseClient?.functions?.invoke) {
+      prepareDailyAudio(String(item.word || "").normalize("NFC").trim());
+    } else {
+      speak.disabled = true;
+      addStatus.textContent = language === "zh"
+        ? "发音服务暂不可用，请稍后重试。"
+        : "The pronunciation service is currently unavailable.";
+    }
   }
 
   function renderEditorial(rootId, item, type, language) {
