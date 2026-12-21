@@ -1557,14 +1557,11 @@ h1, h2, h3, h4 { color: var(--comic-ink); }
 
 .word-row {
     margin: 0 0 10px;
-    border: 1.5px solid var(--comic-ink) !important;
     border-radius: 12px;
-    box-shadow: 2px 2px 0 rgba(36,35,33,.8);
-    transition: transform .18s ease, box-shadow .18s ease, background .18s ease !important;
+    transition: transform .18s ease, background .18s ease !important;
 }
 .word-row:hover {
     transform: translate(-2px,-2px) !important;
-    box-shadow: 4px 4px 0 var(--comic-ink) !important;
     background: #fff7dc !important;
 }
 .word-info h3 { font-weight: 850 !important; }
@@ -1770,7 +1767,6 @@ body[data-theme="dark"] .vocabulary-card,
 body[data-theme="dark"] .word-row {
     background: var(--lexique-surface) !important;
     border-color: var(--lexique-border) !important;
-    box-shadow: 4px 4px 0 rgba(0,0,0,.3) !important;
 }
 body[data-theme="dark"] .featured-word .word-card h3 {
     background: #514522;
