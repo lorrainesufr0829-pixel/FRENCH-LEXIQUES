@@ -177,3 +177,95 @@ Supabase 实时列表返回 3 个 ACTIVE 函数：
 | 日期 | 内容 | 状态 |
 |---|---|---|
 | 2026-12-21 | 初版页面—JS—数据表映射、14 表 RLS/ACL、10 条 FK、3 个 Edge Function 部署状态 | 实时只读审计；ACL 收敛待单独评估 |
+
+
+## 9. ACL 深度复核与建议权限矩阵（2026-12-21）
+
+本节为第二轮只读复核结果。除 information_schema 外，进一步使用 `pg_class.relacl + aclexplode` 检查显式 ACL，避免仅依赖信息架构视图；同时检查 default privileges、序列 ACL、函数 ACL、函数定义和 Supabase advisors。
+
+### 9.1 确认的 ACL 问题
+
+1. **14 张 public 表全部启用 RLS，但均未 FORCE ROW LEVEL SECURITY；owner 为 postgres。** 表 owner 和 service_role 等具有绕过 RLS 的特殊能力，不能把 FORCE RLS 当作普通客户端权限的替代方案。
+2. **多张业务表的 anon 与 authenticated 显式 ACL 含完整 DML 及危险表级权限**：DELETE、INSERT、MAINTAIN、REFERENCES、SELECT、TRIGGER、TRUNCATE、UPDATE。RLS policy 仍会限制大多数行级操作，但不会把不需要的表级能力变成最小权限。
+3. **public schema 的 default privileges 存在系统性过宽配置**：
+   - owner `postgres` 新建表默认向 anon/authenticated 授予 ALL TABLE PRIVILEGES；
+   - owner `supabase_admin` 新建表也默认向 anon/authenticated 授予 ALL TABLE PRIVILEGES；
+   - 两个 owner 的新建 sequence 默认授予 anon/authenticated SELECT、UPDATE、USAGE；
+   - 新建 function 默认授予 anon/authenticated EXECUTE（并包含 service_role）。
+   这意味着只修现有表不够；未来 migration 新建对象会再次继承宽权限。
+4. **现有 public sequences**：
+   - `lexique_ai_access_attempts_id_seq`
+   - `vocabulary_categories_id_seq`
+   两条序列均向 anon/authenticated 授予 SELECT、UPDATE、USAGE。前者属于 AI 服务端访问尝试记录，浏览器客户端不应直接操作；后者当前分类表只有 SELECT policy，也没有普通客户端写分类的业务需要。
+5. **函数 ACL**：
+   - `lexique_ai_consume_rate_limit(text, integer, integer)` 是 SECURITY DEFINER，当前仅 service_role 有 EXECUTE；此边界应保留。
+   - `refresh_exam_collection_word_count()`、`set_daily_reading_updated_at()`、`set_exam_collection_updated_at()`、`set_release_notes_updated_at()` 是 trigger functions，当前 EXECUTE 对 PUBLIC/anon/authenticated 开放。它们不应作为客户端 RPC 暴露；后续应核对触发器绑定后收窄普通角色的 EXECUTE。
+6. **Supabase Security Advisor**：
+   - 3 张 AI 控制表启用 RLS 但没有 policy（INFO）。它们的 ACL 目前只向 service_role 授权，这是有意的 server-only 隔离，不应为了消除 lint 而给客户端增加 policy。
+   - Leaked Password Protection Disabled（WARN）：这是已知的 Auth 设置状态；本轮不变更。
+7. **Performance Advisor** 另报 3 个未覆盖索引的外键、20 条 RLS initplan 提示、4 组多条 permissive SELECT policy。它们不是本轮 ACL 收敛的直接目标，单独列为性能审计事项。
+
+### 9.2 推荐的最小权限矩阵（目标状态）
+
+以下是拟议目标，不代表已应用：
+
+| 表 | anon | authenticated | service_role |
+|---|---|---|---|
+| vocabulary | 无权限 | SELECT/INSERT/UPDATE/DELETE（RLS 限本人） | 保留服务端需要的权限 |
+| user_progress | 无权限 | SELECT/INSERT/UPDATE/DELETE（RLS 限本人） | 保留 |
+| user_settings | 无权限 | SELECT/INSERT/UPDATE/DELETE（RLS 限本人） | 保留 |
+| vocabulary_category_links | 无权限 | SELECT/INSERT/UPDATE/DELETE（RLS 通过本人词汇归属限制） | 保留 |
+| vocabulary_review_state | 无权限 | SELECT/INSERT/UPDATE/DELETE（RLS 限本人及本人词汇） | 保留 |
+| vocabulary_categories | SELECT | SELECT | 保留 |
+| daily_words | SELECT | SELECT | 保留（Edge Function 写入） |
+| daily_readings | SELECT | SELECT + INSERT/UPDATE/DELETE（管理员 RLS policy 限制） | 保留 |
+| exam_collections | SELECT | SELECT + INSERT/UPDATE/DELETE（管理员 RLS policy 限制） | 保留 |
+| exam_collection_words | SELECT | SELECT + INSERT/UPDATE/DELETE（管理员 RLS policy 限制） | 保留 |
+| release_notes | SELECT | SELECT + UPDATE/DELETE（管理员 RLS policy 限制；当前无 INSERT policy） | 保留 |
+| lexique_ai_access_control | 无权限 | 无权限 | 保留 |
+| lexique_ai_access_attempts | 无权限 | 无权限 | 保留 |
+| lexique_ai_rate_limits | 无权限 | 无权限 | 保留 |
+
+对客户端角色，所有业务表均不需要 `TRUNCATE`、`MAINTAIN`、`TRIGGER`、`REFERENCES`。不要把 service_role 也按客户端角色收窄；Edge Functions 依赖 service_role 访问服务端数据。
+
+### 9.3 建议 migration 的执行顺序
+
+**阶段 A：现有表 ACL（仅在确认后执行）**
+
+1. 对 14 张表撤销 anon/authenticated 的 ALL。
+2. 按 9.2 矩阵逐表重新授予 SELECT / 必要 DML。
+3. service_role 保持现有权限；不对 owner 权限做变更。
+4. 对两条 public sequence 撤销 anon/authenticated 全部权限；service_role 保留。
+5. 对四个 trigger functions 撤销 PUBLIC/anon/authenticated 的 EXECUTE；保留触发器定义与函数 owner。对 SECURITY DEFINER rate-limit RPC 维持 service_role only。
+
+**阶段 B：default privileges（防止未来回弹）**
+
+分别针对 `postgres` 与 `supabase_admin` 两个实际对象创建者，在 `public` schema：
+- 对未来 TABLES 撤销 anon/authenticated 的默认 ALL；
+- 对未来 SEQUENCES 撤销 anon/authenticated 的默认 ALL；
+- 对未来 FUNCTIONS 撤销 PUBLIC、anon、authenticated 的默认 EXECUTE；
+- service_role 默认权限是否保留，按 Edge Function 实际需求保持；新建 SECURITY DEFINER 函数应改为显式授予 service_role，而不是依赖 PUBLIC。
+
+**阶段 C：回归验证**
+
+- anon：公开词书/阅读/更新日志/分类/每日精选仍可读；个人数据与管理写入全部拒绝。
+- authenticated 普通用户：只能读写自己的 vocabulary、progress、settings、review state、category links；不能管理阅读、词书或更新日志。
+- authenticated 管理员：管理员页面现有阅读、词书、更新日志 CRUD 正常。
+- service_role Edge Functions：daily featured word、AI access/rate limit、pronunciation 依赖路径正常。
+- 新建临时表/序列/函数，验证 default privileges 不再自动授予客户端宽权限；完成后清理临时对象。
+- 复查 pg_class ACL、information_schema grants、pg_default_acl、sequence ACL、function ACL 与 Security Advisor。
+
+### 9.4 当前禁止直接执行的操作
+
+- 不在未核对所有前端 CRUD 调用与管理员功能前撤销 authenticated 的 INSERT/UPDATE/DELETE。
+- 不向 AI 控制表新增 anon/authenticated RLS policy。
+- 不删除或重建 RLS policies。
+- 不改表 owner、不启用 FORCE RLS 作为一揽子修复。
+- 不撤销 service_role 的 Edge Function 所需权限。
+- 不执行任何生产 GRANT/REVOKE，直至 migration 经过代码审查、备份/回滚方案确认和维护窗口安排。
+
+### 9.5 审计结论
+
+当前最值得优先修复的不是某一张表的单独 TRUNCATE，而是 **现有对象 ACL 过宽 + 两个对象 owner 的 default privileges 过宽** 这一组合问题。若只修现有表而不修默认权限，后续新建表、序列和函数会重新引入同类风险。
+
+本轮依然是只读审计；上述矩阵和 migration 顺序属于待审查方案，尚未应用。
