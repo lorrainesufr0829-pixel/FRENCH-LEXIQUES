@@ -97,10 +97,11 @@ body[data-theme="dark"] :is(
 }
 
 
-/* Remove hard-edged and dark shadows from all card-like content surfaces.
-   Visual separation comes from surface color, spacing, and radius instead.
-   Interactive controls and the mascot illustration are intentionally excluded. */
-:where(
+
+/* Remove hard-edged and dark shadows from all card-like content surfaces,
+   including hover states. Surface color, spacing, and radius provide separation.
+   Focus indicators, form controls, buttons, and mascot artwork remain untouched. */
+:is(
   [class*="card"],
   [class*="panel"],
   [class*="module"],
@@ -113,7 +114,7 @@ body[data-theme="dark"] :is(
   .level,
   .closing
 ),
-:where(
+:is(
   [class*="card"],
   [class*="panel"],
   [class*="module"],
@@ -125,32 +126,6 @@ body[data-theme="dark"] :is(
   .trust-strip,
   .level,
   .closing
-):hover,
-:where(
-  [class*="card"],
-  [class*="panel"],
-  [class*="module"],
-  [class*="tile"],
-  .word-row,
-  .plan-item,
-  .activity-grid > div,
-  .distribution-item,
-  .trust-strip,
-  .level,
-  .closing
-):focus,
-:where(
-  [class*="card"],
-  [class*="panel"],
-  [class*="module"],
-  [class*="tile"],
-  .word-row,
-  .plan-item,
-  .activity-grid > div,
-  .distribution-item,
-  .trust-strip,
-  .level,
-  .closing
-):focus-visible {
+):hover {
   box-shadow: none !important;
 }
