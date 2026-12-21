@@ -414,3 +414,210 @@ auth.html ──认证回调/邮件流程──> auth-callback.html（待核实�
 - [ ] 逐个页面完整重建动态 DOM 层级与状态分支
 - [ ] 对所有内联脚本逐行归属和迁移风险核查
 - [ ] 浏览器运行时 DOM 与元素树核验
+
+
+## 12. P1 动态 DOM 与页面内部责任补充（2026-12-21）
+
+本节基于 `main` 分支本轮实际回读的 HTML 与 JS 源码。已核实页面：`reading.html`、`import.html`、`study.html`、`study-session.html`、`exam-collections.html`、`admin-exam-collections.html`；JS：`js/study.js`、`js/vocabulary.js`、`js/exam-collections.js`、`js/admin-exam-collections.js`。这是源码级责任追踪，不是浏览器运行时 DOM 或视觉验收。
+
+### 12.1 本轮页面内部元素树（含动态节点）
+
+#### `reading.html` — 每日阅读详情
+
+```text
+reading.html
+└── .reading-page
+    ├── .site-header                         [brand-loader.js 注入品牌内容]
+    └── #reading-article                     [内联脚本唯一负责文章主体]
+        ├── 来源 / 发布日期 / 标题
+        ├── .reading-summary                 [summary_zh 有值时显示]
+        ├── .reading-body[lang=fr]            [content_fr]
+        ├── .reading-vocab（有词汇时）
+        │   └── .reading-vocab-list
+        │       └── .reading-vocab-item × N
+        │           ├── 词条 / 中文释义
+        │           ├── .vocab-example（可选）
+        │           ├── .vocab-translation（可选）
+        │           └── .reading-vocab-actions
+        │               ├── .reading-category
+        │               ├── .reading-level
+        │               ├── .reading-add-button
+        │               └── .reading-vocab-status[aria-live]
+        └── 来源链接（source_url 有值时）
+```
+
+- **DOM/数据责任：** `reading.html` 内联脚本（约 5.7K 字符），读取 URL 的 `id`，查询 `daily_readings` 中已发布文章；生成文章、词汇条目、类别/级别选择器和添加按钮。不存在独立 `reading.js`。
+- **交互责任：** 同一内联脚本中的 `addWordToLibrary`、`showLogin`；读取当前会话，检查个人 `vocabulary` 重复词，必要时插入词条，再写入 `vocabulary_category_links`。
+- **样式候选：** 页面加载 `style.css`、`theme.css`、`brand-ip.css`、`site-polish.css`、`ui-system.css`、`ai-assistant.css`、`card-surfaces.css`；尚未通过 computed style 确认各阅读元素唯一 CSS 负责人。
+- **异常/空状态：** 缺少 id、查询失败或文章不存在时，脚本在文章根容器输出不可用提示；无词汇时不创建词汇区；登录失效、类别未选、重复词、写入失败分别更新状态提示。
+- **架构判断：** 文章查询、模板、个人词库写入全部内嵌 HTML，责任定位不够集中。后续可评估抽取 `js/reading.js`，但本轮不移动代码，以免引入行为回归。
+
+#### `import.html` — 个人词汇导入
+
+```text
+import.html
+├── Header / 学习进度 / 主导航
+└── .import-container
+    ├── 手动新增卡片
+    │   └── #new-word / #new-meaning / #new-category / #new-level / #add-word-btn
+    ├── 文件导入卡片
+    │   └── #file-upload（.xlsx / .csv）
+    ├── 格式说明卡片
+    └── 导入历史卡片
+        └── .history-empty（静态初始空态；动态历史待核实）
+    └── #import-comic-overlay（vocabulary.js 按需创建）
+        └── .comic-feedback[role=dialog]
+            ├── .comic-feedback__icon
+            ├── .comic-feedback__close
+            ├── .comic-feedback__title
+            └── .comic-feedback__detail（有消息时）
+```
+
+- **认证责任：** HTML 内联 `requireImportLogin` 在页面加载时调用 `lexiqueAuth.getSession()`；无会话或异常时重定向 `auth.html?redirect=import.html`。
+- **导入/词库交互责任：** `js/vocabulary.js` 负责手动新增、重复检测、词汇写入、分类关联及词库相关渲染；文件解析和保存需继续逐函数核对。其 `showComicFeedback` 会动态创建全屏反馈层和 dialog。
+- **第三方依赖：** 页面加载 XLSX CDN；文件输入 accept 为 `.xlsx,.csv`。实际文件类型校验、大小限制及 CSV/XLSX 解析边界仍需单独验证。
+- **责任区分：** 内联脚本只做页面访问前的会话门禁，不等同于数据写入权限；最终安全边界必须由数据库 RLS/服务端校验保证。
+
+#### `study.html` — 学习任务设置
+
+```text
+study.html
+├── Header / 学习进度 / 主导航
+└── .study-container
+    └── .study-launch-panel
+        ├── 标题 / 说明 / 序号与标签
+        └── #study-setup
+            ├── #study-mode
+            ├── #study-focus
+            ├── #study-category
+            ├── #study-count
+            ├── #start-study-btn
+            └── #study-load-message
+```
+
+- **JS 责任：** `js/study.js` 在设置页读取四个控件值，形成 `sessionConfig`，写入 `sessionStorage.lexique_study_session`，然后跳转 `study-session.html`。
+- **状态：** 分类选项由学习词汇数据动态填充；加载、无可学习词汇和启动失败状态由同一脚本更新。
+- **重要边界：** 设置页和会话页共用同一个 706 行左右的 `study.js`，但前者负责配置/启动，后者负责会话状态机。当前是同文件内通过 `body.dataset.studyPage` 区分，不应误认为两页拥有完全相同的 DOM 或交互。
+
+#### `study-session.html` — 学习会话
+
+```text
+study-session.html
+├── .study-immersive-shell
+│   ├── .immersive-topbar（退出 / 品牌 / 会话标签）
+│   ├── #study-load-message
+│   └── #study-session
+│       ├── 会话进度 / 当前词汇级别与分类
+│       ├── #mode-flashcards
+│       │   ├── #study-card-front / #study-word / #reveal-answer-btn
+│       │   └── #study-card-back / #study-meaning / #flashcard-feedback
+│       ├── #mode-choice
+│       │   ├── #choice-target-word
+│       │   ├── #choice-options（JS 动态生成按钮）
+│       │   └── #choice-feedback
+│       ├── #mode-recall
+│       │   ├── #recall-meaning
+│       │   ├── #recall-answer-form / #study-answer / #check-answer-btn
+│       │   └── #recall-feedback / #recall-correct-answer
+│       ├── #mode-listening
+│       │   ├── #study-audio-btn / 音频提示、状态、来源
+│       │   ├── #listening-options（JS 动态生成按钮）
+│       │   └── #listening-feedback / 正确答案
+│       └── #study-rating（Again / Hard / Good / Easy）
+└── #study-complete
+    ├── 完成摘要 / 准确率 / 复习数 / 用时
+    └── #study-again-btn
+```
+
+- **JS 责任：** `js/study.js` 控制四种模式面板显隐、队列和当前词、选项生成、答案判断、音频准备/缓存/来源归属、熟练度评分、完成页和退出路由。
+- **状态与持久化：** 会话配置从 `sessionStorage.lexique_study_session` 读取；个人词汇和复习状态加载、评分保存及会话完成逻辑均在 `study.js`。词书训练通过配置中的 `collectionId` 区分，完成摘要明确提示词书专属会话不修改个人 Library。
+- **动态节点：** 选择题/听力选项由脚本创建 button 和内部 span；音频来源/许可链接由脚本创建；这些节点不在 HTML 初始结构中。
+- **事件：** 设置启动、答案揭示、听力播放、回忆表单提交、退出、再次学习、评分按钮和键盘快捷键均在 `study.js` 绑定。
+- **责任风险：** 一个脚本同时负责设置页与沉浸会话页；后续重构应先建立共享状态/数据层与两个页面控制器的边界，不要直接拆文件而未验证初始化顺序。
+
+#### `exam-collections.html` — 学习者词书目录与详情
+
+```text
+exam-collections.html
+├── Header / 主导航
+└── .exam-page
+    ├── .exam-hero（标题、介绍、标签、装饰插画）
+    ├── .exam-toolbar
+    │   ├── 词书数量
+    │   └── 级别筛选 / 类型筛选 / 搜索
+    ├── .exam-catalog-layout
+    │   ├── #exam-collection-grid
+    │   │   └── .exam-book-card × N（JS 生成）
+    │   │       ├── 类型 / 级别 / 标题 / 副标题 / 描述 / 出版社
+    │   │       └── 详情入口 / 开始训练入口
+    │   └── 侧栏学习路径说明 / 个人词库入口
+    ├── #exam-detail[hidden]
+    │   ├── 标题 / 描述 / 关闭按钮 / 词数
+    │   ├── 词汇搜索
+    │   ├── #exam-word-list
+    │   │   └── .exam-word-row × N（JS 生成）
+    │   └── 分页 / 状态
+    └── #exam-page-status
+```
+
+- **JS 责任：** `js/exam-collections.js` 负责多语言文案、公开词书读取、筛选、搜索、卡片模板、详情加载、词汇分页和登录后的整本词书训练。
+- **状态分支：** 目录加载中、读取失败、无已发布词书、筛选无结果；详情加载中、读取失败、词书无词汇、搜索无匹配；未登录训练重定向。
+- **数据边界：** 目录查询 `exam_collections` 中已发布词书；详情从 `exam_collection_words` 读取对应词书词汇。具体 RLS 与公开可读策略仍列入 P4。
+
+#### `admin-exam-collections.html` — 管理员词书创建与管理
+
+```text
+admin-exam-collections.html
+├── Header / 主导航
+└── .admin-page
+    ├── #admin-gate / #admin-status
+    └── #admin-workspace[hidden]
+        ├── #collection-home
+        │   ├── #choose-create
+        │   └── #choose-manage
+        ├── #collection-editor[hidden]
+        │   ├── 创建/编辑模式标签与标题
+        │   ├── #collection-form（词书元数据、发布状态）
+        │   ├── 词汇编辑器
+        │   │   ├── 手动添加 / CSV 文件导入
+        │   │   ├── 搜索 / 数量 / 分页
+        │   │   └── #book-vocab-editor
+        │   │       └── .vocab-editor-row × 当前页词汇（JS 生成）
+        │   │           └── 8 个字段输入 + 删除按钮
+        │   └── 保存 / 新建 / 返回 / 状态消息
+        └── #collection-manager[hidden]
+            └── #collection-list
+                └── .admin-book-row × N（JS 生成）
+                    └── 编辑 / 发布或撤回
+```
+
+- **JS 责任：** `js/admin-exam-collections.js` 负责管理员邮箱检查、工作区门禁、创建/管理/编辑模式切换、词书回填、CSV 解析、词汇分页和字段编辑、保存及发布状态切换。
+- **动态节点：** 词汇行每行含 French word、Chinese meaning、English meaning、French definition、Part of speech、Topic、French example、Example translation；管理列表每条有 Edit 与 Publish/Unpublish。
+- **状态分支：** Supabase 不可用、未授权、加载失败、空词书列表、空词汇列表、搜索无结果、CSV 无有效行、保存/发布失败或成功。
+- **重要发现：** 页面模式切换已由 `showMode` 控制，HTML 中三个工作区分别隐藏；词汇行由 JS 动态生成。此处是页面元素树必须包含的动态内容，不能只记录静态表单 ID。
+
+### 12.2 本轮责任矩阵增补
+
+| 页面元素/功能 | HTML/DOM 来源 | 行为/数据责任 | CSS 候选/待核实项 | 结论 |
+|---|---|---|---|---|
+| 阅读文章、摘要、词汇注释与加词控件 | `reading.html` 的 `#reading-article` | `reading.html` 内联脚本 | 全局样式栈；无专属 reading CSS | JS 责任已定位；建议后续评估抽离 |
+| 导入反馈弹层 | 初始不存在，`vocabulary.js` 动态创建 | `js/vocabulary.js` | `comic-feedback*` 对应样式需追踪 | 动态 DOM 已定位 |
+| 导入页认证门禁 | `import.html` 内联脚本 | `lexiqueAuth.getSession` | 无独立视觉组件 | 仅前端路由门禁，不构成 RLS |
+| 学习设置 | `study.html` 静态表单 | `js/study.js` | `study-enhancements.css` 等待 computed style 核实 | 与会话页共用脚本 |
+| 会话模式/选项/评分/完成 | `study-session.html` 静态容器 + JS 生成选项 | `js/study.js` | `study-enhancements.css`、`study-immersive.css` | 行为责任已定位，视觉唯一负责人未确认 |
+| 学习者词书卡片/词条 | 静态容器 + `js/exam-collections.js` 模板 | `js/exam-collections.js` | `exam-collections.css` | 动态状态已初步还原 |
+| 管理员词汇编辑行/词书列表 | 静态容器 + `js/admin-exam-collections.js` 模板 | `js/admin-exam-collections.js` | `admin-exam-collections.css` 与 `admin-reading.css` 可能交叉 | 动态节点已定位，CSS 唯一责任仍待审计 |
+
+### 12.3 本轮明确的架构问题与下一步
+
+1. `reading.html` 的业务查询、模板渲染和个人词库写入都在内联脚本中；应作为未来独立脚本抽离候选，但暂不改动。
+2. `import.html` 的认证门禁与 `vocabulary.js` 的导入功能分属不同层；应分别追踪会话门禁和数据写入授权，不把前端重定向视为安全控制。
+3. `study.js` 同时承担设置页和会话页；应进一步拆分“会话配置/加载数据/学习状态机/页面 DOM 控制器”的职责边界。
+4. `exam-collections.js` 和 `admin-exam-collections.js` 各自动态生成列表，后续应把加载、空态、错误态、分页和行模板纳入页面元素树及 CSS 责任矩阵。
+5. 本轮只完成源码静态追踪。**尚未完成**浏览器运行时 DOM 快照、computed styles、交互实测、移动端/主题回归、Supabase RLS 验证；不得将本节视为 P1 全部完成。
+
+### 12.4 本轮变更记录
+
+| 日期 | 变更编号 | 页面/元素 | 责任文件 | 变更内容 | 分支/PR/Commit | 验证 | 状态 |
+|---|---|---|---|---|---|---|---|
+| 2026-12-21 | P1-DOM-02 | 阅读、导入、学习设置/会话、学习者词书、管理员词书 | 6 个 HTML、4 个 JS | 补充逐页动态元素树、状态分支和行为责任定位 | `docs/p1-dynamic-dom-audit-20261221`（待 PR） | main 源码回读；未做浏览器验证 | 静态追踪已完成，P1 未完成 |
