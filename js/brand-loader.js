@@ -52,10 +52,55 @@
     { match: '/statistics.html', host: '.statistics-main', image: 'assets/mascot-happy.webp', alt: 'LEXIQUE mascot celebrating progress', message: 'Every word counts. Look how far you’ve come!' },
     { match: '/settings.html', host: '.main-content', image: 'assets/mascot-resting.webp', alt: 'LEXIQUE mascot resting', message: 'Make your learning space yours.' },
     { match: '/exam-collections.html', host: '.exam-page', image: 'assets/mascot-thinking.webp', alt: 'LEXIQUE mascot exploring exam collections', message: 'Choose your next challenge.' },
-    { match: '/index.html', host: '.main-content', image: 'assets/mascot-happy.webp', alt: 'LEXIQUE mascot smiling', message: 'Bonjour ! Let’s learn French.' }
   ];
-  const config = companionPages.find(item => pagePath.endsWith(item.match)) ||
-    (pagePath.endsWith('/') ? { host: '.main-content', image: 'assets/mascot-happy.webp', alt: 'LEXIQUE mascot smiling', message: 'Bonjour ! Let’s learn French.' } : null);
+  const isHomePage = pagePath.endsWith('/index.html') || pagePath.endsWith('/');
+  if (isHomePage && !document.querySelector('.lx-floating-mascot')) {
+    const dock = document.createElement('div');
+    dock.className = 'lx-floating-mascot';
+
+    const toggle = document.createElement('button');
+    toggle.className = 'lx-floating-mascot-button';
+    toggle.type = 'button';
+    toggle.setAttribute('aria-label', 'Open mascot greeting');
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.setAttribute('aria-controls', 'lx-mascot-greeting');
+
+    const dog = document.createElement('img');
+    dog.src = new URL('assets/mascot-happy.webp', document.baseURI).href;
+    dog.alt = '';
+    dog.decoding = 'async';
+    dog.loading = 'eager';
+    toggle.appendChild(dog);
+
+    const bubble = document.createElement('div');
+    bubble.className = 'lx-floating-greeting';
+    bubble.id = 'lx-mascot-greeting';
+    bubble.hidden = true;
+    bubble.setAttribute('role', 'status');
+    bubble.textContent = 'Bonjour ! Let’s learn French. 🐾';
+
+    function setGreetingOpen(open) {
+      bubble.hidden = !open;
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? 'Close mascot greeting' : 'Open mascot greeting');
+      dock.classList.toggle('is-open', open);
+    }
+    toggle.addEventListener('click', function () {
+      setGreetingOpen(bubble.hidden);
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') setGreetingOpen(false);
+    });
+    document.addEventListener('click', function (event) {
+      if (!dock.contains(event.target)) setGreetingOpen(false);
+    });
+
+    dock.appendChild(bubble);
+    dock.appendChild(toggle);
+    document.body.appendChild(dock);
+  }
+
+  const config = companionPages.find(item => pagePath.endsWith(item.match));
 
   if (config && !document.querySelector('.lx-mascot-companion')) {
     const host = document.querySelector(config.host);
