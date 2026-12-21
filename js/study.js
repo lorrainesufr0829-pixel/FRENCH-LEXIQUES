@@ -111,7 +111,7 @@
                     ? fetchAllCollectionWords(sessionConfig.collectionId)
                     : getVocabulary(),
                 collectionMode
-                    ? Promise.resolve({})
+                    ? getExamCollectionReviewStates(sessionConfig.collectionId).then(data => ({ data })).catch(error => ({ error }))
                     : getStudyReviewStates().then(data => ({ data })).catch(error => ({ error }))
             ]);
 
@@ -140,7 +140,10 @@
             }
             if (loadMessage && scheduleReady) {
                 const due = vocabulary.filter(isDue).length;
-                loadMessage.textContent = vocabulary.length + " words available · " + due + " due for review";
+                const fresh = vocabulary.filter(isNew).length;
+                loadMessage.textContent = sessionConfig?.collectionId
+                    ? vocabulary.length + " words in this book · " + due + " due for review · " + fresh + " new"
+                    : vocabulary.length + " words available · " + due + " due for review";
             } else if (loadMessage && !sessionConfig?.collectionId && !loadMessage.textContent.startsWith("Vocabulary loaded")) {
                 loadMessage.textContent = vocabulary.length + " words available";
             }
@@ -218,8 +221,29 @@
             return;
         }
 
-        const amount = sessionConfig.count === "all" ? filtered.length : Number(sessionConfig.count || 20);
-        queue = shuffle(filtered).slice(0, amount).map(word => ({ word, retries: 0 }));
+        if (collectionMode) {
+            // A book is a long-term learning pool, not one giant session.
+            // Review every due item first, then introduce at most 20 unseen words
+            // in the book's stable order. Words not yet due stay out of today's queue.
+            const dueWords = filtered.filter(word => !isNew(word) && isDue(word))
+                .sort((a, b) => new Date(getSchedule(a)?.due_at || 0) - new Date(getSchedule(b)?.due_at || 0));
+            const newWords = filtered.filter(isNew)
+                .sort((a, b) => Number(a.sort_order || 0) - Number(b.sort_order || 0));
+            const dailyNewLimit = Math.max(1, Math.min(20, Number(sessionConfig.newWordsPerSession || 20)));
+            const selected = [...dueWords, ...newWords.slice(0, dailyNewLimit)];
+            if (!selected.length) {
+                if (loadMessage) {
+                    loadMessage.hidden = false;
+                    loadMessage.textContent = "本词书目前没有到期复习词汇或待学新词。请按计划稍后回来复习。";
+                }
+                return;
+            }
+            queue = selected.map(word => ({ word, retries: 0 }));
+            sessionConfig.sessionBreakdown = { due: dueWords.length, fresh: Math.min(newWords.length, dailyNewLimit), remainingNew: Math.max(0, newWords.length - dailyNewLimit) };
+        } else {
+            const amount = sessionConfig.count === "all" ? filtered.length : Number(sessionConfig.count || 20);
+            queue = shuffle(filtered).slice(0, amount).map(word => ({ word, retries: 0 }));
+        }
         sessionTotal = queue.length;
         completedCount = 0;
         answerCount = 0;
@@ -635,7 +659,14 @@
         renderCard();
 
         try {
-            if (!sessionConfig?.collectionId) {
+            if (sessionConfig?.collectionId) {
+                if (scheduleReady) {
+                    const state = await saveExamCollectionReview(sessionConfig.collectionId, reviewed, rating);
+                    reviewStates[reviewed.id] = state;
+                } else {
+                    throw new Error("BOOK_REVIEW_TABLE_MISSING");
+                }
+            } else {
                 if (scheduleReady) {
                     const state = await saveSpacedRepetitionReview(reviewed, rating);
                     reviewStates[reviewed.id] = state;
@@ -651,7 +682,9 @@
             console.error("Unable to save study review:", error);
             const message = error.message === "STUDY_REVIEW_TABLE_MISSING"
                 ? "Run the Supabase migration before using long-term review scheduling."
-                : "Could not save this review. Check your connection and try again.";
+                : error.message === "BOOK_REVIEW_TABLE_MISSING"
+                    ? "词书复习数据库尚未启用，请先执行词书 SM-2 迁移。"
+                    : "Could not save this review. Check your connection and try again.";
             const feedbackId = getMode() === "flashcards" ? "flashcard-feedback" : getMode() === "recall" ? "recall-feedback" : getMode() === "listening" ? "listening-feedback" : "choice-feedback";
             const feedback = $(feedbackId);
             if (feedback) {
@@ -672,7 +705,7 @@
         $("study-complete-summary").textContent =
             "Ratings: " + ratings.map(key => ratingLabels[key] + " " + sessionRatings[key]).join(" · ") +
             (sessionConfig?.collectionId
-                ? ". This was a book-only session; your personal Library was not changed."
+                ? ". 词书复习计划已独立保存，个人词库不受影响。"
                 : (scheduleReady ? ". Your next reviews have been scheduled." : ". Run the database migration to save review schedules."));
         $("study-result-accuracy").textContent = accuracy === null ? "—" : accuracy + "%";
         $("study-result-reviewed").textContent = total;
