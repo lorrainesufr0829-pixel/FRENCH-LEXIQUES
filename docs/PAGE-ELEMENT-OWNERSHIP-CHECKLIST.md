@@ -6,19 +6,19 @@
 
 - 审计基线：GitHub `main`，本轮读取的 17 个 HTML 页面。
 - 本文档当前位于 `main`；PR #12 建立初版，PR #14 补齐动态 DOM 静态追踪。
-- 当前阶段：**P0 静态页面结构初盘完成；P1 动态 DOM/源码责任追踪已覆盖主要页面，但仍需逐项核验；P2 CSS/JS 唯一责任源、P3 冲突图、P4 数据权限图尚未完成。**
-- 本文档记录的后续 PR #15–#21 已对 CSS 与 HTML 资源引用做小批次整理；浏览器运行时和线上视觉验收仍未完成。
+- 当前阶段：**P0 静态页面结构初盘完成；P1 主要动态 DOM/认证回跳/学习会话路径已追踪；P2 CSS/JS 唯一责任源仍未完成；P3 已完成共享 CSS selector/property 静态冲突初图；P4 已完成 14 张 public 表的 RLS/ACL/Edge Function 静态权限基线。浏览器视觉、交互、缓存和真实身份权限回归仍未完成。**
+- 本文档记录的 PR #15–#38 已对 CSS、页面资源抽离、认证回跳和缓存版本做多批次整理；浏览器运行时和线上视觉验收仍未完成。
 - 静态读取可确认 HTML 中的 ID、class、标题和资源引用；不能单独证明运行时 DOM、条件渲染、权限控制、Supabase 数据行为或浏览器最终样式。
 - 页面元素列表中，已从 HTML 提取的节点为“静态结构已盘点”；由 JS 注入、列表循环、条件显示的内容必须继续追踪对应 JS，不能仅凭空容器认定其完整结构。
 
 ### 状态标记
 
 - [x] 已完成静态 HTML 结构初盘
-- [ ] 已追踪动态 DOM / 模板 / 事件绑定
+- [~] 已追踪主要动态 DOM / 模板 / 事件绑定；仍有未覆盖状态分支
 - [ ] 已确认 CSS 唯一主要责任源
 - [ ] 已确认 JS 数据与交互责任源
-- [ ] 已审计 CSS 重复选择器、特异性、加载顺序和覆盖关系
-- [ ] 已核实 Supabase 表、RLS、角色与数据流
+- [~] 已完成共享 CSS selector/property、specificity 初筛与 17 页 CSS 加载顺序；computed styles 待验收
+- [~] 已核实 14 张 public 表、RLS、ACL、函数执行权限和主要 Edge Functions；真实角色数据流待验收
 - [ ] 已完成桌面浏览器视觉回归
 - [ ] 已完成移动端视觉回归
 - [ ] 已完成主题与强调色回归
@@ -28,10 +28,10 @@
 
 | 编号 | 架构资料 | 必须回答的问题 | 状态 |
 |---|---|---|---|
-| A | 页面导航树 | 页面之间真实的 href、跳转条件、认证重定向是什么？ | [ ] 待核实全量链接与脚本跳转 |
-| B | 页面元素树 | 每页有哪些结构区、组件、状态、动态内容？ | [x] 静态初盘；[ ] 动态补全 |
-| C | CSS/JS 责任矩阵 | 每个元素的唯一主要样式负责人、行为负责人、数据负责人是谁？ | [ ] 待逐项确认 |
-| D | 样式冲突与覆盖图 | 哪些规则重复、被覆盖、依赖特异性/加载顺序/!important？ | [ ] 待逐项审计 |
+| A | 页面导航树 | 页面之间真实的 href、跳转条件、认证重定向是什么？ | [~] 静态 href + 认证回跳/学习会话主要动态路径已核对；剩余脚本导航待补全 |
+| B | 页面元素树 | 每页有哪些结构区、组件、状态、动态内容？ | [~] 17 页静态初盘；认证/设置/管理员/学习流程主要动态节点已补充 |
+| C | CSS/JS 责任矩阵 | 每个元素的唯一主要样式负责人、行为负责人、数据负责人是谁？ | [~] 已明确部分页面专属资源责任；全站每元素唯一负责人仍待逐项确认 |
+| D | 样式冲突与覆盖图 | 哪些规则重复、被覆盖、依赖特异性/加载顺序/!important？ | [~] 六份共享 CSS 已有静态冲突图；全站 page-specific CSS 和 computed styles 待补全 |
 | E | 权限与数据关系图 | 元素读取/写入哪些数据，受何种认证、角色和 RLS 保护？ | [~] 已回读 14 张 public 表的 RLS/策略及 3 个 Edge Functions；页面调用链与角色回归待完成 |
 
 ## 2. 页面导航树（静态链接初盘）
@@ -1060,7 +1060,7 @@ admin-ai-access.html
 
 ### 17.1 公共 CSS 重复选择器初筛
 
-对以下 6 个共享 CSS 文件进行了源码级 selector 初筛：`style.css`、`theme.css`、`site-polish.css`、`ui-system.css`、`card-surfaces.css`、`brand-ip.css`。初筛共提取约 649 个 selector 组，其中 155 个 selector 在两个或更多文件中重复出现。
+对以下 6 个共享 CSS 文件进行了源码级 selector 初筛：`style.css`、`theme.css`、`site-polish.css`、`ui-system.css`、`card-surfaces.css`、`brand-ip.css`。本节原先的正则初筛统计已由第 19 节的上下文保留解析器结果取代；最新统计为 2,606 个 rule block、255 个跨文件重复 selector、890 个跨文件 selector-property 重复声明。
 
 以下是重复较多、值得优先做声明级 cascade 审计的选择器（此处只代表跨文件重复定义，不等于每一条都是冲突）：
 
@@ -1079,7 +1079,7 @@ admin-ai-access.html
 ### 17.2 初步级联判断与限制
 
 - 六个共享文件中，`theme.css` 包含较多高优先级兼容声明；`card-surfaces.css` 对边框/阴影使用 `!important` 作为统一表面约束；`ui-system.css` 又提供一套全局组件样式。三者之间的职责边界仍不够清晰。
-- selector 初筛没有解析完整 CSS AST，也没有在浏览器中读取 computed styles；同名 selector 可能处于不同媒体查询、主题选择器或组件上下文中，因此不能仅凭重复计数直接删除。
+- 静态解析器保留了 `@media` 等 at-rule 上下文，并对简单 selector 计算 specificity；它不是完整 CSS AST，也没有在浏览器中读取 computed styles。复杂函数伪类 specificity 仍需进一步核验。
 - 下一步必须对重点选择器记录：来源文件、所在媒体查询/主题上下文、specificity、声明属性、加载顺序、`!important`、运行时 DOM class 和实际 computed value。优先从公共 Header、导航、学习进度、按钮、词卡、每日内容卡片开始。
 - 不在本轮直接批量删除重复规则；先确定唯一责任源，再分小批次 PR 调整。
 
@@ -1093,7 +1093,7 @@ admin-ai-access.html
 | `js/auth-nav.js` | 带 query 与无 query 并存 | 多个学习/管理页面 | 核对是否存在需要单独缓存的版本 |
 | `css/site-polish.css` | 多数页面带 `20261206-lake-goose2`，部分管理页无 query | 全站公共样式 | 确认是否会导致管理页继续使用旧缓存 |
 
-**初筛状态：** 重复 selector 与版本差异已经定位；唯一责任源、声明级冲突图和浏览器 computed styles 仍未完成。
+**初筛状态：** selector/property 重叠和资源版本差异已定位；共享资源跨页面 query 参数已由 PR #34/#38 统一；唯一责任源、全站 page-specific 冲突图和浏览器 computed styles 仍未完成。
 
 
 ## 18. 全站共享静态资源缓存版本统一（PR #34）
@@ -1147,7 +1147,7 @@ admin-ai-access.html
 - 255 个 selector 在多个文件中重复出现。
 - 890 个 selector-property 组合在多个文件中重复声明；其中仍需结合页面 DOM 和加载顺序区分有效覆盖与上下文隔离。
 - 源码文本中 `theme.css` 出现 547 次 `!important`；其他五份文件分别为：`style.css` 11、`site-polish.css` 4、`ui-system.css` 27、`card-surfaces.css` 4、`brand-ip.css` 16。
-- 上述是正则初筛，不是 CSS AST 解析结果；媒体查询、主题上下文、嵌套伪类与 selector specificity 尚未完整展开。
+- 上述由保留 at-rule 上下文的静态解析器生成，不是完整 CSS AST；媒体查询已保留，复杂嵌套伪类 specificity 和运行时 DOM 匹配仍需确认。
 
 ### 19.2 首页实际 CSS 加载顺序
 
@@ -1195,12 +1195,12 @@ admin-ai-access.html
 ### 19.5 下一轮精确冲突审计任务
 
 - [ ] 对上述 10 组 selector 做 CSS AST 解析，按 media query、theme selector、pseudo state 分组。
-- [ ] 为每条声明计算 specificity、source order、是否 `!important`，生成可追溯的冲突表。
+- [~] 已对简单 selector 计算 specificity，并记录来源文件、at-rule 上下文和 `!important`；仍需完善复杂 selector specificity 与逐页 source order。
 - [ ] 结合每页真实 DOM class，排除没有被页面使用的 selector。
 - [ ] 在浏览器中对 Header、导航、按钮、学习闪卡、每日精选卡片、设置侧栏读取 computed styles。
 - [ ] 完成桌面/移动端、亮/暗主题、四种强调色的回归后，再按唯一责任目标分批移除旧声明。
 
-**验收边界：** 当前已完成跨文件重复与属性重叠的静态初筛；尚未证明 137 组属性重叠全部构成真实级联冲突，也未完成浏览器 computed styles 验收。
+**验收边界：** 当前已完成跨文件重复与属性重叠的静态初筛；尚未证明 890 个 selector-property 重复声明全部构成真实级联冲突，也未完成浏览器 computed styles 验收。
 
 
 ## 20. 动态认证回跳与学习路径（PR #36）
@@ -1327,7 +1327,7 @@ auth.html
 - [x] PR #34 已统一 settings.js、auth-nav.js、brand-loader.js、brand-ip.css、site-polish.css。
 - [x] PR #37 已统一 supabase.js 的 16 页缓存参数。
 - [x] PR #38 将本节剩余五组资源差异统一到各自最新文件提交。
-- [ ] 仍需对 47 个资源逐一核对版本参数是否与最新文件提交一致；本节优先处理的是跨页面出现不同 query 的共享资源。
+- [~] 47 个资源路径已完成跨页面 query 一致性核验；尚未逐一核对全部 47 个资源是否都已使用最新提交对应的 query 参数。
 - [ ] 仍需浏览器 Network 面板确认部署后实际下载的资源版本。
 
 **验收边界：** CSS 加载顺序与 query 参数来自 HTML 源码；没有读取浏览器 CSSOM、computed styles 或缓存命中状态。
