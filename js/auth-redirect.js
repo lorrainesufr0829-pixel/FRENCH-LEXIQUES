@@ -1,5 +1,6 @@
 (() => {
   "use strict";
+  const STORAGE_KEY = "lexique_auth_return_destination";
   const allowedPages = new Set([
     "index.html", "library.html", "study.html", "reading.html",
     "import.html", "statistics.html", "settings.html", "exam-collections.html",
@@ -21,5 +22,29 @@
     }
   }
 
-  window.lexiqueAuthRedirect = Object.freeze({ resolve });
+  function remember(requested) {
+    try {
+      const destination = resolve(requested);
+      if (destination === "index.html" && requested !== "index.html") {
+        localStorage.removeItem(STORAGE_KEY);
+      } else {
+        localStorage.setItem(STORAGE_KEY, destination);
+      }
+    } catch (_) {}
+  }
+
+  function consume(requested) {
+    let remembered = null;
+    try {
+      remembered = localStorage.getItem(STORAGE_KEY);
+      localStorage.removeItem(STORAGE_KEY);
+    } catch (_) {}
+    return resolve(requested || remembered);
+  }
+
+  function clearRemembered() {
+    try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+  }
+
+  window.lexiqueAuthRedirect = Object.freeze({ resolve, remember, consume, clearRemembered });
 })();
