@@ -72,7 +72,7 @@ window.lexiqueAuth = {
         return await supabaseClient.auth.resetPasswordForEmail(
             email.trim(),
             {
-                redirectTo: window.location.origin
+                redirectTo: "https://lorrainesufr0829-pixel.github.io/FRENCH-LEXIQUES/auth-callback.html"
             }
         );
     },

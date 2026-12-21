@@ -2,3 +2,12 @@
     .callback-panel p { line-height: 1.65; }
     .callback-link { display: inline-block; margin-top: 14px; color: var(--lexique-accent, #1d8f5a); }
     @media (max-width: 560px) { .callback-panel { margin: 32px 16px; padding: 24px; } }
+
+.recovery-form { display: grid; gap: 10px; margin-top: 22px; }
+.recovery-form[hidden] { display: none; }
+.recovery-form label { font-weight: 650; color: var(--lexique-text, #26352d); }
+.recovery-form input { width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid var(--lexique-border, #cbd5ce); border-radius: 9px; background: var(--lexique-surface, #fff); color: var(--lexique-text, #26352d); font: inherit; }
+.recovery-form input:focus-visible { outline: 3px solid color-mix(in srgb, var(--lexique-accent, #286b5b) 28%, transparent); outline-offset: 2px; }
+.recovery-form button { min-height: 46px; margin-top: 6px; cursor: pointer; }
+.recovery-form button:disabled { opacity: .65; cursor: wait; }
+#recovery-message { margin: 4px 0 0; }
