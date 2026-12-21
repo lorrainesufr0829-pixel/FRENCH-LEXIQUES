@@ -1,6 +1,6 @@
 /* LEXIQUE — Exam Collections */
 .exam-page{width:min(100% - 48px,1160px);margin:0 auto;padding:38px 0 76px}
-.exam-hero{display:grid;grid-template-columns:1.35fr .65fr;gap:28px;align-items:center;min-height:300px;padding:38px 44px;border-radius:22px;background:var(--lexique-surface);box-shadow:var(--lexique-shadow);overflow:hidden}
+.exam-hero{display:grid;grid-template-columns:1.35fr .65fr;gap:28px;align-items:center;min-height:300px;padding:38px 44px;background:var(--lexique-surface);box-shadow:var(--lexique-shadow)}
 .exam-eyebrow{margin:0 0 10px;color:var(--lexique-accent);font-size:10px;font-weight:800;letter-spacing:.18em}
 .exam-hero h2{margin:0;font-size:clamp(36px,5vw,58px);line-height:.98;letter-spacing:.045em}
 .exam-hero h2 span{color:var(--lexique-accent)}
@@ -19,7 +19,7 @@
 .exam-filters label{display:flex;flex-direction:column;gap:7px;min-width:0}
 .exam-filters label span{font-size:11px;font-weight:750;color:var(--lexique-muted);letter-spacing:.05em}
 .exam-filters select,.exam-filters input,.exam-word-toolbar input{width:100%;height:44px;padding:0 13px;border:1px solid var(--lexique-border);border-radius:9px;background:var(--lexique-page);color:var(--lexique-text);font:inherit;font-size:13px}
-.exam-catalog-layout{display:grid;grid-template-columns:minmax(0,1fr) 265px;gap:24px;align-items:start}
+.exam-catalog-layout{display:grid;grid-template-columns:minmax(0,1fr) 265px;align-items:start}
 .exam-collection-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .exam-book-card{display:flex;flex-direction:column;min-height:250px;padding:20px;border-radius:15px;background:var(--lexique-surface);transition:transform .2s ease}
 .exam-book-card:hover{transform:translateY(-3px)}
@@ -59,7 +59,7 @@
 .exam-add-word{padding:10px 13px;background:var(--lexique-accent);color:#fff;white-space:nowrap}
 .exam-add-word:disabled{opacity:.55;cursor:default;transform:none}
 .exam-page-status{min-height:20px;margin:16px 0 0;color:var(--lexique-muted);font-size:13px}
-@media(max-width:850px){.exam-catalog-layout{grid-template-columns:1fr}.exam-path-aside{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}.exam-path-aside .exam-eyebrow,.exam-path-aside h3,.exam-path-aside>p,.exam-library-link{grid-column:1/-1}.exam-level-guide{grid-template-columns:repeat(3,1fr);gap:10px}.exam-level-guide div{border-bottom:0}}
+@media(max-width:850px){.exam-path-aside{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}.exam-path-aside .exam-eyebrow,.exam-path-aside h3,.exam-path-aside>p,.exam-library-link{grid-column:1/-1}.exam-level-guide{grid-template-columns:repeat(3,1fr);gap:10px}.exam-level-guide div{border-bottom:0}}
 @media(max-width:650px){.exam-page{width:min(100% - 30px,1160px);padding-top:24px}.exam-hero{grid-template-columns:1fr;padding:25px;gap:18px}.exam-hero-art{min-height:155px}.exam-art-big{font-size:110px}.exam-toolbar-heading{align-items:start;flex-direction:column}.exam-filters{grid-template-columns:1fr}.exam-collection-grid{grid-template-columns:1fr}.exam-path-aside{display:block}.exam-level-guide{grid-template-columns:1fr}.exam-level-guide div{border-bottom:1px solid var(--lexique-border)}.exam-detail{padding:19px}.exam-detail-heading{flex-direction:column}.exam-word-row{grid-template-columns:1fr}.exam-add-word{justify-self:start}.exam-word-toolbar{align-items:stretch;flex-direction:column}.exam-word-toolbar input{max-width:none}}
 @media(prefers-reduced-motion:reduce){.exam-book-card,.exam-book-actions button,.exam-add-word{transition:none}}
 
