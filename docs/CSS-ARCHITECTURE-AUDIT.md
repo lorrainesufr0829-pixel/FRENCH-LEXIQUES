@@ -766,3 +766,67 @@ admin-exam-collections.html 虽然同时加载 admin-reading.css 和 admin-exam-
 - 仅针对每日精选词汇卡片及其内部控件；每日阅读/听力卡片不在本轮颜色重设范围内。
 - 未修改词汇数据、AI 每日精选逻辑、发音逻辑、加入词库逻辑、个人复习算法或 Supabase。
 - 视觉渲染仍需浏览器预览确认；静态代码验证不能替代截图/计算样式验收。
+
+
+## 28. 公共 Header / 导航 / 学习进度强调色修复（桌面优先）
+
+本轮依据 GitHub main 的 17 个 HTML 页面重新核对页面链接和资源引用，并在独立分支 `fix/shared-shell-accent-desktop` 修改公共组件样式。PR #7： https://github.com/lorrainesufr0829-pixel/FRENCH-LEXIQUES/pull/7 。该 PR 当前为 Draft、可合并但尚未合并；不代表 GitHub Pages 已更新。
+
+### 28.1 本轮网页树与影响范围
+
+```text
+LEXIQUE
+├── 主学习系统
+│   ├── index.html                 [Header / Progress / Navigation]
+│   ├── library.html               [公共 Header / Progress / Navigation]
+│   ├── study.html                 [公共 Header / Progress / Navigation]
+│   ├── study-session.html         [公共 Header / Progress / Navigation]
+│   ├── exam-collections.html      [公共 Header / Progress / Navigation]
+│   ├── import.html                [公共 Header / Progress / Navigation]
+│   ├── statistics.html            [公共 Header / Progress / Navigation]
+│   ├── settings.html              [公共 Header / Progress / Navigation]
+│   └── reading.html               [共享 UI stylesheet；页面导航结构不同]
+├── 用户认证
+│   ├── auth.html                 [共享 UI stylesheet]
+│   └── auth-callback.html        [共享 UI stylesheet]
+├── 欢迎页
+│   └── welcome.html              [独立 landing.css；不受本轮影响]
+└── 管理平台
+    ├── admin.html                [共享 UI stylesheet]
+    ├── admin-exam-collections.html
+    ├── admin-reading.html
+    ├── admin-changelog.html
+    └── admin-ai-access.html
+```
+
+### 28.2 页面跳转关系更新
+
+- 主学习系统八个页面继续通过共同主导航互相跳转；本轮没有改动任何 HTML 内容链接或业务跳转。
+- `study-session.html` 仍通过返回学习入口回到 `study.html`。
+- 管理后台仍由 `admin.html` 进入各后台专属页面；本轮只刷新共享 CSS 的缓存版本，不更改管理权限或导航结构。
+- `reading.html` 仍是独立阅读入口，不因本轮 CSS 版本统一而改变认证行为。
+
+### 28.3 CSS / JS 依赖关系更新
+
+- `css/ui-system.css` 继续承担共享 masthead、学习进度、主导航及通用组件的呈现职责。
+- 本轮将 `.progress-item strong` 的文字色从固定 `--lx-forest` 改为运行时 `--lexique-accent`。
+- 主导航 active / hover 文字与 underline 从固定 `--lx-forest` / `--lx-lake` 改为 `--lexique-accent`。
+- dark 模式导航 active / hover 使用 accent 与浅色混合，保留可读性。
+- Header 的品牌渐变、Logo、五福 IP 与装饰金色仍保持品牌固定色；没有把品牌资产强制染成用户强调色。
+- 16 个引用 `ui-system.css` 的 HTML 页面统一使用缓存参数 `20261221-shell-accent1`。
+- 未修改 `settings.js`、`theme.css`、`site-polish.css` 或任何业务 JS；运行时偏好与数据依赖不变。
+
+### 28.4 权限与数据关系更新
+
+本轮只修改 presentation CSS 和 stylesheet cache references：
+- 不修改 Supabase schema / RLS / Edge Functions。
+- 不修改认证、管理员校验、访问口令或用户角色。
+- 不修改词汇、学习记录、统计数据、每日精选生成和个人复习算法。
+
+### 28.5 静态验证与未完成验证
+
+- 在修复分支重新读取 16 个 HTML 文件，确认它们均加载 `ui-system.css?v=20261221-shell-accent1`。
+- 重新读取 CSS，确认进度数字、导航 active / hover 与 underline 已使用 `--lexique-accent)，旧的固定绿色进度数字声明不存在。
+- PR #7 当前 Draft、open、mergeable；未合并、未部署。
+- 尚未进行浏览器 computed-style / screenshot 回归，不能声称视觉效果已在生产环境验证。
+- 后续验收以桌面端为主，集中检查 light/dark × 四种 accent；移动端只做布局溢出、导航滚动和触控目标快速回归。
