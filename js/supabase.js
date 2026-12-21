@@ -28,6 +28,13 @@ window.LEXIQUE_SUPABASE_KEY = SUPABASE_KEY;
 // Authentication Helpers
 // =====================================
 
+function getAuthCallbackUrl() {
+    const callback = new URL("auth-callback.html", window.location.href);
+    const redirect = new URLSearchParams(window.location.search).get("redirect");
+    if (redirect) callback.searchParams.set("redirect", redirect);
+    return callback.toString();
+}
+
 window.lexiqueAuth = {
     async getSession() {
         return await supabaseClient.auth.getSession();
@@ -42,7 +49,7 @@ window.lexiqueAuth = {
             email: email.trim(),
             password,
             options: {
-                emailRedirectTo: "https://lorrainesufr0829-pixel.github.io/FRENCH-LEXIQUES/auth-callback.html"
+                emailRedirectTo: getAuthCallbackUrl()
             }
         });
     },
