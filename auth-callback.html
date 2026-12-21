@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="css/brand-ip.css?v=20261218-no-transition1">
   <link rel="stylesheet" href="css/site-polish.css?v=20261206-lake-goose2">
   <link rel="stylesheet" href="css/ui-system.css?v=20261221-shell-accent1">
-  <link rel="stylesheet" href="css/auth-callback.css?v=20261221-callback-split1">
+  <link rel="stylesheet" href="css/auth-callback.css?v=20261221-password-recovery1">
   <link rel="stylesheet" href="css/card-surfaces.css?v=20261221-borderless1">
 </head>
 <body>
@@ -21,11 +21,19 @@
   <main class="callback-panel" aria-live="polite">
     <h2 id="callback-title">Confirming your email…</h2>
     <p id="callback-message">Please keep this page open while we verify your email address.</p>
+    <form id="recovery-form" class="recovery-form" hidden>
+      <label for="recovery-password">New password</label>
+      <input id="recovery-password" type="password" minlength="6" autocomplete="new-password" required>
+      <label for="recovery-password-confirm">Confirm new password</label>
+      <input id="recovery-password-confirm" type="password" minlength="6" autocomplete="new-password" required>
+      <button id="recovery-submit" class="primary-button" type="submit">Update password</button>
+      <p id="recovery-message" role="status" aria-live="polite"></p>
+    </form>
     <a id="callback-link" class="callback-link" href="auth.html" hidden>Return to sign in</a>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/supabase.js"></script>
   <script src="js/auth-redirect.js?v=20261221-safe-redirect1"></script>
-  <script src="js/auth-callback.js?v=20261221-safe-redirect1"></script>
+  <script src="js/auth-callback.js?v=20261221-password-recovery1"></script>
 </body>
 </html>
