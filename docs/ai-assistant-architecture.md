@@ -6,6 +6,7 @@
 - The AI assistant is embedded as a floating paw/mascot launcher with a right-hand desktop sidebar and a full-screen mobile panel.
 - Opening the AI assistant requires a second, shared AI access password. This grants AI access only; it does not create another user account.
 - The AI session is bound to the authenticated Supabase user ID and expires after seven days. Rotating the shared password invalidates prior AI sessions.
+- Target authorization contract: AI access administration requires both a verified Supabase Auth JWT for the configured administrator email and the separate server-side management token. PR #41 updates the canonical function source; this contract is not active in production until the Edge Function is deployed.
 
 ## Data access
 - The AI gateway validates the user's Supabase access token through Supabase Auth.

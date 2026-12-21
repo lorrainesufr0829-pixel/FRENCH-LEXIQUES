@@ -878,7 +878,7 @@ admin-ai-access.html
 ```
 
 - **责任：** `js/admin-ai-access.js` 负责状态检查、保存口令等动作；请求发送至 `lexique-ai-trial` Edge Function，使用 `x-studio-action`、`x-studio-admin-token` 等请求头。
-- **安全边界：** 前端输入的管理员服务口令不是安全存储位置；必须继续核对 Edge Function 校验、Secrets、日志脱敏与 RLS/服务端权限。本轮只确认浏览器请求路径，不对后端授权充分性作结论。
+- **安全边界：** 前端输入的管理员服务口令只用于请求时传输；PR #41 将请求同时携带 Supabase 用户 JWT 与独立服务口令，Edge Function 后端同时验证 JWT 用户邮箱和服务端 Secret。当前已修改仓库源码，尚待合并和部署，生产函数在部署前仍是旧的 Secret-only 授权。
 
 ### 13.2 跨页面动态组件责任
 
@@ -1040,7 +1040,7 @@ admin-ai-access.html
 
 - `daily-featured-word`：部署状态 ACTIVE，`verify_jwt=false`。函数使用 service_role 读取/写入 `daily_words`，当天已有记录时返回缓存，否则请求模型生成并保存。公开入口的 CORS 白名单不是认证边界；当前代码通过“每日缓存”控制常规重复生成，但并发首次请求的重复生成保护仍需压测/审计。
 - `lexique-ai-trial`：部署状态 ACTIVE，`verify_jwt=false`。普通学习者的请求由函数自行调用 Supabase Auth 验证用户，并校验绑定 user id、过期时间与 token_version 的 HMAC 会话令牌；个人学习数据读取使用用户 JWT，而不是 service_role。
-- `lexique-ai-trial` 管理动作（`admin-status`、`set-password`、`tags`、`skill-source`）当前由 `x-studio-admin-token` 与服务端 Secret 比对授权；`admin-ai-access.js` 页面另有管理员邮箱门禁，但请求没有携带 Supabase Authorization JWT。因此管理 API 的实际授权依赖服务端 Secret，而不是双重验证的管理员用户身份。应作为单独安全设计决策评估，不在本次页面资源抽离 PR 中擅自改变。
+- `lexique-ai-trial` 管理动作（`admin-status`、`set-password`、`tags`、`skill-source`）在 PR #41 合并前仍只比对 `x-studio-admin-token` 与服务端 Secret；PR #41 的源码改为同时验证 Supabase 用户 JWT、管理员邮箱和服务端 Secret。该函数尚未部署新版本，生产授权状态仍以已部署版本为准。
 - `lexique_ai_consume_rate_limit` 是 public schema 下的 SECURITY DEFINER 函数；其 search_path 已固定，实时权限核对确认 anon/authenticated 无 EXECUTE，只有 service_role 可执行。
 - `french-pronunciation`：部署状态 ACTIVE，`verify_jwt=true`；函数内部业务权限与调用页面仍需纳入后续完整数据流审计。
 
@@ -1368,3 +1368,48 @@ RLS 属性回读：
 两条序列当前 ACL 均为 `rwU` 授予 anon/authenticated/service_role。AI 访问尝试表本身仅 service_role 有表权限；分类表是公开读取、无客户端写策略。因此 anon/authenticated 对上述序列的权限没有明显业务必要性，建议与表 ACL/default ACL 一起收窄。
 
 **权限修复仍未执行：** 当前只读取了实时 schema、RLS flags、FK、ACL 和 sequence privilege；未对生产执行任何权限变更。
+
+
+## 23. AI 管理接口双重身份校验（PR #41，待部署）
+
+### 23.1 页面与请求责任树
+
+```text
+admin-ai-access.html
+└── js/admin-ai-access.js
+    ├── 页面入口：Supabase Auth getUser() 检查管理员邮箱
+    └── 管理动作 call(action, body)
+        ├── Supabase Auth getSession() 获取 access_token
+        ├── x-studio-admin-token：管理员服务口令
+        └── POST /functions/v1/lexique-ai-trial
+            ├── Authorization: Bearer <user JWT>
+            ├── apikey: publishable key
+            ├── x-studio-action
+            └── x-studio-admin-token
+                └── Edge Function admin(req)
+                    ├── authenticatedUser(req) → Supabase Auth /auth/v1/user
+                    ├── email === lorrainesufr@outlook.com
+                    └── constant-time hash compare with LEXIQUE_AI_ACCESS_TOKEN
+```
+
+### 23.2 PR #41 源码修改
+
+- `authenticatedUser(req)` 返回经 Supabase Auth 验证的 user id、email、authorization、apiKey。
+- `admin(req)` 先验证 Supabase JWT 用户邮箱，再校验 `LEXIQUE_AI_ACCESS_TOKEN` Secret 与请求头 `x-studio-admin-token`。
+- `admin-ai-access.js` 每次管理请求先读取当前 Supabase session，并发送 Bearer access token；独立服务口令仍按原流程由管理员输入。
+- Edge Function 的 `verify_jwt=false` 保持不变：普通学习者请求仍由函数内部的 `authenticatedUser` + 七天 HMAC AI session 校验；管理请求由 `admin(req)` 手动校验 JWT + 管理 Secret。
+- 管理员聊天请求没有发送管理 Secret，因此不会获得 admin bypass；会按普通学习者路径验证 AI 会话。
+
+### 23.3 部署与回归状态
+
+- [x] 仓库 Edge Function 源码已改为 JWT + 管理员邮箱 + Secret 三重校验。
+- [x] 管理前端已增加 Authorization Bearer header。
+- [ ] PR #41 静态检查通过并合并。
+- [ ] 将 main 上的 `supabase/functions/lexique-ai-trial/index.ts` 部署到项目 `uccznppecrkdbgykrucx`。
+- [ ] 无 JWT + 正确管理 Secret → 401。
+- [ ] 普通用户 JWT + 正确管理 Secret → 401。
+- [ ] 管理员 JWT + 错误 Secret → 401。
+- [ ] 管理员 JWT + 正确 Secret → admin-status / set-password / tags / skill-source 成功。
+- [ ] 普通学习者 verify-password、7 天会话和聊天请求不受影响。
+
+**重要：** PR 合并不等于 Edge Function 已部署。部署成功前，线上函数仍按旧版本授权；必须以部署后的负向/正向请求回归作为完成标准。
