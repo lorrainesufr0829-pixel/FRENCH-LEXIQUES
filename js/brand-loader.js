@@ -42,19 +42,22 @@
     window.setTimeout(function () { paw.remove(); }, 720);
   }, true);
 
-  // Page-specific mascot companion. Load eagerly only when it is near the
-  // initial viewport; let native lazy-loading defer below-the-fold artwork.
+  // One floating mascot interaction across the site, with page-specific greetings.
   const pagePath = window.location.pathname.toLowerCase();
-  const companionPages = [
-    { match: '/library.html', host: '.library-container', image: 'assets/mascot-thinking.webp', alt: 'LEXIQUE mascot thinking', message: 'Let’s explore your words.' },
-    { match: '/study.html', host: '.study-container', image: 'assets/mascot-studying.webp', alt: 'LEXIQUE mascot studying', message: 'Ready for today’s practice?' },
-    { match: '/import.html', host: '.import-container', image: 'assets/mascot-thinking.webp', alt: 'LEXIQUE mascot preparing vocabulary', message: 'Let’s add some new words.' },
-    { match: '/statistics.html', host: '.statistics-main', image: 'assets/mascot-happy.webp', alt: 'LEXIQUE mascot celebrating progress', message: 'Every word counts. Look how far you’ve come!' },
-    { match: '/settings.html', host: '.main-content', image: 'assets/mascot-resting.webp', alt: 'LEXIQUE mascot resting', message: 'Make your learning space yours.' },
-    { match: '/exam-collections.html', host: '.exam-page', image: 'assets/mascot-thinking.webp', alt: 'LEXIQUE mascot exploring exam collections', message: 'Choose your next challenge.' },
+  const greetings = [
+    { match: '/index.html', image: 'assets/mascot-happy.webp', message: 'Bonjour ! Let’s learn French.' },
+    { match: '/library.html', image: 'assets/mascot-thinking.webp', message: 'Let’s explore your words.' },
+    { match: '/study.html', image: 'assets/mascot-studying.webp', message: 'Ready for today’s practice?' },
+    { match: '/import.html', image: 'assets/mascot-thinking.webp', message: 'Let’s add some new words.' },
+    { match: '/statistics.html', image: 'assets/mascot-happy.webp', message: 'Every word counts. Look how far you’ve come!' },
+    { match: '/settings.html', image: 'assets/mascot-resting.webp', message: 'Make your learning space yours.' },
+    { match: '/exam-collections.html', image: 'assets/mascot-thinking.webp', message: 'Choose your next challenge.' },
+    { match: '/reading.html', image: 'assets/mascot-studying.webp', message: 'Let’s read and learn something new.' }
   ];
-  const isHomePage = pagePath.endsWith('/index.html') || pagePath.endsWith('/');
-  if (isHomePage && !document.querySelector('.lx-floating-mascot')) {
+  const config = greetings.find(item => pagePath.endsWith(item.match)) ||
+    { image: 'assets/mascot-happy.webp', message: 'Bonjour ! Let’s learn French.' };
+
+  if (!document.querySelector('.lx-floating-mascot')) {
     const dock = document.createElement('div');
     dock.className = 'lx-floating-mascot';
 
@@ -66,7 +69,7 @@
     toggle.setAttribute('aria-controls', 'lx-mascot-greeting');
 
     const dog = document.createElement('img');
-    dog.src = new URL('assets/mascot-happy.webp', document.baseURI).href;
+    dog.src = new URL(config.image, document.baseURI).href;
     dog.alt = '';
     dog.decoding = 'async';
     dog.loading = 'eager';
@@ -77,7 +80,7 @@
     bubble.id = 'lx-mascot-greeting';
     bubble.hidden = true;
     bubble.setAttribute('role', 'status');
-    bubble.textContent = 'Bonjour ! Let’s learn French. 🐾';
+    bubble.textContent = config.message + ' 🐾';
 
     function setGreetingOpen(open) {
       bubble.hidden = !open;
@@ -98,65 +101,5 @@
     dock.appendChild(bubble);
     dock.appendChild(toggle);
     document.body.appendChild(dock);
-  }
-
-  const config = companionPages.find(item => pagePath.endsWith(item.match));
-
-  if (config && !document.querySelector('.lx-mascot-companion')) {
-    const host = document.querySelector(config.host);
-    if (host) {
-      const imageUrl = new URL(config.image, document.baseURI).href;
-      const companion = document.createElement('aside');
-      companion.className = 'lx-mascot-companion';
-      companion.setAttribute('aria-label', 'LEXIQUE mascot');
-
-      const art = document.createElement('div');
-      art.className = 'lx-companion-art';
-
-      const img = document.createElement('img');
-      img.src = imageUrl;
-      img.alt = config.alt;
-      img.decoding = 'async';
-
-      const spark = document.createElement('span');
-      spark.className = 'lx-companion-spark';
-      spark.setAttribute('aria-hidden', 'true');
-      spark.textContent = '✦';
-      art.appendChild(img);
-      art.appendChild(spark);
-
-      const bubble = document.createElement('div');
-      bubble.className = 'lx-companion-bubble';
-      bubble.setAttribute('aria-hidden', 'true');
-      const message = document.createElement('span');
-      message.textContent = config.message;
-      const paw = document.createElement('i');
-      paw.textContent = '🐾';
-      bubble.appendChild(message);
-      bubble.appendChild(paw);
-
-      companion.appendChild(art);
-      companion.appendChild(bubble);
-      host.insertBefore(companion, host.firstChild);
-
-      // The companion is normally near the top of each page. Keep it eager
-      // only if it can contribute to the first viewport; otherwise defer it.
-      const rect = companion.getBoundingClientRect();
-      const isNearViewport = rect.bottom >= 0 &&
-        rect.top <= (window.innerHeight || document.documentElement.clientHeight) + 200;
-
-      img.loading = isNearViewport ? 'eager' : 'lazy';
-      if (isNearViewport) {
-        img.fetchPriority = 'high';
-        const preload = document.createElement('link');
-        preload.rel = 'preload';
-        preload.as = 'image';
-        preload.href = imageUrl;
-        preload.fetchPriority = 'high';
-        document.head.appendChild(preload);
-      } else {
-        img.fetchPriority = 'low';
-      }
-    }
   }
 })();
