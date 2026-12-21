@@ -73,6 +73,32 @@
         return state ? Number(state.lapses || 0) > 0 || state.last_rating === "again" || Number(state.ease_factor || 2.5) < 2.1 : false;
     }
 
+    // Supabase projects commonly cap a single response at 1,000 rows.
+    // Fetch collection vocabulary in pages so book training always uses the full book.
+    async function fetchAllCollectionWords(collectionId) {
+        const pageSize = 1000;
+        const allWords = [];
+        for (let offset = 0; ; offset += pageSize) {
+            const { data, error } = await supabaseClient
+                .from("exam_collection_words")
+                .select("id,word,meaning_zh,meaning_en,meaning_fr,part_of_speech,example_fr,example_translation,topic,sort_order")
+                .eq("collection_id", collectionId)
+                .order("sort_order", { ascending: true })
+                .order("word", { ascending: true })
+                .range(offset, offset + pageSize - 1);
+            if (error) throw error;
+            const page = data || [];
+            allWords.push(...page.map(item => ({
+                ...item,
+                meaning: [item.meaning_zh, item.meaning_en].filter(Boolean).join(" / ") || item.meaning_fr || item.word,
+                level: sessionConfig.collectionLevel || "",
+                category: sessionConfig.collectionTitle || "Exam Collection",
+                category_names: [sessionConfig.collectionTitle || "Exam Collection"]
+            })));
+            if (page.length < pageSize) return allWords;
+        }
+    }
+
     async function loadStudyVocabulary() {
         if (startButton) startButton.disabled = true;
         if (loadMessage) loadMessage.textContent = "Loading your personal vocabulary and review schedule…";
@@ -82,21 +108,7 @@
             const collectionMode = Boolean(sessionConfig?.collectionId);
             const [loadedVocabulary, reviewResult] = await Promise.all([
                 collectionMode
-                    ? supabaseClient.from("exam_collection_words")
-                        .select("id,word,meaning_zh,meaning_en,meaning_fr,part_of_speech,example_fr,example_translation,topic,sort_order")
-                        .eq("collection_id", sessionConfig.collectionId)
-                        .order("sort_order", { ascending: true })
-                        .order("word", { ascending: true })
-                        .then(({data,error}) => {
-                            if (error) throw error;
-                            return (data || []).map(item => ({
-                                ...item,
-                                meaning: [item.meaning_zh, item.meaning_en].filter(Boolean).join(" / ") || item.meaning_fr || item.word,
-                                level: sessionConfig.collectionLevel || "",
-                                category: sessionConfig.collectionTitle || "Exam Collection",
-                                category_names: [sessionConfig.collectionTitle || "Exam Collection"]
-                            }));
-                        })
+                    ? fetchAllCollectionWords(sessionConfig.collectionId)
                     : getVocabulary(),
                 collectionMode
                     ? Promise.resolve({})
