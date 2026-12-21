@@ -6,25 +6,7 @@
     <title>账户登录与注册 | LEXIQUE</title>
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/theme.css?v=20261221-theme-refresh1">
-    <style>
-        .auth-page { max-width: 480px; margin: 55px auto; padding: 0 22px; }
-        .auth-panel { background: var(--lexique-surface, #fff); border: 1px solid var(--lexique-border, #e2e2e2); border-radius: 10px; padding: 32px; }
-        .auth-tabs { display: flex; gap: 22px; border-bottom: 1px solid var(--lexique-border, #e2e2e2); margin-bottom: 26px; }
-        .auth-tab { border: 0; background: none; padding: 0 0 13px; cursor: pointer; color: inherit; font: inherit; font-weight: 600; opacity: .6; }
-        .auth-tab.active { opacity: 1; border-bottom: 2px solid var(--lexique-accent, #1d8f5a); }
-        .auth-form { display: none; }
-        .auth-form.active { display: block; }
-        .auth-form label { display: block; margin: 16px 0 7px; font-size: 14px; font-weight: 600; }
-        .auth-form input { width: 100%; padding: 12px 13px; border: 1px solid var(--lexique-border, #ccc); border-radius: 6px; background: transparent; color: inherit; font: inherit; }
-        .auth-submit { width: 100%; margin-top: 23px; padding: 13px 16px; border: 0; border-radius: 6px; background: var(--lexique-accent, #1d8f5a); color: white; font: inherit; font-weight: 600; cursor: pointer; }
-        .auth-message { min-height: 24px; margin-top: 17px; font-size: 14px; line-height: 1.5; }
-        .auth-back { display: inline-block; margin-top: 22px; color: inherit; text-decoration: none; font-size: 14px; }
-        .auth-back:hover { text-decoration: underline; }
-        .auth-forgot { display: block; margin-top: 14px; text-align: right; color: inherit; font-size: 13px; }
-        .auth-resend { display: none; width: 100%; margin-top: 10px; padding: 11px 14px; border: 1px solid var(--lexique-accent, #1d8f5a); border-radius: 6px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
-        .auth-resend.visible { display: block; }
-        @media (max-width: 480px) { .auth-panel { padding: 24px 19px; } .auth-page { margin-top: 35px; } }
-    </style>
+    <link rel="stylesheet" href="css/auth.css?v=20261221-auth-split1">
     <link rel="stylesheet" href="css/brand-ip.css?v=20261218-no-transition1">
 <link rel="stylesheet" href="css/site-polish.css?v=20261206-lake-goose2">
 <link rel="stylesheet" href="css/ui-system.css?v=20261221-shell-accent1">
@@ -73,126 +55,7 @@
     <script src="js/supabase.js"></script>
 <script src="js/auth-nav.js"></script>
     <script src="js/i18n.js?v=20261128-6"></script>
-    <script>
-        const tabButtons = document.querySelectorAll("[data-auth-tab]");
-        const loginForm = document.getElementById("login-form");
-        const signupForm = document.getElementById("signup-form");
-        const message = document.getElementById("auth-message");
-        const allowedRedirects = new Set([
-            "index.html", "library.html", "study.html",
-            "import.html", "statistics.html", "settings.html", "exam-collections.html", "admin.html", "admin-reading.html", "admin-exam-collections.html", "admin-ai-access.html"
-        ]);
-        const requestedRedirect = new URLSearchParams(window.location.search).get("redirect");
-        const postAuthDestination = allowedRedirects.has(requestedRedirect)
-            ? requestedRedirect
-            : "index.html";
-
-        function redirectAfterAuth() {
-            window.location.href = postAuthDestination;
-        }
-
-
-        function translateAuthError(message) {
-            const text = String(message || "");
-            const rules = [
-                [/Invalid login credentials/i, "邮箱或密码错误，请检查后重试。"],
-                [/Email not confirmed/i, "邮箱尚未验证，请先完成邮箱验证。"],
-                [/User already registered/i, "该邮箱已注册，请直接登录。"],
-                [/Password should be at least 6 characters/i, "密码至少需要 6 个字符。"],
-                [/Unable to validate email address/i, "邮箱地址格式无效，请检查后重试。"],
-                [/Email rate limit exceeded/i, "邮件发送过于频繁，请稍后再试。"],
-                [/Signup is disabled/i, "当前暂不开放注册，请联系管理员。"],
-                [/Network request failed|Failed to fetch/i, "网络连接失败，请检查网络后重试。"]
-            ];
-            const match = rules.find(([pattern]) => pattern.test(text));
-            return match ? match[1] : (text || "操作失败，请稍后重试。");
-        }
-
-        function showMessage(text, isError = false) {
-            message.textContent = text;
-            message.style.color = isError ? "#c0392b" : "var(--lexique-accent, #1d8f5a)";
-        }
-
-        const resendButton = document.getElementById("resend-confirmation");
-        function offerResend() { resendButton.classList.add("visible"); }
-        function hideResend() { resendButton.classList.remove("visible"); }
-
-        if (new URLSearchParams(window.location.search).get("confirmed") === "1") {
-            showMessage("邮箱已验证成功，现在可以登录。");
-        }
-
-        tabButtons.forEach(button => {
-            button.addEventListener("click", () => {
-                tabButtons.forEach(item => item.classList.toggle("active", item === button));
-                loginForm.classList.toggle("active", button.dataset.authTab === "login");
-                signupForm.classList.toggle("active", button.dataset.authTab === "signup");
-                showMessage("");
-            });
-        });
-
-        loginForm.addEventListener("submit", async event => {
-            event.preventDefault();
-            const email = document.getElementById("login-email").value;
-            const password = document.getElementById("login-password").value;
-            showMessage("正在登录…");
-            const { error } = await window.lexiqueAuth.signIn(email, password);
-            if (error) {
-                showMessage(translateAuthError(error.message), true);
-                if (/email not confirmed/i.test(error.message || "")) offerResend();
-                return;
-            }
-            hideResend();
-            showMessage("登录成功，正在跳转…");
-            redirectAfterAuth();
-        });
-
-        signupForm.addEventListener("submit", async event => {
-            event.preventDefault();
-            const email = document.getElementById("signup-email").value;
-            const password = document.getElementById("signup-password").value;
-            showMessage("正在创建账户…");
-            const { data, error } = await window.lexiqueAuth.signUp(email, password);
-            if (error) {
-                showMessage(translateAuthError(error.message), true);
-                return;
-            }
-            if (data.session) {
-                showMessage("账户创建成功，正在跳转…");
-                window.location.href = "index.html";
-            } else {
-                document.getElementById("login-email").value = email;
-                showMessage("账户创建成功。请检查收件箱及垃圾邮件文件夹，并点击验证邮件中的链接完成验证。如果链接已过期，可点击下方按钮重新发送。");
-                offerResend();
-            }
-        });
-
-        resendButton.addEventListener("click", async () => {
-            const email = (document.getElementById("login-email").value || document.getElementById("signup-email").value).trim();
-            if (!email) { showMessage("请先输入邮箱地址。", true); return; }
-            resendButton.disabled = true;
-            showMessage("正在重新发送验证邮件…");
-            const { error } = await window.lexiqueAuth.resendConfirmation(email);
-            resendButton.disabled = false;
-            if (error) { showMessage(translateAuthError(error.message), true); return; }
-            showMessage("验证邮件已重新发送，请检查收件箱及垃圾邮件文件夹。");
-        });
-
-        document.getElementById("forgot-password").addEventListener("click", async event => {
-            event.preventDefault();
-            const email = document.getElementById("login-email").value.trim();
-            if (!email) {
-                showMessage("请先输入邮箱地址，再点击“忘记密码”。", true);
-                return;
-            }
-            showMessage("正在发送密码重置邮件…");
-            const { error } = await window.lexiqueAuth.resetPassword(email);
-            if (error) {
-                showMessage(translateAuthError(error.message), true);
-                return;
-            }
-            showMessage("如果该邮箱对应的账户存在，密码重置邮件将发送至该邮箱。");
-        });
-    </script>
+    <script src="js/auth-page.js?v=20261221-auth-page1"></script>
 <script src="js/brand-loader.js?v=20261218-lazy-mascot1"></script>
 </body>
 </html>

@@ -1,0 +1,4 @@
+.callback-panel { max-width: 520px; margin: 70px auto; padding: 32px; border: 1px solid var(--lexique-border, #ddd); border-radius: 12px; background: var(--lexique-surface, #fff); }
+    .callback-panel p { line-height: 1.65; }
+    .callback-link { display: inline-block; margin-top: 14px; color: var(--lexique-accent, #1d8f5a); }
+    @media (max-width: 560px) { .callback-panel { margin: 32px 16px; padding: 24px; } }
