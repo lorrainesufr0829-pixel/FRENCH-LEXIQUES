@@ -353,8 +353,8 @@ auth.html ──认证回调/邮件流程──> auth-callback.html（待核实�
 | `statistics.html` | `supabase.js`、`auth-nav.js`、`storage.js`、`app.js`、`statistics.js`、`i18n.js`、`settings.js`、`brand-loader.js`、`ai-assistant.js` | 统计值、分布内容和目标进度由 statistics.js |
 | `settings.html` | `supabase.js`、`auth-nav.js`、`storage.js`、`app.js`、`i18n.js`、`settings.js`、`settings-tabs.js`、`changelog.js`、`brand-loader.js`、`ai-assistant.js` | `settings-tabs.js` 负责 tab/panel 显示状态；设置持久化由 settings.js；更新日志列表由 changelog.js |
 | `reading.html` | `supabase.js`、`reading.js`、`brand-loader.js`、`ai-assistant.js` | **文章查询、渲染、词汇注释和加入个人词库由 `js/reading.js` 负责；页面样式由 `css/reading.css` 负责** |
-| `auth.html` | `supabase.js`、`auth-nav.js`、`i18n.js`、`brand-loader.js` | 登录/注册 DOM 在 HTML；认证逻辑需继续核对 Supabase/Auth 事件 |
-| `auth-callback.html` | `supabase.js`、`auth-callback.js` | `auth-callback.js` 负责 token_hash / PKCE code 交换、session 判断、错误展示与成功回跳 |
+| `auth.html` | `supabase.js`、`auth-redirect.js`、`auth-nav.js`、`i18n.js`、`auth-page.js`、`brand-loader.js` | `auth-redirect.js` 负责同源白名单回跳解析和本机暂存；`auth-page.js` 负责登录/注册与回跳；`supabase.js` 提供认证客户端 |
+| `auth-callback.html` | `supabase.js`、`auth-redirect.js`、`auth-callback.js` | `auth-redirect.js` 负责同源白名单回跳解析；`auth-callback.js` 负责 token_hash / PKCE code 交换、session 判断、错误展示与成功回跳 |
 | `welcome.html` | 无本地 JS | 独立 landing 页面，交互以静态链接为主；待核实无脚本控件 |
 | `admin.html` | `supabase.js`、`brand-loader.js`、`admin-hub.js` | `admin-hub.css` 负责入口卡片与门禁布局；`admin-hub.js` 负责管理员身份检查和工作区切换 |
 | `admin-exam-collections.html` | `supabase.js`、`auth-nav.js`、`admin-exam-collections.js`、`brand-loader.js` | 创建/编辑模式、词汇编辑器、CSV 解析和管理列表由 admin-exam-collections.js |
@@ -753,8 +753,8 @@ auth.html
     └── 返回首页
 ```
 
-- **责任：** 页面内联脚本处理 tab 切换、登录、注册、忘记密码、重发确认邮件、错误文案和认证后跳转；`supabase.js` 提供认证客户端；`auth-nav.js` 负责 Header 登录状态。
-- **安全相关观察：** 内联脚本使用 `allowedRedirects` 白名单控制 redirect 参数，未列入白名单的值回到首页。白名单目前应与所有合法登录后目的页面（例如阅读详情、学习会话）逐项核对，不能仅凭页面存在推断可作为回跳目标。
+- **责任：** `auth-page.js` 处理登录、注册、忘记密码、重发确认邮件与认证后跳转；`auth-redirect.js` 解析同源白名单目标；`supabase.js` 提供认证客户端并保留邮箱验证回跳参数；`auth-nav.js` 负责 Header 登录状态。
+- **安全相关观察：** 登录回跳由 `auth-redirect.js` 白名单控制，必须同源且位于 LEXIQUE 项目路径内；不合法目标回退到 `index.html`。阅读详情允许保留 `id` 查询参数；`study-session.html` 不作为外部回跳目标，仍通过 sessionStorage 配置启动。
 - **状态：** 登录失败、邮箱未验证、用户已存在、密码不符合要求、重发邮件、认证成功等状态通过状态区域显示。
 
 #### `auth-callback.html` — 邮箱确认/认证回调
@@ -1201,3 +1201,44 @@ admin-ai-access.html
 - [ ] 完成桌面/移动端、亮/暗主题、四种强调色的回归后，再按唯一责任目标分批移除旧声明。
 
 **验收边界：** 当前已完成跨文件重复与属性重叠的静态初筛；尚未证明 137 组属性重叠全部构成真实级联冲突，也未完成浏览器 computed styles 验收。
+
+
+## 20. 动态认证回跳与学习路径（PR #36）
+
+### 20.1 本轮发现与修复
+
+此前 `reading.js` 在未登录用户点击“加入个人词库”时，会把 `location.pathname + location.search` 编码到 `auth.html?redirect=...`；但旧 `auth-page.js` 只允许固定文件名，且白名单没有 `reading.html`，导致成功登录后可能回到首页，丢失原阅读文章。
+
+本轮修复包括：
+
+- 新增 `js/auth-redirect.js`：只接受同源、位于当前 LEXIQUE 项目目录下且文件名在白名单中的目标；保留合法查询参数和 hash；非法/外站/路径穿越目标统一回退 `index.html`。
+- `auth-page.js` 登录成功与立即获得会话的注册成功均调用统一回跳解析。
+- `auth-page.js` 在本机浏览器 localStorage 中保存已验证的回跳目标；`auth-callback.js` 验证成功后读取并清除该目标。未修改 Supabase 邮件 redirect URL，避免未经核实就扩大 Supabase Redirect URL allowlist。
+- `auth-callback.js` 验证成功后按相同白名单解析器返回原目标。
+- 仅认证专属脚本更新为 `20261221-safe-redirect1`；`supabase.js` 保持原文件与引用不变。
+
+### 20.2 当前动态页面路径
+
+| 起点 | 动态行为 | 目标 | 状态 |
+|---|---|---|---|
+| 阅读详情 `reading.html?id=...` | 未登录点击加入个人词库，带 pathname + search 跳转认证 | 登录/邮箱验证后回到同一篇阅读详情 | 本 PR 修复；浏览器待验收 |
+| 词书目录 `exam-collections.html` | 未登录开始整本训练时设置 redirect | 登录后返回词书目录，再启动训练 | 源码路径已核对 |
+| 词汇导入 `import.html` | `import-page.js` 检查 session，无会话时 replace 到认证页 | 登录后返回导入页 | 源码路径已核对 |
+| 管理员入口 | `auth-nav.js` 使用 `redirect=admin.html` | 登录后返回管理员入口 | 源码路径已核对 |
+| 学习页 `study.html` | 将模式/类别/数量写入 `sessionStorage.lexique_study_session` | `study-session.html` | 源码路径已核对 |
+| 词书训练 | 将 collectionId/title/level 写入同一 sessionStorage key | `study-session.html` | 源码路径已核对 |
+| 学习完成 | 根据 sessionConfig.collectionId 判断返回目的地 | `exam-collections.html` 或 `study.html` | 源码路径已核对 |
+| 邮箱验证回调 | token_hash / PKCE code 交换后读取本机浏览器保存的合法 redirect | 同源白名单页面 | 本 PR 修复；若邮件在另一设备/浏览器打开则安全回退首页；浏览器待验收 |
+
+### 20.3 认证回跳安全约束
+
+- [x] 不接受外站 origin。
+- [x] 不接受 LEXIQUE 项目路径之外的目标。
+- [x] 只接受白名单文件名，不接受任意嵌套路径。
+- [x] 保留合法页面的 query/hash 参数（阅读详情依赖 `id`）。
+- [x] 登录、立即注册成功、邮箱验证成功共用同一解析规则。
+- [x] 邮件验证回跳状态只保存站内页面路径，不把任意外部 URL 写入 localStorage。
+- [ ] 浏览器实测登录、注册立即会话、同浏览器邮箱验证、不同浏览器回退、恶意外站 URL、路径穿越 URL。
+- [ ] 单独审计忘记密码回调：当前 `resetPassword` 使用 `window.location.origin`，且尚未确认完整的密码更新页面/流程；不在本 PR 修改。
+
+**验收边界：** 本 PR 修复源码中的回跳目标解析，并通过本机 localStorage 在同一浏览器中跨邮箱验证流程暂存返回路径；尚未进行真实 Supabase 邮件点击和浏览器会话端到端测试。

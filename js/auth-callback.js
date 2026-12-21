@@ -44,7 +44,8 @@
         if (session?.user) {
           title.textContent = "Email confirmed successfully";
           message.textContent = "Your email address is verified. You are now signed in and will be redirected to LEXIQUE.";
-          window.location.replace("index.html");
+          const postAuthDestination = window.lexiqueAuthRedirect.consume(params.get("redirect"));
+          window.location.replace(postAuthDestination);
           return;
         }
 
