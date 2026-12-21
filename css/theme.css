@@ -1929,7 +1929,6 @@ button:not(:disabled):active {
 
 /* STUDY — comic training room */
 .study-container {
-    max-width: 1080px !important;
     padding: 46px 28px 90px !important;
 }
 .study-heading {
@@ -2270,7 +2269,6 @@ body[data-theme="dark"] .study-rating-buttons button { color: #211f1a !important
    Existing study controls and JavaScript hooks are preserved.
 ========================================================= */
 .study-container {
-    max-width: 1120px !important;
     padding-top: 54px !important;
 }
 .study-heading {
