@@ -89,7 +89,7 @@ body[data-study-page="session"] .study-complete > p:not(.study-eyebrow) { color:
 
 /* Mode-specific training interfaces */
 .study-word-meta{display:flex;justify-content:space-between;gap:12px;width:min(100%,820px);margin:0 auto 18px;color:var(--lexique-muted);font-size:11px;font-weight:750;letter-spacing:.09em;text-transform:uppercase}
-.mode-panel{width:min(100%,820px);min-height:410px;margin:0 auto;padding:clamp(24px,5vw,54px);border:1px solid var(--lexique-border);border-radius:20px;background:var(--lexique-surface);box-shadow:0 12px 36px rgba(30,50,40,.045);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.mode-panel{width:min(100%,820px);min-height:410px;margin:0 auto;padding:clamp(24px,5vw,54px);border-radius:20px;background:var(--lexique-surface);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
 .mode-kicker{margin:0 0 22px;color:var(--lexique-muted);font-size:11px;font-weight:800;letter-spacing:.16em}
 .mode-panel h1{margin:0 0 30px;color:var(--lexique-text);font-size:clamp(38px,7vw,64px);line-height:1.12}
 .flashcard-face{width:100%}.flashcard-answer{padding-top:34px;border-top:1px solid var(--lexique-border)}
