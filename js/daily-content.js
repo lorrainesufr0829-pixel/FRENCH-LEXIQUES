@@ -257,33 +257,6 @@
     renderEditorial("daily-listening-entry", listening, "listening", language);
   }
 
-  async function loadAIFeaturedWord() {
-    if (!window.supabaseClient?.functions?.invoke) return null;
-    try {
-      const { data, error } = await window.supabaseClient.functions.invoke("daily-featured-word");
-      if (error || !data?.word) throw error || new Error("AI daily word response is empty.");
-      const item = data.word;
-      return {
-        word: item.word,
-        ipa: item.ipa || "",
-        pos: item.pos || { en: "", fr: "", zh: "" },
-        meaning: item.meaning,
-        example: item.example || "",
-        exampleMeaning: item.exampleMeaning || { en: "", fr: "", zh: "" },
-        level: item.level || "DALF C1",
-        topic: item.topic || "Daily selection",
-        recommendationReason: {
-          zh: data.source === "daily_words" ? "AI 每日精选：今天的词汇已缓存，供所有学习者共同学习。" : "AI 每日精选：根据 B2–C1 学习目标动态生成，并已保存为今日共享词汇。",
-          en: "AI daily selection: generated for B2–C1 learners and shared for today's study.",
-          fr: "Sélection quotidienne par IA : un mot adapté aux niveaux B2–C1 et partagé aujourd'hui."
-        }
-      };
-    } catch (error) {
-      console.error("AI daily featured word unavailable; using editorial fallback:", error);
-      return null;
-    }
-  }
-
   async function loadPersonalizedWord() {
     featuredWord = null;
     if (!window.supabaseClient) { render(); return; }
@@ -291,7 +264,7 @@
       const { data: sessionData, error: sessionError } = await window.supabaseClient.auth.getSession();
       const user = sessionData?.session?.user;
       if (sessionError || !user) {
-        featuredWord = await loadAIFeaturedWord() || { ...words[dateIndex()], recommendationReason: { zh: "AI 服务暂不可用，已切换到平台精选词库。", en: "AI is temporarily unavailable; showing an editorial fallback.", fr: "L’IA est momentanément indisponible ; sélection éditoriale affichée." }};
+        featuredWord = words[dateIndex()];
         render();
         return;
       }
@@ -317,7 +290,7 @@
       // Preserve the existing personal review calculation, but keep it out of the shared daily feature.
       // This result remains available for a future dedicated personal-review module.
       personalReviewWord = weakWords.length && dateIndex() % 3 !== 0 ? weakWords[0].word : null;
-      featuredWord = await loadAIFeaturedWord() || { ...words[dateIndex()], recommendationReason: { zh: "AI 服务暂不可用，已切换到平台精选词库。", en: "AI is temporarily unavailable; showing an editorial fallback.", fr: "L’IA est momentanément indisponible ; sélection éditoriale affichée." }};
+      featuredWord = words[dateIndex()];
     } catch (error) {
       console.error("Personalized daily word selection failed; using editorial pool:", error);
       featuredWord = null;
