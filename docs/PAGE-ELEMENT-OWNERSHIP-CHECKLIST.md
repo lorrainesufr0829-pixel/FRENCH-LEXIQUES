@@ -933,6 +933,7 @@ admin-ai-access.html
 | #19 | 16 个页面 | 16 个 HTML | 统一 `theme.css?v=20261221-theme-refresh1`；welcome 不加载 theme.css，未改 | `faf8a2c` | 17 页逐一回读通过 |
 | #20 | 学习会话四种模式面板 | `css/study-immersive.css` | 删除被统一卡片层覆盖的 `.mode-panel` 边框/阴影声明 | `2e804bd` | 静态回读通过 |
 | #21 | 管理员阅读/词书页面 | 新增 `css/admin-shared.css`；更新两页 HTML 与 `admin-reading.css` | 抽出共享管理表单和词汇编辑器样式；词书页不再依赖阅读专属 CSS | `c4eda0b` | 四个文件回读及依赖检查通过 |
+| #23 | 管理员阅读/词书页面 | `css/admin-shared.css`, `css/admin-exam-collections.css` | 删除已由 `card-surfaces.css` 接管的 `.admin-panel`、`.collection-mode-card` 边框/阴影声明 | `73ec0c3` | 分支源码回读与选择器覆盖检查通过 |
 
 ### 14.2 当前初步 CSS 责任归属
 
@@ -951,7 +952,7 @@ admin-ai-access.html
 
 - [x] PR #14 架构文档已合并；PR #15–#21 已逐项合并。
 - [x] 目标页 HTML/CSS 文件均已从对应分支回读；资源版本参数在 17 页中核验。
-- [x] 管理员共享样式已从阅读专属 CSS 中抽离。
+- [x] 管理员共享样式已从阅读专属 CSS 中抽离。\n- [x] 管理员面板与模式卡片的边框/阴影责任已统一交给 `card-surfaces.css`（PR #23）。
 - [ ] 尚未在真实浏览器检查亮/暗主题、四种强调色、桌面/移动端 computed styles。
 - [ ] 尚未验证 GitHub Pages 部署后的缓存刷新效果。
 - [ ] 尚未完成学习页、管理员页所有高特异性 `!important` 规则的冲突图。
