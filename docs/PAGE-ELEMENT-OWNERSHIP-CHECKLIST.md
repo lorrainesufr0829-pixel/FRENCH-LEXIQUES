@@ -353,8 +353,8 @@ auth.html ──认证回调/邮件流程──> auth-callback.html（待核实�
 | `statistics.html` | `supabase.js`、`auth-nav.js`、`storage.js`、`app.js`、`statistics.js`、`i18n.js`、`settings.js`、`brand-loader.js`、`ai-assistant.js` | 统计值、分布内容和目标进度由 statistics.js |
 | `settings.html` | `supabase.js`、`auth-nav.js`、`storage.js`、`app.js`、`i18n.js`、`settings.js`、`changelog.js`、`brand-loader.js`、`ai-assistant.js` | 设置持久化由 settings.js；更新日志列表由 changelog.js |
 | `reading.html` | `supabase.js`、`reading.js`、`brand-loader.js`、`ai-assistant.js` | **文章查询、渲染、词汇注释和加入个人词库由 `js/reading.js` 负责；页面样式由 `css/reading.css` 负责** |
-| `auth.html` | `supabase.js`、`auth-nav.js`、`i18n.js`、`brand-loader.js` | 登录/注册 DOM 在 HTML；认证逻辑需继续核对 Supabase/Auth 事件 |
-| `auth-callback.html` | `supabase.js` | 回调处理需继续核对 supabase.js 与 HTML 内联逻辑 |
+| `auth.html` | `supabase.js`、`auth-nav.js`、`i18n.js`、`auth-page.js`、`brand-loader.js` | `auth-page.js` 负责登录/注册、重发验证、重置密码与 redirect 白名单；样式由 `auth.css` 负责 |
+| `auth-callback.html` | `supabase.js`、`auth-callback.js` | `auth-callback.js` 负责 OTP/PKCE 回调验证与 URL 清理；样式由 `auth-callback.css` 负责 |
 | `welcome.html` | 无本地 JS | 独立 landing 页面，交互以静态链接为主；待核实无脚本控件 |
 | `admin.html` | `supabase.js`、`brand-loader.js` | 管理入口的鉴权与入口行为需继续核对内联脚本 |
 | `admin-exam-collections.html` | `supabase.js`、`auth-nav.js`、`admin-exam-collections.js`、`brand-loader.js` | 创建/编辑模式、词汇编辑器、CSV 解析和管理列表由 admin-exam-collections.js |
@@ -894,7 +894,7 @@ admin-ai-access.html
 
 ### 13.3 新增的结构/责任风险
 
-1. **多个 HTML 仍保留业务内联脚本：** `auth.html`、`auth-callback.html`、`admin.html`、`settings.html`。这些脚本分别承担认证、回调、管理员门禁和设置 tab 切换；后续按业务边界评估抽离。阅读页和导入页已分别于 PR #27、#29 完成抽离。
+1. **多个 HTML 仍保留业务内联脚本：** `admin.html`、`settings.html`。这些脚本仍承担管理员门禁和设置 tab 切换；阅读页、导入页、登录注册页和认证回调页已分别于 PR #27、#29、#31 完成抽离。
 2. **共享组件跨页面注入：** `auth-nav.js`、`brand-loader.js`、`ai-assistant.js` 的动态 DOM 不能只出现在页面静态树中；必须作为跨页面子树纳入 CSS/JS 责任矩阵。
 3. **资源版本参数不一致：** `theme.css` 已在 16 个加载该文件的 HTML 页面统一为 `?v=20261221-theme-refresh1`（PR #19）；`welcome.html` 不加载该文件。`brand-ip.css`、`settings.js`、`auth-nav.js` 等其他资源的版本参数仍不一致，需继续核对。
 4. **权限前端门禁重复：** 管理员 hub、词书管理、阅读管理、更新日志管理和 AI 访问管理各自有前端身份判断；必须继续比对账号判定逻辑、Edge Function 和数据库 RLS，不能把前端邮箱判断当成安全边界。
@@ -936,7 +936,7 @@ admin-ai-access.html
 | #23 | 管理员阅读/词书页面 | `css/admin-shared.css`, `css/admin-exam-collections.css` | 删除已由 `card-surfaces.css` 接管的 `.admin-panel`、`.collection-mode-card` 边框/阴影声明 | `73ec0c3` | 分支源码回读与选择器覆盖检查通过 |
 | #25 | 学习者词书目录 | `css/exam-collections.css` | 移除已由共享卡片层接管的边框与书卡阴影声明；保留 hero/detail 软阴影与书卡 hover 位移 | `dd184da` | 选择器覆盖与保留规则静态检查通过 |
 | #27 | 每日阅读页 | 新增 `css/reading.css`、`js/reading.js`；更新 `reading.html` | 抽离页面内联样式与文章/词汇加词控制器，保持 CSS/JS 加载顺序 | `39d2fd8` | 3 个文件回读；无内联块；资源顺序与关键逻辑标记检查通过 |
-| #29 | 个人词汇导入页 | 新增 `js/import-page.js`；更新 `import.html` | 抽离页面级登录门禁，保留原脚本位置（auth-nav 后、storage 前）与重定向行为 | `9937437` | 2 个文件回读；无内联脚本；原始脚本顺序与会话逻辑检查通过 |
+| #29 | 个人词汇导入页 | 新增 `js/import-page.js`；更新 `import.html` | 抽离页面级登录门禁，保留原脚本位置（auth-nav 后、storage 前）与重定向行为 | `9937437` | 2 个文件回读；无内联脚本；原始脚本顺序与会话逻辑检查通过 |\n| #31 | 登录注册/认证回调页 | 新增 `css/auth.css`、`js/auth-page.js`、`css/auth-callback.css`、`js/auth-callback.js`；更新两个 HTML | 抽离登录注册和 OTP/PKCE 回调逻辑及页面专属样式，保留 Supabase 依赖顺序 | `b3c249c` | 6 个文件回读；无内联块；redirect/API 关键标记与资源顺序检查通过 |
 
 ### 14.2 当前初步 CSS 责任归属
 
@@ -952,6 +952,7 @@ admin-ai-access.html
 | 管理词书专属模式/列表/分页 | `admin-exam-collections.css` | 不依赖 `admin-reading.css` |
 | 每日阅读页面 | `js/reading.js` 负责查询/渲染/加词；`css/reading.css` 负责正文/摘要/词汇注释/加词控件 | 不再由 HTML 内联脚本/样式承担 |
 | 个人词汇导入页面 | `js/import-page.js` 负责页面会话门禁；`js/vocabulary.js` 负责词汇/文件导入 | 门禁与词汇业务逻辑分离；前端门禁不替代 RLS |
+| 登录注册页 | `js/auth-page.js` + `css/auth.css` | 登录/注册、验证邮件、重置密码、redirect 白名单与认证表单样式 |\n| 认证回调页 | `js/auth-callback.js` + `css/auth-callback.css` | OTP/PKCE 回调验证、错误态、URL 清理与回调页面样式 |
 | 学习者词书目录卡片/详情 | `exam-collections.css` 负责布局、排版、响应式与内部列表；`card-surfaces.css` 负责统一边框/书卡阴影约束 |
 
 ### 14.3 验收边界与未完成项
