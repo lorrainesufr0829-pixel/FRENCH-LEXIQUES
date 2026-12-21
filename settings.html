@@ -583,33 +583,7 @@ Lorraine
 Sidebar Switch
 ===================================== -->
 
-<script>
-
-const tabs=document.querySelectorAll(".settings-tab");
-
-const panels=document.querySelectorAll(".settings-panel");
-
-tabs.forEach(tab=>{
-
-tab.addEventListener("click",()=>{
-
-tabs.forEach(t=>t.classList.remove("active"));
-
-panels.forEach(p=>p.classList.remove("active"));
-
-tab.classList.add("active");
-
-document
-
-.getElementById(tab.dataset.tab)
-
-.classList.add("active");
-
-});
-
-});
-
-</script>
+<script src="js/settings-tabs.js?v=20261221-extract1"></script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/supabase.js"></script>
