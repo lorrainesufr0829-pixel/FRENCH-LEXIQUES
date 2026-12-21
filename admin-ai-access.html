@@ -9,9 +9,7 @@
 <link rel="stylesheet" href="css/brand-ip.css?v=20261218-no-transition1">
 <link rel="stylesheet" href="css/site-polish.css">
 <link rel="stylesheet" href="css/ui-system.css?v=20261221-shell-accent1">
-<style>
-.ai-access-page{width:min(760px,calc(100% - 32px));margin:34px auto 70px}.ai-access-card{background:var(--lexique-surface,#fff);border:1px solid var(--lexique-border,#dce5dc);border-radius:18px;padding:clamp(20px,4vw,34px);box-shadow:0 12px 35px #203d3010}.ai-access-card h2{color:var(--lexique-primary,#315f4e);margin-bottom:8px}.ai-access-card p{line-height:1.7;color:var(--lexique-muted,#728078)}.ai-access-field{display:grid;gap:7px;margin:18px 0}.ai-access-field label{font-weight:650;font-size:13px}.ai-access-field input{width:100%;padding:12px 14px;border:1px solid var(--lexique-border,#d9e1d8);border-radius:10px;background:var(--lexique-card,#fff);color:inherit;font:inherit}.ai-access-actions{display:flex;flex-wrap:wrap;gap:10px}.ai-access-actions button{border:0;border-radius:10px;background:#315f4e;color:#fff;padding:11px 16px;font:inherit;font-weight:650;cursor:pointer}.ai-access-status{min-height:24px;margin-top:16px;font-size:13px}.ai-access-status.error{color:#b43c36}.ai-access-status.success{color:#35754f}
-</style>
+<link rel="stylesheet" href="css/admin-ai-access.css?v=20261221-extract1">
   <link rel="stylesheet" href="css/card-surfaces.css?v=20261221-borderless1">
 </head>
 <body>
@@ -25,7 +23,7 @@
 <div id="ai-access-workspace" hidden>
 <div class="ai-access-field"><label for="admin-token">管理员服务口令</label><input id="admin-token" type="password" autocomplete="off" placeholder="输入 Function Secret：LEXIQUE_AI_ACCESS_TOKEN"></div>
 <div class="ai-access-actions"><button id="check-status" type="button">检查当前配置</button></div>
-<hr style="border:0;border-top:1px solid var(--lexique-border,#e1e7df);margin:24px 0">
+<hr class="ai-access-divider">
 <div class="ai-access-field"><label for="shared-password">新的 AI 专属口令（至少 12 位）</label><input id="shared-password" type="password" autocomplete="new-password" minlength="12" placeholder="设置供 AI 使用者输入的口令"></div>
 <div class="ai-access-actions"><button id="save-password" type="button">设置 / 更新 AI 口令</button></div>
 <p class="ai-access-status" id="ai-access-status" role="status" aria-live="polite"></p>
