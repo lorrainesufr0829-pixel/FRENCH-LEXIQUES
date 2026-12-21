@@ -1,112 +1,185 @@
-/* Study page layout: borderless surfaces with full-width content.
-   Scope changes to the two study pages; keep interactive controls outlined. */
+/* LEXIQUE study layout correction.
+   These rules load after the shared design layers and own the two study pages.
+   Remove decorative panel frames and let learning content use the available width.
+   Interactive controls retain their own borders and focus indicators. */
 
+/* Study setup page */
 .study-container {
-  width: min(calc(100% - clamp(28px, 5vw, 72px)), 1680px);
-  max-width: none;
+  box-sizing: border-box;
+  width: min(calc(100% - clamp(28px, 5vw, 80px)), 1760px);
+  max-width: none !important;
   margin-inline: auto;
-  padding: clamp(24px, 3vw, 42px) 0 72px;
+  padding: clamp(24px, 3vw, 44px) 0 72px;
 }
 
 .study-launch-panel {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  align-items: stretch;
+  gap: clamp(24px, 4vw, 64px);
   width: 100%;
+  max-width: none !important;
   min-width: 0;
-  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
-  gap: clamp(20px, 3vw, 42px);
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
 }
 
 .study-heading,
-.study-setup {
+.study-setup,
+.study-complete {
+  box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  max-width: none;
+  max-width: none !important;
   border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
   box-shadow: none !important;
+}
+
+.study-heading {
+  padding-inline: 0;
 }
 
 .study-setup {
   justify-content: flex-start;
-}
-
-.study-setup-controls,
-.study-field {
-  min-width: 0;
+  padding-inline: 0;
 }
 
 .study-setup-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   width: 100%;
+  min-width: 0;
 }
 
+.study-field,
 .study-field select {
+  box-sizing: border-box;
   width: 100%;
+  min-width: 0;
 }
 
 .study-complete {
-  width: 100%;
-  max-width: none;
-  border: 0 !important;
-  box-shadow: none !important;
+  padding-inline: 0;
 }
 
+/* Immersive session page */
 body[data-study-page="session"] .study-immersive-shell {
-  width: min(calc(100% - clamp(28px, 5vw, 72px)), 1680px);
-  max-width: none;
+  box-sizing: border-box;
+  width: min(calc(100% - clamp(28px, 5vw, 80px)), 1760px);
+  max-width: none !important;
+  margin-inline: auto;
 }
 
 body[data-study-page="session"] .study-session,
 body[data-study-page="session"] .study-word-meta,
 body[data-study-page="session"] .study-rating,
 body[data-study-page="session"] .study-complete {
+  box-sizing: border-box;
   width: 100%;
   max-width: none !important;
 }
 
+body[data-study-page="session"] .study-session {
+  margin-inline: 0 !important;
+}
+
+body[data-study-page="session"] .study-rating {
+  margin-inline: 0;
+}
+
 body[data-study-page="session"] .mode-panel {
+  box-sizing: border-box;
   width: 100%;
-  max-width: none;
+  max-width: none !important;
+  min-width: 0;
   border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
   box-shadow: none !important;
+  padding-inline: clamp(12px, 2vw, 32px);
 }
 
 body[data-study-page="session"] .study-complete {
+  margin-inline: 0;
   border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
   box-shadow: none !important;
+}
+
+body[data-study-page="session"] .study-meaning,
+body[data-study-page="session"] .mode-meaning-prompt,
+body[data-study-page="session"] .mode-recall .mode-meaning-prompt {
+  max-width: none !important;
 }
 
 body[data-study-page="session"] .mode-choice .choice-meaning-options,
 body[data-study-page="session"] .mode-listening .listening-word-options {
   width: 100%;
-  max-width: none;
+  max-width: none !important;
+}
+
+body[data-study-page="session"] .mode-recall .recall-answer-form {
+  width: 100%;
+  max-width: none !important;
+}
+
+body[data-study-page="session"] .mode-listening .listening-audio-orb {
+  width: 100%;
+  max-width: none !important;
+}
+
+/* Remove decorative divider inside the expanded flashcard answer.
+   Form fields, answer choices and buttons are intentionally not reset. */
+body[data-study-page="session"] .mode-flashcards .flashcard-answer {
+  border-top: 0;
 }
 
 body[data-study-page="session"] .study-load-message {
+  width: 100%;
+  max-width: none;
   border: 0;
+  border-radius: 0;
+  background: transparent;
   box-shadow: none;
 }
 
 @media (max-width: 760px) {
   .study-container {
     width: calc(100% - 28px);
-    padding-top: 20px;
-    padding-bottom: 48px;
+    padding: 20px 0 48px;
   }
 
   .study-launch-panel {
     grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
   }
 
   .study-heading,
   .study-setup {
-    padding: clamp(20px, 5vw, 30px);
+    padding: 0;
+  }
+
+  .study-setup-controls {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   body[data-study-page="session"] .study-immersive-shell {
     width: calc(100% - 28px);
+    padding-top: 12px;
+  }
+
+  body[data-study-page="session"] .mode-panel {
+    padding-inline: 0;
   }
 }
 
 @media (max-width: 600px) {
   body[data-study-page="session"] .study-complete {
-    padding: 26px 18px;
+    padding: 26px 0;
   }
 }
