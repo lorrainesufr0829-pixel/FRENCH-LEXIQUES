@@ -426,3 +426,30 @@
     font-size: 18px;
   }
 }
+
+
+/* FINAL MOBILE OVERRIDE — full-width progress labels.
+   Beats legacy 50% !important widths and borders in older stylesheets. */
+@media (max-width: 640px) {
+  .learning-progress {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    max-width: 100%;
+    padding-left: clamp(12px, 3.5vw, 16px);
+    padding-right: clamp(12px, 3.5vw, 16px);
+    box-sizing: border-box;
+  }
+
+  .learning-progress > .progress-item {
+    display: flex;
+    grid-column: 1 / -1;
+    width: 100% !important;
+    max-width: 100%;
+    min-width: 0;
+    flex: 0 0 100%;
+    box-sizing: border-box;
+    border-right: 0 !important;
+    border-bottom: 0 !important;
+  }
+}
