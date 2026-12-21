@@ -1053,3 +1053,43 @@ admin-ai-access.html
 - [ ] Supabase Security Advisor 当前报告：Leaked Password Protection Disabled（此前用户选择暂停该付费保护）；三张 AI 内部表 RLS enabled/no policy 属于 service_role-only 访问设计，需与权限矩阵一起持续核对。
 
 **边界说明：** 本节基于数据库 schema、策略、ACL 和已部署函数源码；尚未执行真实用户身份的端到端 RLS 测试，也未修改任何生产数据库权限或 Edge Function。
+
+
+## 17. 公共 CSS 重复选择器与资源版本初筛（2026-12-21）
+
+### 17.1 公共 CSS 重复选择器初筛
+
+对以下 6 个共享 CSS 文件进行了源码级 selector 初筛：`style.css`、`theme.css`、`site-polish.css`、`ui-system.css`、`card-surfaces.css`、`brand-ip.css`。初筛共提取约 649 个 selector 组，其中 155 个 selector 在两个或更多文件中重复出现。
+
+以下是重复较多、值得优先做声明级 cascade 审计的选择器（此处只代表跨文件重复定义，不等于每一条都是冲突）：
+
+| Selector | 涉及文件 | 初步风险 |
+|---|---|---|
+| `.primary-button` | `style.css`、`theme.css`、`site-polish.css`、`ui-system.css`、`brand-ip.css` | 基础尺寸、颜色、边框、阴影与 hover 行为分散；theme 中存在多组 `!important` |
+| `.word-card` | `style.css`、`theme.css`、`site-polish.css`、`ui-system.css`、`brand-ip.css` | 表面、排版和 IP 装饰混在不同层；需要明确组件布局与表面负责人 |
+| `.daily-content-entry` | `style.css`、`theme.css`、`site-polish.css`、`ui-system.css`、`card-surfaces.css`、`brand-ip.css` | 页面内容卡片被多个公共层重复定义；需核实 card-surfaces 与其他层的职责边界 |
+| `.progress-item` | `style.css`、`theme.css`、`site-polish.css`、`ui-system.css` | 布局、边框、间距和移动端规则跨文件分散 |
+| `.site-header h1` / `.site-header p` | `theme.css`、`site-polish.css`、`ui-system.css`（部分还涉及 style.css） | 品牌标题与副标题在多个文件中重复定义，且 theme 有旧视觉体系的高优先级声明 |
+| `.main-navigation a` / `:hover` | `style.css`、`theme.css`、`site-polish.css`、`ui-system.css`、`brand-ip.css` | 导航排版、下划线、hover 位移和颜色需要归并为单一责任 |
+| `.settings-tab` | `theme.css`、`ui-system.css`、`brand-ip.css` | Tab 的尺寸、状态和动效分散；设置页与其他同类组件需区分 |
+| `.learning-progress` | `theme.css`、`site-polish.css` | 公共进度栏布局和视觉状态重复 |
+| `.word-row:hover` | `theme.css`、`site-polish.css`、`ui-system.css` | hover 位移/背景存在多个实现，需要按实际加载顺序核实胜出规则 |
+
+### 17.2 初步级联判断与限制
+
+- 六个共享文件中，`theme.css` 包含较多高优先级兼容声明；`card-surfaces.css` 对边框/阴影使用 `!important` 作为统一表面约束；`ui-system.css` 又提供一套全局组件样式。三者之间的职责边界仍不够清晰。
+- selector 初筛没有解析完整 CSS AST，也没有在浏览器中读取 computed styles；同名 selector 可能处于不同媒体查询、主题选择器或组件上下文中，因此不能仅凭重复计数直接删除。
+- 下一步必须对重点选择器记录：来源文件、所在媒体查询/主题上下文、specificity、声明属性、加载顺序、`!important`、运行时 DOM class 和实际 computed value。优先从公共 Header、导航、学习进度、按钮、词卡、每日内容卡片开始。
+- 不在本轮直接批量删除重复规则；先确定唯一责任源，再分小批次 PR 调整。
+
+### 17.3 页面资源版本参数差异初筛
+
+| 资源 | 当前观察到的参数/状态 | 页面范围 | 处理原则 |
+|---|---|---|---|
+| `js/settings.js` | `20261220-accent-fix1`、`20261128-fontfix1`、无 query | 首页、多个学习页、学习会话等 | 对照当前文件内容与历史提交后再统一缓存版本 |
+| `css/brand-ip.css` | `20261218-no-transition1`、`20261204-loader2` | 认证回调、管理员阅读页仍有旧参数 | 确认是否仍需要旧缓存隔离，再统一版本 |
+| `js/brand-loader.js` | `20261218-lazy-mascot1`、`20261218-no-transition1`、`20261205-mascot1` | 多个学习/管理页面 | 核对脚本内容与历史版本意图，不能只按日期大小判断 |
+| `js/auth-nav.js` | 带 query 与无 query 并存 | 多个学习/管理页面 | 核对是否存在需要单独缓存的版本 |
+| `css/site-polish.css` | 多数页面带 `20261206-lake-goose2`，部分管理页无 query | 全站公共样式 | 确认是否会导致管理页继续使用旧缓存 |
+
+**初筛状态：** 重复 selector 与版本差异已经定位；唯一责任源、声明级冲突图和浏览器 computed styles 仍未完成。
