@@ -442,3 +442,61 @@ body[data-theme="dark"] .study-setup-controls select {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* FINAL WIDTH AUTHORITY — study setup page.
+   Keep this block last so legacy global container rules cannot cap the page. */
+body:has(.study-launch-panel) > .study-container {
+  display: block;
+  box-sizing: border-box;
+  width: 100% !important;
+  max-width: none !important;
+  margin-inline: auto !important;
+  padding-inline: clamp(20px, 3.2vw, 64px) !important;
+}
+
+body:has(.study-launch-panel) .study-launch-panel {
+  display: grid;
+  box-sizing: border-box;
+  grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
+  align-items: stretch;
+  gap: clamp(24px, 3vw, 52px);
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0;
+}
+
+body:has(.study-launch-panel) .study-heading,
+body:has(.study-launch-panel) .study-setup {
+  box-sizing: border-box;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0;
+}
+
+body:has(.study-launch-panel) .study-setup {
+  justify-self: stretch;
+}
+
+body:has(.study-launch-panel) .study-setup-controls {
+  width: 100% !important;
+  max-width: none !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 900px) {
+  body:has(.study-launch-panel) > .study-container {
+    padding-inline: 22px !important;
+  }
+  body:has(.study-launch-panel) .study-launch-panel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  body:has(.study-launch-panel) > .study-container {
+    padding-inline: 16px !important;
+  }
+  body:has(.study-launch-panel) .study-setup-controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
