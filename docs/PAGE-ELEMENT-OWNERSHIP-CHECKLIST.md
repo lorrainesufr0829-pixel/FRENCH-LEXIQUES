@@ -1331,3 +1331,40 @@ auth.html
 - [ ] 仍需浏览器 Network 面板确认部署后实际下载的资源版本。
 
 **验收边界：** CSS 加载顺序与 query 参数来自 HTML 源码；没有读取浏览器 CSSOM、computed styles 或缓存命中状态。
+
+
+### 16.6 数据库实际外键关系与 RLS 执行属性
+
+实时查询 public schema 后，当前仅发现以下 4 条外键关系：
+
+| 子表 | 字段 | 父表 | 字段 | ON DELETE |
+|---|---|---|---|---|
+| `exam_collection_words` | `collection_id` | `exam_collections` | `id` | CASCADE |
+| `vocabulary_category_links` | `vocabulary_id` | `vocabulary` | `id` | CASCADE |
+| `vocabulary_category_links` | `category_id` | `vocabulary_categories` | `id` | CASCADE |
+| `vocabulary_review_state` | `vocabulary_id` | `vocabulary` | `id` | CASCADE |
+
+由此可确认：
+- 删除个人词汇会级联删除其分类关联和复习状态。
+- 删除考试词书会级联删除该词书下的词汇行。
+- 删除分类会级联删除该分类关联行。
+- `user_id`、`created_by` 等用户身份字段当前没有 public → auth.users 外键约束；RLS 仍可按 `auth.uid()` 隔离数据，但删除 Auth 用户后是否会留下孤儿数据需要单独定义清理策略。
+
+RLS 属性回读：
+- 14 张 public 表均为 `relrowsecurity=true`。
+- 14 张表均为 `relforcerowsecurity=false`，owner 均为 `postgres`。
+- 普通 anon/authenticated API 请求仍受 RLS 约束；表 owner 与拥有 `BYPASSRLS` 的服务角色不受普通 RLS 过滤约束，这是当前 Supabase 常见的角色执行边界。
+- 不能把“RLS enabled”理解成 owner、service_role 或拥有 TRUNCATE 权限的角色也会被行策略限制。
+
+### 16.7 现有序列权限核验
+
+当前 public schema 仅发现两条 sequence：
+
+| Sequence | 用途 | anon | authenticated | service_role |
+|---|---|---|---|---|
+| `lexique_ai_access_attempts_id_seq` | AI 访问尝试记录主键 | USAGE/SELECT/UPDATE | USAGE/SELECT/UPDATE | USAGE/SELECT/UPDATE |
+| `vocabulary_categories_id_seq` | 词汇分类主键 | USAGE/SELECT/UPDATE | USAGE/SELECT/UPDATE | USAGE/SELECT/UPDATE |
+
+两条序列当前 ACL 均为 `rwU` 授予 anon/authenticated/service_role。AI 访问尝试表本身仅 service_role 有表权限；分类表是公开读取、无客户端写策略。因此 anon/authenticated 对上述序列的权限没有明显业务必要性，建议与表 ACL/default ACL 一起收窄。
+
+**权限修复仍未执行：** 当前只读取了实时 schema、RLS flags、FK、ACL 和 sequence privilege；未对生产执行任何权限变更。
