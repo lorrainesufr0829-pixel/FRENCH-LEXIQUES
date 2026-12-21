@@ -277,7 +277,7 @@ auth.html ──认证回调/邮件流程──> auth-callback.html（待核实�
 | 管理员共享表单/词汇编辑器 | 管理阅读、管理词书页 | `css/admin-shared.css`, `js/admin-reading.js`, `js/admin-exam-collections.js` | `admin-shared.css` 承担共享表单/编辑器基础；页面专属 CSS 承担页面差异 | [x] 初步拆分 |\n| 词书管理 | 管理词书页 | `css/admin-exam-collections.css`, `css/admin-shared.css`, `js/admin-exam-collections.js` | 待核实 | [ ] |
 | 阅读管理 | 管理阅读页 | `css/admin-shared.css`, `css/admin-reading.css`, `js/admin-reading.js` | 待核实 | [ ] |
 | 更新日志 | 设置/管理页 | `css/changelog.css`, `js/changelog.js`, `js/admin-changelog.js` | 待核实 | [ ] |
-| 认证与权限 | 多页面 | `js/supabase.js`, `js/auth-nav.js` 及页面脚本 | 待核实 | [ ] |
+| 设置 tab / panel 状态 | 设置页 | `js/settings-tabs.js` | `js/settings-tabs.js` 只负责 active 状态切换；`js/settings.js` 负责偏好持久化 | [x] 源码已抽离，交互待浏览器验收 |\n| 管理员入口卡片与门禁布局 | 管理员入口 | `css/admin-hub.css` | `css/admin-hub.css` 负责本页 hub 局部布局，不承担公共框架 | [x] 源码已抽离，视觉待验收 |\n| AI 访问管理卡片与表单 | AI 管理页 | `css/admin-ai-access.css` | `css/admin-ai-access.css` 负责本页局部样式 | [x] 源码已抽离，视觉待验收 |\n| 认证与权限 | 多页面 | `js/supabase.js`, `js/auth-nav.js` 及页面脚本 | 待核实 | [ ] |
 | 词汇与学习数据 | 多页面 | `js/storage.js`, `js/vocabulary.js`, 页面脚本 | 待核实 | [ ] |
 
 **填写规则：** 每一行必须最终指定一个主要负责人；其他文件只能承担明确的基础 token、布局、状态或适配职责。若两个文件同时定义同一组件的主要视觉属性，必须说明谁是 source of truth，或通过重构消除重复。不能用“多个 CSS 都有关”作为最终结论。
