@@ -896,7 +896,7 @@ admin-ai-access.html
 
 1. **内联资源抽离状态已更新：** PR #31 已将 `auth.html`、`auth-callback.html` 的页面 CSS/JS 抽离；PR #32 已进一步处理 `settings.html`、`admin.html`、`admin-ai-access.html`；main 回读确认三个页面均无内联 style/script 块。阅读页和导入页已分别于 PR #27、#29 完成抽离。
 2. **共享组件跨页面注入：** `auth-nav.js`、`brand-loader.js`、`ai-assistant.js` 的动态 DOM 不能只出现在页面静态树中；必须作为跨页面子树纳入 CSS/JS 责任矩阵。
-3. **资源版本参数不一致：** `theme.css` 已在 16 个加载该文件的 HTML 页面统一为 `?v=20261221-theme-refresh1`（PR #19）；`welcome.html` 不加载该文件。`brand-ip.css`、`settings.js`、`auth-nav.js` 等其他资源的版本参数仍不一致，需继续核对。
+3. **共享资源缓存版本：** PR #34 已依据资源 Git 历史统一 `settings.js`、`auth-nav.js`、`brand-loader.js`、`brand-ip.css`、`site-polish.css` 的跨页 query 参数；17 页源码回读通过，浏览器网络缓存验证仍待完成。
 4. **权限前端门禁重复：** 管理员 hub、词书管理、阅读管理、更新日志管理和 AI 访问管理各自有前端身份判断；必须继续比对账号判定逻辑、Edge Function 和数据库 RLS，不能把前端邮箱判断当成安全边界。
 5. **设置 tab/panel 映射：** 当前静态提取显示设置分区与 tab 数据属性需要精确配对核验；后续要将隐藏/active 状态作为元素状态列出，而非只记录面板名称。
 
@@ -964,7 +964,7 @@ admin-ai-access.html
 - [x] 管理员共享样式已从阅读专属 CSS 中抽离。\n- [x] 管理员面板与模式卡片的边框/阴影责任已统一交给 `card-surfaces.css`（PR #23）。
 - [ ] 尚未在真实浏览器检查亮/暗主题、四种强调色、桌面/移动端 computed styles。
 - [ ] 尚未验证 GitHub Pages 部署后的缓存刷新效果。
-- [ ] 尚未完成学习页、管理员页所有高特异性 `!important` 规则的冲突图。
+- [~] 已完成六个共享 CSS 文件的 selector/property 初筛；学习页、管理员页完整高特异性 `!important` 冲突图和 computed styles 仍未完成。
 - [ ] 尚未完成 RLS、Edge Function 和管理员角色回归。
 
 **禁止把上述静态源码验证写成页面视觉验收通过。**
@@ -1102,15 +1102,15 @@ admin-ai-access.html
 
 | 资源 | 统一参数 | 对应最新资源提交 | 本次修正范围 |
 |---|---|---|---|
-| `js/settings.js` | `?v=20261220-accent-fix1` | `8b2be899`（2026-12-20，深色主题强调色修正） | library、study、study-session、exam-collections、import、statistics、settings |
-| `js/auth-nav.js` | `?v=20261220-admin-hub1` | `2fb3c1d`（2026-12-20，管理员导航入口整合） | library、study、study-session、exam-collections、import、statistics、settings、auth、admin-exam-collections、admin-reading、admin-changelog、admin-ai-access |
-| `css/brand-ip.css` | `?v=20261218-no-transition1` | `04c1595`（2026-12-18，关闭页面转场/入场动画） | auth-callback、admin-reading |
-| `js/brand-loader.js` | `?v=20261218-lazy-mascot1` | `9e6efd5`（2026-12-18，吉祥物延迟加载优化） | study-session、reading、admin-exam-collections、admin-reading |
-| `css/site-polish.css` | `?v=20261206-lake-goose2` | `17237ad`（2026-12-06，Header 吉祥物视觉调整） | admin、admin-ai-access |
+| `js/settings.js` | `?v=20261220-accent-fix1` | `8b2be899`（2026-12-20，深色主题强调色修正） | 8 页统一，PR #34 main 回读通过 |
+| `js/auth-nav.js` | `?v=20261220-admin-hub1` | `2fb3c1d`（2026-12-20，管理员导航入口整合） | 13 页统一，PR #34 main 回读通过 |
+| `css/brand-ip.css` | `?v=20261218-no-transition1` | `04c1595`（2026-12-18，关闭页面转场/入场动画） | 16 页统一，PR #34 main 回读通过 |
+| `js/brand-loader.js` | `?v=20261218-lazy-mascot1` | `9e6efd5`（2026-12-18，吉祥物延迟加载优化） | 15 页统一，PR #34 main 回读通过 |
+| `css/site-polish.css` | `?v=20261206-lake-goose2` | `17237ad`（2026-12-06，Header 吉祥物视觉调整） | 16 页统一，PR #34 main 回读通过 |
 
 - [x] 资源版本号按 Git 历史核对，不按日期字符串主观推断。
 - [x] 仅修改 HTML 资源引用，不修改 JS/CSS 资源内容和页面业务逻辑。
-- [ ] PR #34 合并后回读 17 个页面，确认所有引用统一且无遗漏。
+- [x] PR #34 合并后回读 17 个页面：五类共享资源均统一到唯一 query 参数，全部 17 页无内联 style/script 块。
 - [ ] GitHub Pages 部署后仍需真实浏览器验证缓存刷新与脚本加载。
 
 **验收边界：** 统一 query 参数可以促使浏览器请求当前资源版本，但不能替代浏览器网络面板、控制台和页面功能测试。
@@ -1135,3 +1135,69 @@ admin-ai-access.html
 6. 在隔离 Supabase 分支或测试项目执行迁移，覆盖匿名、普通用户、管理员和服务端写入后，再安排生产应用。
 
 **当前状态：** 只完成权限盘点与根因定位；未执行任何 REVOKE、GRANT、ALTER DEFAULT PRIVILEGES 或生产迁移。
+
+
+## 19. 六份共享 CSS 的声明重叠与初步责任审计（2026-12-21）
+
+### 19.1 本轮静态统计范围
+
+检查文件：`css/style.css`、`css/theme.css`、`css/site-polish.css`、`css/ui-system.css`、`css/card-surfaces.css`、`css/brand-ip.css`。
+
+- 初步提取 649 个 selector 组。
+- 155 个 selector 在多个文件中重复出现。
+- 137 个重复 selector 存在相同 CSS property 跨文件声明。
+- 源码文本中 `theme.css` 出现 547 次 `!important`；其他五份文件分别为：`style.css` 11、`site-polish.css` 4、`ui-system.css` 27、`card-surfaces.css` 4、`brand-ip.css` 16。
+- 上述是正则初筛，不是 CSS AST 解析结果；媒体查询、主题上下文、嵌套伪类与 selector specificity 尚未完整展开。
+
+### 19.2 首页实际 CSS 加载顺序
+
+`index.html` 当前顺序：
+
+1. `css/style.css`
+2. `css/theme.css`
+3. `css/daily-content.css`
+4. `css/brand-ip.css`
+5. `css/site-polish.css`
+6. `css/ui-system.css`
+7. `css/home-goals.css`
+8. `css/ai-assistant.css`
+9. `css/card-surfaces.css`
+
+这意味着同等 specificity 的普通声明通常由后加载文件覆盖；`!important` 会改变优先级比较。不同页面加载的功能 CSS 不同，不能把首页顺序机械套用到所有页面。
+
+### 19.3 已定位的跨文件属性重叠
+
+| Selector | 主要来源 | 重复声明的属性 | 需核验的关键点 |
+|---|---|---|---|
+| `.site-header .lx-brand-wordmark` | `site-polish.css`、`ui-system.css` | display、gap、font-family、font-size、font-weight、line-height、letter-spacing、text-shadow | 两套品牌字标字体/字重/阴影定义并存；明确唯一品牌字标源 |
+| `.site-header h1` | `theme.css`、`site-polish.css`、`ui-system.css` | font-size、font-weight、letter-spacing、color、text-shadow、gap | theme 中存在高优先级声明，可能压过后加载的系统排版 |
+| `.primary-button` | 五个共享 CSS | background、border、border-radius、box-shadow、color、transition、min-height、padding、font-weight | 主题按钮、系统按钮、品牌 hover 装饰混在多个层 |
+| `.main-navigation ul` | `style.css`、`theme.css`、`site-polish.css`、`ui-system.css` | justify-content、gap、padding、min-height、width、flex-wrap | 存在 wrap / nowrap 不同值；需按桌面/移动端媒体查询确认胜出规则 |
+| `.main-navigation a` | `style.css`、`theme.css`、`site-polish.css`、`ui-system.css` | color、font-size、font-weight、letter-spacing、min-height | 普通状态、当前页、hover、focus-visible 规则分散 |
+| `.study-flashcard` | `style.css`、`theme.css`、`site-polish.css`、`ui-system.css`、`card-surfaces.css`、`brand-ip.css` | min-height、padding、background、border、border-radius、box-shadow | 学习专属布局、主题外观、卡片表面和品牌装饰需要分层 |
+| `.study-setup` | 六个共享 CSS | padding、background、border、border-radius、box-shadow | 同一容器在基础、主题、系统、表面层均有声明 |
+| `.daily-content-entry` | 六个共享 CSS | padding、border、border-radius、background、box-shadow | 首页内容卡片的表面责任已部分由 card-surfaces 接管，旧声明仍需逐条核验 |
+| `.settings-sidebar` | `style.css`、`theme.css`、`site-polish.css`、`ui-system.css` | background、border、border-radius、box-shadow、padding | 设置页专属布局与通用卡片表面应分离 |
+| `.site-header p` | 四个共享 CSS | font-size、color、font-weight、letter-spacing | 副标题字级与颜色存在多套值 |
+
+### 19.4 建议的唯一责任目标（待逐项验证后迁移）
+
+| 样式职责 | 目标主要文件 | 不应继续承担的职责 |
+|---|---|---|
+| 全局基础 reset 与未迁移的旧基础组件 | `style.css`（逐步缩减） | 不再承接已迁移组件的二次定义 |
+| 主题 tokens、亮/暗主题变量、强调色状态 | `theme.css` | 不应通过大量 `!important` 接管全站布局/字号/组件几何 |
+| 全站 Shell、Header、导航、基础排版、表单控件 | `ui-system.css` | 不与 site-polish 重复定义同一元素的基础几何 |
+| Header 装饰性视觉 polish | `site-polish.css`（待收敛） | 不重复拥有 Header 标题的字体、字号、字重等基础排版 |
+| 卡片/面板边框、背景、阴影统一约束 | `card-surfaces.css` | 页面专属 CSS 不再重复声明同一表面属性 |
+| 五福 IP 图像、品牌专属装饰 | `brand-ip.css` | 不承担通用按钮、普通词卡、学习面板的基础样式 |
+| 页面专属组件 | 对应页面 CSS（如 `home-goals.css`、`daily-content.css`、`study-immersive.css`） | 不重复声明全站 tokens、公共 Shell 和通用卡片表面 |
+
+### 19.5 下一轮精确冲突审计任务
+
+- [ ] 对上述 10 组 selector 做 CSS AST 解析，按 media query、theme selector、pseudo state 分组。
+- [ ] 为每条声明计算 specificity、source order、是否 `!important`，生成可追溯的冲突表。
+- [ ] 结合每页真实 DOM class，排除没有被页面使用的 selector。
+- [ ] 在浏览器中对 Header、导航、按钮、学习闪卡、每日精选卡片、设置侧栏读取 computed styles。
+- [ ] 完成桌面/移动端、亮/暗主题、四种强调色的回归后，再按唯一责任目标分批移除旧声明。
+
+**验收边界：** 当前已完成跨文件重复与属性重叠的静态初筛；尚未证明 137 组属性重叠全部构成真实级联冲突，也未完成浏览器 computed styles 验收。
