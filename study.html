@@ -10,9 +10,9 @@
 <link rel="stylesheet" href="css/brand-ip.css?v=20261221-mascot-circle-hover2">
 <link rel="stylesheet" href="css/site-polish.css?v=20261206-lake-goose2">
 <link rel="stylesheet" href="css/ui-system.css?v=20261221-shell-accent1">
-    <link rel="stylesheet" href="css/ai-assistant.css?v=20261218-readable-type1">
-  <link rel="stylesheet" href="css/card-surfaces.css?v=20261221-borderless1">
-  <link rel="stylesheet" href="css/study-layout-overrides.css?v=20261221-viewport-compact-title1">
+<link rel="stylesheet" href="css/ai-assistant.css?v=20261218-readable-type1">
+<link rel="stylesheet" href="css/card-surfaces.css?v=20261221-borderless1">
+<link rel="stylesheet" href="css/study-workspace.css?v=20261221-workspace1">
 </head>
 <body>
 <header class="site-header">
@@ -40,48 +40,33 @@
 </nav>
 
 <main class="study-container">
-  <section class="study-launch-panel" aria-label="Study training setup">
-    <section class="study-heading" aria-labelledby="study-page-title">
-      <div class="study-heading-stamp" aria-hidden="true">LEARN<br>BY DOING</div>
-      <p class="study-eyebrow">LEXIQUE PRESENTS · YOUR DAILY PRACTICE</p>
-      <h2 id="study-page-title">词汇训练</h2>
-      <p>One session. A handful of words. A stronger French vocabulary.</p>
-      <div class="study-heading-meta" aria-label="Study session highlights">
-        <span>THINK</span><i aria-hidden="true"></i><span>REMEMBER</span><i aria-hidden="true"></i><span>MASTER</span>
+  <section class="study-workspace" id="study-setup" aria-label="Study training setup">
+    <header class="study-workspace-hero">
+      <div class="study-workspace-hero-copy">
+        <p class="study-workspace-eyebrow">LEXIQUE · YOUR LEARNING SPACE</p>
+        <h2 id="study-page-title">词汇训练</h2>
+        <p class="study-workspace-lead">今天，继续积累法语词汇。</p>
+        <p class="study-workspace-description">从选择词库到设定训练方式，按照自己的节奏建立稳定的法语词汇能力。</p>
       </div>
-    </section>
+      <div class="study-workspace-hero-mark" aria-hidden="true">
+        <span class="study-workspace-mark-ring"></span>
+        <span class="study-workspace-mark-icon">LEXIQUE</span>
+        <span class="study-workspace-mark-caption">LEARN · REVIEW · MASTER</span>
+      </div>
+    </header>
 
-    <section class="study-setup" id="study-setup" aria-labelledby="study-setup-title">
-      <div class="study-setup-topline">
-        <span class="study-setup-index">01</span>
-        <span class="study-setup-kicker">MISSION CONTROL</span>
-        <span class="study-setup-tag">SET YOUR SESSION</span>
-      </div>
-      <div class="study-setup-copy">
-        <h3 id="study-setup-title">Ready for a new challenge?</h3>
-        <p>Choose what to practise and how many words to take on.</p>
-      </div>
-      <div class="study-setup-controls">
-        <div class="study-field study-mode-field">
-          <label for="study-mode"><span class="study-field-number">0</span> Training mode</label>
-          <select id="study-mode">
-            <option value="flashcards">Flashcards · Recognition</option>
-            <option value="choice">Multiple choice</option>
-            <option value="recall">Active recall · Type the word</option>
-            <option value="listening">Listening · Identify the word</option>
-          </select>
+    <div class="study-workspace-grid">
+      <section class="study-workspace-card study-library-card" aria-labelledby="study-library-title">
+        <div class="study-workspace-card-heading">
+          <span class="study-workspace-index">01</span>
+          <div>
+            <p class="study-workspace-kicker">YOUR COLLECTION</p>
+            <h3 id="study-library-title">我的词库</h3>
+          </div>
         </div>
-        <div class="study-field">
-          <label for="study-focus"><span class="study-field-number">C</span> Study focus</label>
-          <select id="study-focus">
-            <option value="all">All words</option>
-            <option value="due">Due for review</option>
-            <option value="new">New words</option>
-            <option value="weak">Needs practice</option>
-          </select>
-        </div>
-        <div class="study-field">
-          <label for="study-category"><span class="study-field-number">A</span> Collection</label>
+        <p class="study-workspace-card-description">选择本次训练的词汇来源。你可以使用全部词汇，也可以聚焦特定主题。</p>
+        <div class="study-field study-library-field">
+          <label for="study-category">词汇集合</label>
           <select id="study-category">
             <option value="all">All Vocabulary</option>
             <option value="Business French">Business French</option>
@@ -90,20 +75,63 @@
             <option value="Exam Collections">Exam Collections</option>
           </select>
         </div>
-        <div class="study-field">
-          <label for="study-count"><span class="study-field-number">B</span> Words per session</label>
-          <select id="study-count">
-            <option value="10">10 words</option>
-            <option value="20" selected>20 words</option>
-            <option value="all">All available words</option>
-          </select>
+        <div class="study-workspace-card-foot">
+          <span class="study-workspace-foot-dot" aria-hidden="true"></span>
+          <span>从你的个人词汇库中选择学习内容</span>
         </div>
-        <button class="study-primary-button" id="start-study-btn" type="button">
-          <span>START TRAINING</span><span class="study-button-arrow" aria-hidden="true">→</span>
-        </button>
+      </section>
+
+      <section class="study-workspace-card study-config-card" aria-labelledby="study-config-title">
+        <div class="study-workspace-card-heading">
+          <span class="study-workspace-index">02</span>
+          <div>
+            <p class="study-workspace-kicker">SESSION SETTINGS</p>
+            <h3 id="study-config-title">训练配置</h3>
+          </div>
+        </div>
+        <p class="study-workspace-card-description">根据当前目标调整训练方式、复习范围和词汇数量。</p>
+        <div class="study-setup-controls study-workspace-controls">
+          <div class="study-field study-mode-field">
+            <label for="study-mode">训练模式</label>
+            <select id="study-mode">
+              <option value="flashcards">Flashcards · Recognition</option>
+              <option value="choice">Multiple choice</option>
+              <option value="recall">Active recall · Type the word</option>
+              <option value="listening">Listening · Identify the word</option>
+            </select>
+          </div>
+          <div class="study-field">
+            <label for="study-focus">学习范围</label>
+            <select id="study-focus">
+              <option value="all">All words</option>
+              <option value="due">Due for review</option>
+              <option value="new">New words</option>
+              <option value="weak">Needs practice</option>
+            </select>
+          </div>
+          <div class="study-field">
+            <label for="study-count">每次训练数量</label>
+            <select id="study-count">
+              <option value="10">10 words</option>
+              <option value="20" selected>20 words</option>
+              <option value="all">All available words</option>
+            </select>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="study-workspace-summary" aria-labelledby="study-summary-title">
+      <div class="study-workspace-summary-copy">
+        <p class="study-workspace-kicker">03 / READY WHEN YOU ARE</p>
+        <h3 id="study-summary-title">准备开始本次训练？</h3>
+        <p>确认词库和训练设置后，进入你的专注学习空间。</p>
       </div>
-      <p class="study-message" id="study-load-message" role="status" aria-live="polite">Loading your vocabulary…</p>
+      <button class="study-primary-button study-workspace-start" id="start-study-btn" type="button">
+        <span>开始词汇训练</span><span class="study-button-arrow" aria-hidden="true">→</span>
+      </button>
     </section>
+    <p class="study-message study-workspace-message" id="study-load-message" role="status" aria-live="polite">Loading your vocabulary…</p>
   </section>
 </main>
 
@@ -116,6 +144,6 @@
 <script src="js/settings.js?v=20261220-accent-fix1"></script>
 <script src="js/study.js?v=20261206-module-fix1"></script>
 <script src="js/brand-loader.js?v=20261221-mascot-circle-hover2"></script>
-    <script src="js/ai-assistant.js?v=20261218-1"></script>
+<script src="js/ai-assistant.js?v=20261218-1"></script>
 </body>
 </html>
