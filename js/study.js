@@ -186,6 +186,13 @@
             return;
         }
         const collectionMode = Boolean(sessionConfig.collectionId);
+        if (collectionMode && !scheduleReady) {
+            if (loadMessage) {
+                loadMessage.hidden = false;
+                loadMessage.textContent = "词书的 SM-2 复习计划尚不可用。请先在 Supabase 执行 20261222_exam_collection_review_state.sql，再重新进入词书训练。";
+            }
+            return;
+        }
         const category = sessionConfig.category || "all";
         const focus = sessionConfig.focus || "all";
         let filtered = collectionMode ? [...vocabulary] : vocabulary.filter(word => category === "all" || wordCategories(word).some(name => name.toLowerCase() === category.toLowerCase()));
