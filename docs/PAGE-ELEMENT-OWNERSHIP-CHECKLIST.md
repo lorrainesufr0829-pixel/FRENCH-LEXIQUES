@@ -349,7 +349,7 @@ auth.html ──认证回调/邮件流程──> auth-callback.html（待核实�
 | `study.html` | `supabase.js`、`auth-nav.js`、`storage.js`、`app.js`、`i18n.js`、`settings.js`、`study.js`、`brand-loader.js`、`ai-assistant.js` | 学习选项、会话启动与配置校验由 study.js |
 | `study-session.html` | `supabase.js`、`auth-nav.js`、`storage.js`、`app.js`、`i18n.js`、`settings.js`、`study.js`、`brand-loader.js`、`ai-assistant.js` | 闪卡、选择、回忆、听力、评分与完成状态由 study.js |
 | `exam-collections.html` | `supabase.js`、`auth-nav.js`、`app.js`、`i18n.js`、`settings.js`、`exam-collections.js`、`brand-loader.js`、`ai-assistant.js` | 词书目录、详情、词汇列表、分页和训练入口由 exam-collections.js |
-| `import.html` | `supabase.js`、`auth-nav.js`、`storage.js`、`vocabulary.js`、`app.js`、`i18n.js`、`settings.js`、`brand-loader.js`、`ai-assistant.js`；另有 XLSX CDN | 导入表单与文件解析由 vocabulary.js；内联脚本另做登录检查 |
+| `import.html` | `supabase.js`、`auth-nav.js`、`import-page.js`、`storage.js`、`vocabulary.js`、`app.js`、`i18n.js`、`settings.js`、`brand-loader.js`、`ai-assistant.js`；另有 XLSX CDN | `import-page.js` 负责页面会话门禁；`vocabulary.js` 负责导入表单、文件解析与词库操作 |
 | `statistics.html` | `supabase.js`、`auth-nav.js`、`storage.js`、`app.js`、`statistics.js`、`i18n.js`、`settings.js`、`brand-loader.js`、`ai-assistant.js` | 统计值、分布内容和目标进度由 statistics.js |
 | `settings.html` | `supabase.js`、`auth-nav.js`、`storage.js`、`app.js`、`i18n.js`、`settings.js`、`changelog.js`、`brand-loader.js`、`ai-assistant.js` | 设置持久化由 settings.js；更新日志列表由 changelog.js |
 | `reading.html` | `supabase.js`、`reading.js`、`brand-loader.js`、`ai-assistant.js` | **文章查询、渲染、词汇注释和加入个人词库由 `js/reading.js` 负责；页面样式由 `css/reading.css` 负责** |
@@ -400,7 +400,7 @@ auth.html ──认证回调/邮件流程──> auth-callback.html（待核实�
 ### 11.4 本轮发现的需要纠正/继续核实事项
 
 1. 阅读页原先将渲染与加词逻辑写在 HTML 内联脚本中；已通过 PR #27 抽取为 `js/reading.js`，样式抽取为 `css/reading.css`。
-2. `import.html` 有独立内联登录检查；它与 `vocabulary.js` 的导入逻辑是不同责任。
+2. `import.html` 的会话门禁已抽取到 `js/import-page.js`，与 `vocabulary.js` 的导入逻辑保持分离。
 3. `study-session.html` 和 `study.html` 共用 `study.js`，但通过页面 DOM/状态承担不同职责；应继续拆分学习设置与会话控制的责任边界。
 4. 多个页面的 CSS 版本 query 不一致（例如 theme.css、brand-ip.css、auth-nav.js、settings.js、study.js）；必须记录版本差异，确认是否为有意回滚或遗留缓存参数。
 5. 当前已确认的仅为静态资源引用和源码线索；尚未执行浏览器 DOM 快照、computed styles、交互流程或 RLS 实测。
@@ -473,7 +473,7 @@ import.html
             └── .comic-feedback__detail（有消息时）
 ```
 
-- **认证责任：** HTML 内联 `requireImportLogin` 在页面加载时调用 `lexiqueAuth.getSession()`；无会话或异常时重定向 `auth.html?redirect=import.html`。
+- **认证责任：** `js/import-page.js` 在页面加载时调用 `lexiqueAuth.getSession()`；无会话或异常时重定向 `auth.html?redirect=import.html`。脚本保持原位置，位于 `auth-nav.js` 后、`storage.js` 前。
 - **导入/词库交互责任：** `js/vocabulary.js` 负责手动新增、重复检测、词汇写入、分类关联及词库相关渲染；文件解析和保存需继续逐函数核对。其 `showComicFeedback` 会动态创建全屏反馈层和 dialog。
 - **第三方依赖：** 页面加载 XLSX CDN；文件输入 accept 为 `.xlsx,.csv`。实际文件类型校验、大小限制及 CSV/XLSX 解析边界仍需单独验证。
 - **责任区分：** 内联脚本只做页面访问前的会话门禁，不等同于数据写入权限；最终安全边界必须由数据库 RLS/服务端校验保证。
@@ -602,7 +602,7 @@ admin-exam-collections.html
 |---|---|---|---|---|
 | 阅读文章、摘要、词汇注释与加词控件 | `reading.html` 的 `#reading-article` | `js/reading.js` | `css/reading.css` + 全局主题/表面层 | 已抽离内联资源；浏览器验收待完成 |
 | 导入反馈弹层 | 初始不存在，`vocabulary.js` 动态创建 | `js/vocabulary.js` | `comic-feedback*` 对应样式需追踪 | 动态 DOM 已定位 |
-| 导入页认证门禁 | `import.html` 内联脚本 | `lexiqueAuth.getSession` | 无独立视觉组件 | 仅前端路由门禁，不构成 RLS |
+| 导入页认证门禁 | `import.html` 引入 `js/import-page.js` | `lexiqueAuth.getSession` | 无独立视觉组件 | 已抽离；仅前端路由门禁，不构成 RLS |
 | 学习设置 | `study.html` 静态表单 | `js/study.js` | `study-enhancements.css` 等待 computed style 核实 | 与会话页共用脚本 |
 | 会话模式/选项/评分/完成 | `study-session.html` 静态容器 + JS 生成选项 | `js/study.js` | `study-enhancements.css`、`study-immersive.css` | 行为责任已定位，视觉唯一负责人未确认 |
 | 学习者词书卡片/词条 | 静态容器 + `js/exam-collections.js` 模板 | `js/exam-collections.js` | `exam-collections.css` | 动态状态已初步还原 |
@@ -894,7 +894,7 @@ admin-ai-access.html
 
 ### 13.3 新增的结构/责任风险
 
-1. **多个 HTML 仍保留业务内联脚本：** `auth.html`、`auth-callback.html`、`admin.html`、`settings.html`、`import.html`。这些脚本分别承担认证、回调、门禁、tab 切换和路由检查；后续按业务边界评估抽离。阅读页已于 PR #27 完成抽离。
+1. **多个 HTML 仍保留业务内联脚本：** `auth.html`、`auth-callback.html`、`admin.html`、`settings.html`。这些脚本分别承担认证、回调、管理员门禁和设置 tab 切换；后续按业务边界评估抽离。阅读页和导入页已分别于 PR #27、#29 完成抽离。
 2. **共享组件跨页面注入：** `auth-nav.js`、`brand-loader.js`、`ai-assistant.js` 的动态 DOM 不能只出现在页面静态树中；必须作为跨页面子树纳入 CSS/JS 责任矩阵。
 3. **资源版本参数不一致：** `theme.css` 已在 16 个加载该文件的 HTML 页面统一为 `?v=20261221-theme-refresh1`（PR #19）；`welcome.html` 不加载该文件。`brand-ip.css`、`settings.js`、`auth-nav.js` 等其他资源的版本参数仍不一致，需继续核对。
 4. **权限前端门禁重复：** 管理员 hub、词书管理、阅读管理、更新日志管理和 AI 访问管理各自有前端身份判断；必须继续比对账号判定逻辑、Edge Function 和数据库 RLS，不能把前端邮箱判断当成安全边界。
@@ -936,6 +936,7 @@ admin-ai-access.html
 | #23 | 管理员阅读/词书页面 | `css/admin-shared.css`, `css/admin-exam-collections.css` | 删除已由 `card-surfaces.css` 接管的 `.admin-panel`、`.collection-mode-card` 边框/阴影声明 | `73ec0c3` | 分支源码回读与选择器覆盖检查通过 |
 | #25 | 学习者词书目录 | `css/exam-collections.css` | 移除已由共享卡片层接管的边框与书卡阴影声明；保留 hero/detail 软阴影与书卡 hover 位移 | `dd184da` | 选择器覆盖与保留规则静态检查通过 |
 | #27 | 每日阅读页 | 新增 `css/reading.css`、`js/reading.js`；更新 `reading.html` | 抽离页面内联样式与文章/词汇加词控制器，保持 CSS/JS 加载顺序 | `39d2fd8` | 3 个文件回读；无内联块；资源顺序与关键逻辑标记检查通过 |
+| #29 | 个人词汇导入页 | 新增 `js/import-page.js`；更新 `import.html` | 抽离页面级登录门禁，保留原脚本位置（auth-nav 后、storage 前）与重定向行为 | `9937437` | 2 个文件回读；无内联脚本；原始脚本顺序与会话逻辑检查通过 |
 
 ### 14.2 当前初步 CSS 责任归属
 
@@ -950,6 +951,7 @@ admin-ai-access.html
 | 管理阅读专属列表/容器 | `admin-reading.css` | 不再承担通用管理框架和通用词汇编辑器 |
 | 管理词书专属模式/列表/分页 | `admin-exam-collections.css` | 不依赖 `admin-reading.css` |
 | 每日阅读页面 | `js/reading.js` 负责查询/渲染/加词；`css/reading.css` 负责正文/摘要/词汇注释/加词控件 | 不再由 HTML 内联脚本/样式承担 |
+| 个人词汇导入页面 | `js/import-page.js` 负责页面会话门禁；`js/vocabulary.js` 负责词汇/文件导入 | 门禁与词汇业务逻辑分离；前端门禁不替代 RLS |
 | 学习者词书目录卡片/详情 | `exam-collections.css` 负责布局、排版、响应式与内部列表；`card-surfaces.css` 负责统一边框/书卡阴影约束 |
 
 ### 14.3 验收边界与未完成项
