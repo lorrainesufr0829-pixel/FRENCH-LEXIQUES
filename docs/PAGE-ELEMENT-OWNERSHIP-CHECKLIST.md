@@ -352,7 +352,7 @@ auth.html ──认证回调/邮件流程──> auth-callback.html（待核实�
 | `import.html` | `supabase.js`、`auth-nav.js`、`storage.js`、`vocabulary.js`、`app.js`、`i18n.js`、`settings.js`、`brand-loader.js`、`ai-assistant.js`；另有 XLSX CDN | 导入表单与文件解析由 vocabulary.js；内联脚本另做登录检查 |
 | `statistics.html` | `supabase.js`、`auth-nav.js`、`storage.js`、`app.js`、`statistics.js`、`i18n.js`、`settings.js`、`brand-loader.js`、`ai-assistant.js` | 统计值、分布内容和目标进度由 statistics.js |
 | `settings.html` | `supabase.js`、`auth-nav.js`、`storage.js`、`app.js`、`i18n.js`、`settings.js`、`changelog.js`、`brand-loader.js`、`ai-assistant.js` | 设置持久化由 settings.js；更新日志列表由 changelog.js |
-| `reading.html` | `supabase.js`、`brand-loader.js`、`ai-assistant.js`；HTML 内含约 89 行内联脚本 | **阅读文章渲染和“加入个人词库”操作由页面内联脚本承担，不存在外部 reading.js 引用** |
+| `reading.html` | `supabase.js`、`reading.js`、`brand-loader.js`、`ai-assistant.js` | **文章查询、渲染、词汇注释和加入个人词库由 `js/reading.js` 负责；页面样式由 `css/reading.css` 负责** |
 | `auth.html` | `supabase.js`、`auth-nav.js`、`i18n.js`、`brand-loader.js` | 登录/注册 DOM 在 HTML；认证逻辑需继续核对 Supabase/Auth 事件 |
 | `auth-callback.html` | `supabase.js` | 回调处理需继续核对 supabase.js 与 HTML 内联逻辑 |
 | `welcome.html` | 无本地 JS | 独立 landing 页面，交互以静态链接为主；待核实无脚本控件 |
@@ -389,7 +389,7 @@ auth.html ──认证回调/邮件流程──> auth-callback.html（待核实�
 - 17 个 HTML 页面都引用 `css/card-surfaces.css?v=20261221-borderless1`，但该文件并非所有页面最后一个资源（脚本通常位于后部；CSS 本身在各页样式列表末端）。需要进一步检查页面内联 style 和运行时注入样式。
 - 多数学习者页面共享 `style.css`、`theme.css`、`brand-ip.css`、`site-polish.css`、`ui-system.css`、`card-surfaces.css`；功能页再加载对应专属 CSS。
 - `welcome.html` 是明显例外：仅加载 `landing.css` 和 `card-surfaces.css`，不走常规学习系统样式栈。
-- `reading.html` 没有独立 reading CSS，阅读结构主要落在 `style.css` / 全局层；阅读逻辑在 HTML 内联脚本。
+- `reading.html` 已有独立 `css/reading.css` 与 `js/reading.js`；页面内联 CSS/JS 已抽离（PR #27），资源顺序保持原位。
 - `admin-exam-collections.html` 已改为加载 `admin-shared.css` 与 `admin-exam-collections.css`；`admin-reading.html` 加载 `admin-shared.css` 与 `admin-reading.css`。公共表单/词汇编辑器样式已从阅读专属文件中抽出（PR #21）。
 - 初步规则规模：`style.css` 约 449 个选择器命中、11 个 !important；`theme.css` 约 480 个选择器命中、550 个 !important；`brand-ip.css` 约 154 个选择器命中、16 个 !important；`site-polish.css` 约 144 个选择器命中、4 个 !important；`ui-system.css` 约 355 个选择器命中、27 个 !important。统计为粗略正则提取，需用 CSS parser 精确化。
 - `card-surfaces.css` 当前仅约 6 个大选择器组、4 个 !important。其泛化属性选择器覆盖面较广，必须审计表单、管理面板和嵌套卡片是否被误伤。
@@ -399,7 +399,7 @@ auth.html ──认证回调/邮件流程──> auth-callback.html（待核实�
 
 ### 11.4 本轮发现的需要纠正/继续核实事项
 
-1. 先前初稿将 `reading.html` 逻辑笼统归入外部脚本；实际 HTML 没有 `reading.js`，渲染与加词逻辑写在内联脚本中。今后应把阅读页内联脚本作为需迁移/归属治理的对象。
+1. 阅读页原先将渲染与加词逻辑写在 HTML 内联脚本中；已通过 PR #27 抽取为 `js/reading.js`，样式抽取为 `css/reading.css`。
 2. `import.html` 有独立内联登录检查；它与 `vocabulary.js` 的导入逻辑是不同责任。
 3. `study-session.html` 和 `study.html` 共用 `study.js`，但通过页面 DOM/状态承担不同职责；应继续拆分学习设置与会话控制的责任边界。
 4. 多个页面的 CSS 版本 query 不一致（例如 theme.css、brand-ip.css、auth-nav.js、settings.js、study.js）；必须记录版本差异，确认是否为有意回滚或遗留缓存参数。
@@ -446,11 +446,11 @@ reading.html
         └── 来源链接（source_url 有值时）
 ```
 
-- **DOM/数据责任：** `reading.html` 内联脚本（约 5.7K 字符），读取 URL 的 `id`，查询 `daily_readings` 中已发布文章；生成文章、词汇条目、类别/级别选择器和添加按钮。不存在独立 `reading.js`。
-- **交互责任：** 同一内联脚本中的 `addWordToLibrary`、`showLogin`；读取当前会话，检查个人 `vocabulary` 重复词，必要时插入词条，再写入 `vocabulary_category_links`。
-- **样式候选：** 页面加载 `style.css`、`theme.css`、`brand-ip.css`、`site-polish.css`、`ui-system.css`、`ai-assistant.css`、`card-surfaces.css`；尚未通过 computed style 确认各阅读元素唯一 CSS 负责人。
+- **DOM/数据责任：** `js/reading.js`（约 5.7K 字符），读取 URL 的 `id`，查询 `daily_readings` 中已发布文章；生成文章、词汇条目、类别/级别选择器和添加按钮。
+- **交互责任：** `js/reading.js` 中的 `addWordToLibrary`、`showLogin`；读取当前会话，检查个人 `vocabulary` 重复词，必要时插入词条，再写入 `vocabulary_category_links`。
+- **样式候选：** `css/reading.css` 负责阅读正文、摘要、词汇注释和加词控件；共享 Header/主题/卡片表面仍由全局 CSS 提供，尚未通过 computed style 完成最终视觉责任验收。
 - **异常/空状态：** 缺少 id、查询失败或文章不存在时，脚本在文章根容器输出不可用提示；无词汇时不创建词汇区；登录失效、类别未选、重复词、写入失败分别更新状态提示。
-- **架构判断：** 文章查询、模板、个人词库写入全部内嵌 HTML，责任定位不够集中。后续可评估抽取 `js/reading.js`，但本轮不移动代码，以免引入行为回归。
+- **架构判断：** 页面结构留在 HTML，业务逻辑与专属样式已拆到独立资源；后续需进行浏览器交互和视觉回归。
 
 #### `import.html` — 个人词汇导入
 
@@ -600,7 +600,7 @@ admin-exam-collections.html
 
 | 页面元素/功能 | HTML/DOM 来源 | 行为/数据责任 | CSS 候选/待核实项 | 结论 |
 |---|---|---|---|---|
-| 阅读文章、摘要、词汇注释与加词控件 | `reading.html` 的 `#reading-article` | `reading.html` 内联脚本 | 全局样式栈；无专属 reading CSS | JS 责任已定位；建议后续评估抽离 |
+| 阅读文章、摘要、词汇注释与加词控件 | `reading.html` 的 `#reading-article` | `js/reading.js` | `css/reading.css` + 全局主题/表面层 | 已抽离内联资源；浏览器验收待完成 |
 | 导入反馈弹层 | 初始不存在，`vocabulary.js` 动态创建 | `js/vocabulary.js` | `comic-feedback*` 对应样式需追踪 | 动态 DOM 已定位 |
 | 导入页认证门禁 | `import.html` 内联脚本 | `lexiqueAuth.getSession` | 无独立视觉组件 | 仅前端路由门禁，不构成 RLS |
 | 学习设置 | `study.html` 静态表单 | `js/study.js` | `study-enhancements.css` 等待 computed style 核实 | 与会话页共用脚本 |
@@ -610,7 +610,7 @@ admin-exam-collections.html
 
 ### 12.3 本轮明确的架构问题与下一步
 
-1. `reading.html` 的业务查询、模板渲染和个人词库写入都在内联脚本中；应作为未来独立脚本抽离候选，但暂不改动。
+1. 阅读页已抽离为 `js/reading.js` 与 `css/reading.css`；后续需验证登录跳转、重复词处理、分类关联和异常状态。
 2. `import.html` 的认证门禁与 `vocabulary.js` 的导入功能分属不同层；应分别追踪会话门禁和数据写入授权，不把前端重定向视为安全控制。
 3. `study.js` 同时承担设置页和会话页；应进一步拆分“会话配置/加载数据/学习状态机/页面 DOM 控制器”的职责边界。
 4. `exam-collections.js` 和 `admin-exam-collections.js` 各自动态生成列表，后续应把加载、空态、错误态、分页和行模板纳入页面元素树及 CSS 责任矩阵。
@@ -894,7 +894,7 @@ admin-ai-access.html
 
 ### 13.3 新增的结构/责任风险
 
-1. **多个 HTML 仍保留业务内联脚本：** `auth.html`、`auth-callback.html`、`admin.html`、`settings.html`、`import.html`、`reading.html`。这些脚本分别承担认证、回调、门禁、tab 切换、路由检查和内容写入；后续应按业务边界评估抽离，不应简单全部集中到一个公共脚本。
+1. **多个 HTML 仍保留业务内联脚本：** `auth.html`、`auth-callback.html`、`admin.html`、`settings.html`、`import.html`。这些脚本分别承担认证、回调、门禁、tab 切换和路由检查；后续按业务边界评估抽离。阅读页已于 PR #27 完成抽离。
 2. **共享组件跨页面注入：** `auth-nav.js`、`brand-loader.js`、`ai-assistant.js` 的动态 DOM 不能只出现在页面静态树中；必须作为跨页面子树纳入 CSS/JS 责任矩阵。
 3. **资源版本参数不一致：** `theme.css` 已在 16 个加载该文件的 HTML 页面统一为 `?v=20261221-theme-refresh1`（PR #19）；`welcome.html` 不加载该文件。`brand-ip.css`、`settings.js`、`auth-nav.js` 等其他资源的版本参数仍不一致，需继续核对。
 4. **权限前端门禁重复：** 管理员 hub、词书管理、阅读管理、更新日志管理和 AI 访问管理各自有前端身份判断；必须继续比对账号判定逻辑、Edge Function 和数据库 RLS，不能把前端邮箱判断当成安全边界。
@@ -935,6 +935,7 @@ admin-ai-access.html
 | #21 | 管理员阅读/词书页面 | 新增 `css/admin-shared.css`；更新两页 HTML 与 `admin-reading.css` | 抽出共享管理表单和词汇编辑器样式；词书页不再依赖阅读专属 CSS | `c4eda0b` | 四个文件回读及依赖检查通过 |
 | #23 | 管理员阅读/词书页面 | `css/admin-shared.css`, `css/admin-exam-collections.css` | 删除已由 `card-surfaces.css` 接管的 `.admin-panel`、`.collection-mode-card` 边框/阴影声明 | `73ec0c3` | 分支源码回读与选择器覆盖检查通过 |
 | #25 | 学习者词书目录 | `css/exam-collections.css` | 移除已由共享卡片层接管的边框与书卡阴影声明；保留 hero/detail 软阴影与书卡 hover 位移 | `dd184da` | 选择器覆盖与保留规则静态检查通过 |
+| #27 | 每日阅读页 | 新增 `css/reading.css`、`js/reading.js`；更新 `reading.html` | 抽离页面内联样式与文章/词汇加词控制器，保持 CSS/JS 加载顺序 | `39d2fd8` | 3 个文件回读；无内联块；资源顺序与关键逻辑标记检查通过 |
 
 ### 14.2 当前初步 CSS 责任归属
 
@@ -948,6 +949,7 @@ admin-ai-access.html
 | 管理员共享表单/词汇编辑器 | `admin-shared.css` | 阅读页专属 CSS 不再作为词书页共享依赖 |
 | 管理阅读专属列表/容器 | `admin-reading.css` | 不再承担通用管理框架和通用词汇编辑器 |
 | 管理词书专属模式/列表/分页 | `admin-exam-collections.css` | 不依赖 `admin-reading.css` |
+| 每日阅读页面 | `js/reading.js` 负责查询/渲染/加词；`css/reading.css` 负责正文/摘要/词汇注释/加词控件 | 不再由 HTML 内联脚本/样式承担 |
 | 学习者词书目录卡片/详情 | `exam-collections.css` 负责布局、排版、响应式与内部列表；`card-surfaces.css` 负责统一边框/书卡阴影约束 |
 
 ### 14.3 验收边界与未完成项
