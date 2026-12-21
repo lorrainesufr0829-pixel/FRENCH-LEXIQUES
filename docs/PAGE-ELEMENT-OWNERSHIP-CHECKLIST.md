@@ -414,3 +414,505 @@ auth.html ──认证回调/邮件流程──> auth-callback.html（待核实�
 - [ ] 逐个页面完整重建动态 DOM 层级与状态分支
 - [ ] 对所有内联脚本逐行归属和迁移风险核查
 - [ ] 浏览器运行时 DOM 与元素树核验
+
+
+## 12. P1 动态 DOM 与页面内部责任补充（2026-12-21）
+
+本节基于 `main` 分支本轮实际回读的 HTML 与 JS 源码。已核实页面：`reading.html`、`import.html`、`study.html`、`study-session.html`、`exam-collections.html`、`admin-exam-collections.html`；JS：`js/study.js`、`js/vocabulary.js`、`js/exam-collections.js`、`js/admin-exam-collections.js`。这是源码级责任追踪，不是浏览器运行时 DOM 或视觉验收。
+
+### 12.1 本轮页面内部元素树（含动态节点）
+
+#### `reading.html` — 每日阅读详情
+
+```text
+reading.html
+└── .reading-page
+    ├── .site-header                         [brand-loader.js 注入品牌内容]
+    └── #reading-article                     [内联脚本唯一负责文章主体]
+        ├── 来源 / 发布日期 / 标题
+        ├── .reading-summary                 [summary_zh 有值时显示]
+        ├── .reading-body[lang=fr]            [content_fr]
+        ├── .reading-vocab（有词汇时）
+        │   └── .reading-vocab-list
+        │       └── .reading-vocab-item × N
+        │           ├── 词条 / 中文释义
+        │           ├── .vocab-example（可选）
+        │           ├── .vocab-translation（可选）
+        │           └── .reading-vocab-actions
+        │               ├── .reading-category
+        │               ├── .reading-level
+        │               ├── .reading-add-button
+        │               └── .reading-vocab-status[aria-live]
+        └── 来源链接（source_url 有值时）
+```
+
+- **DOM/数据责任：** `reading.html` 内联脚本（约 5.7K 字符），读取 URL 的 `id`，查询 `daily_readings` 中已发布文章；生成文章、词汇条目、类别/级别选择器和添加按钮。不存在独立 `reading.js`。
+- **交互责任：** 同一内联脚本中的 `addWordToLibrary`、`showLogin`；读取当前会话，检查个人 `vocabulary` 重复词，必要时插入词条，再写入 `vocabulary_category_links`。
+- **样式候选：** 页面加载 `style.css`、`theme.css`、`brand-ip.css`、`site-polish.css`、`ui-system.css`、`ai-assistant.css`、`card-surfaces.css`；尚未通过 computed style 确认各阅读元素唯一 CSS 负责人。
+- **异常/空状态：** 缺少 id、查询失败或文章不存在时，脚本在文章根容器输出不可用提示；无词汇时不创建词汇区；登录失效、类别未选、重复词、写入失败分别更新状态提示。
+- **架构判断：** 文章查询、模板、个人词库写入全部内嵌 HTML，责任定位不够集中。后续可评估抽取 `js/reading.js`，但本轮不移动代码，以免引入行为回归。
+
+#### `import.html` — 个人词汇导入
+
+```text
+import.html
+├── Header / 学习进度 / 主导航
+└── .import-container
+    ├── 手动新增卡片
+    │   └── #new-word / #new-meaning / #new-category / #new-level / #add-word-btn
+    ├── 文件导入卡片
+    │   └── #file-upload（.xlsx / .csv）
+    ├── 格式说明卡片
+    └── 导入历史卡片
+        └── .history-empty（静态初始空态；动态历史待核实）
+    └── #import-comic-overlay（vocabulary.js 按需创建）
+        └── .comic-feedback[role=dialog]
+            ├── .comic-feedback__icon
+            ├── .comic-feedback__close
+            ├── .comic-feedback__title
+            └── .comic-feedback__detail（有消息时）
+```
+
+- **认证责任：** HTML 内联 `requireImportLogin` 在页面加载时调用 `lexiqueAuth.getSession()`；无会话或异常时重定向 `auth.html?redirect=import.html`。
+- **导入/词库交互责任：** `js/vocabulary.js` 负责手动新增、重复检测、词汇写入、分类关联及词库相关渲染；文件解析和保存需继续逐函数核对。其 `showComicFeedback` 会动态创建全屏反馈层和 dialog。
+- **第三方依赖：** 页面加载 XLSX CDN；文件输入 accept 为 `.xlsx,.csv`。实际文件类型校验、大小限制及 CSV/XLSX 解析边界仍需单独验证。
+- **责任区分：** 内联脚本只做页面访问前的会话门禁，不等同于数据写入权限；最终安全边界必须由数据库 RLS/服务端校验保证。
+
+#### `study.html` — 学习任务设置
+
+```text
+study.html
+├── Header / 学习进度 / 主导航
+└── .study-container
+    └── .study-launch-panel
+        ├── 标题 / 说明 / 序号与标签
+        └── #study-setup
+            ├── #study-mode
+            ├── #study-focus
+            ├── #study-category
+            ├── #study-count
+            ├── #start-study-btn
+            └── #study-load-message
+```
+
+- **JS 责任：** `js/study.js` 在设置页读取四个控件值，形成 `sessionConfig`，写入 `sessionStorage.lexique_study_session`，然后跳转 `study-session.html`。
+- **状态：** 分类选项由学习词汇数据动态填充；加载、无可学习词汇和启动失败状态由同一脚本更新。
+- **重要边界：** 设置页和会话页共用同一个 706 行左右的 `study.js`，但前者负责配置/启动，后者负责会话状态机。当前是同文件内通过 `body.dataset.studyPage` 区分，不应误认为两页拥有完全相同的 DOM 或交互。
+
+#### `study-session.html` — 学习会话
+
+```text
+study-session.html
+├── .study-immersive-shell
+│   ├── .immersive-topbar（退出 / 品牌 / 会话标签）
+│   ├── #study-load-message
+│   └── #study-session
+│       ├── 会话进度 / 当前词汇级别与分类
+│       ├── #mode-flashcards
+│       │   ├── #study-card-front / #study-word / #reveal-answer-btn
+│       │   └── #study-card-back / #study-meaning / #flashcard-feedback
+│       ├── #mode-choice
+│       │   ├── #choice-target-word
+│       │   ├── #choice-options（JS 动态生成按钮）
+│       │   └── #choice-feedback
+│       ├── #mode-recall
+│       │   ├── #recall-meaning
+│       │   ├── #recall-answer-form / #study-answer / #check-answer-btn
+│       │   └── #recall-feedback / #recall-correct-answer
+│       ├── #mode-listening
+│       │   ├── #study-audio-btn / 音频提示、状态、来源
+│       │   ├── #listening-options（JS 动态生成按钮）
+│       │   └── #listening-feedback / 正确答案
+│       └── #study-rating（Again / Hard / Good / Easy）
+└── #study-complete
+    ├── 完成摘要 / 准确率 / 复习数 / 用时
+    └── #study-again-btn
+```
+
+- **JS 责任：** `js/study.js` 控制四种模式面板显隐、队列和当前词、选项生成、答案判断、音频准备/缓存/来源归属、熟练度评分、完成页和退出路由。
+- **状态与持久化：** 会话配置从 `sessionStorage.lexique_study_session` 读取；个人词汇和复习状态加载、评分保存及会话完成逻辑均在 `study.js`。词书训练通过配置中的 `collectionId` 区分，完成摘要明确提示词书专属会话不修改个人 Library。
+- **动态节点：** 选择题/听力选项由脚本创建 button 和内部 span；音频来源/许可链接由脚本创建；这些节点不在 HTML 初始结构中。
+- **事件：** 设置启动、答案揭示、听力播放、回忆表单提交、退出、再次学习、评分按钮和键盘快捷键均在 `study.js` 绑定。
+- **责任风险：** 一个脚本同时负责设置页与沉浸会话页；后续重构应先建立共享状态/数据层与两个页面控制器的边界，不要直接拆文件而未验证初始化顺序。
+
+#### `exam-collections.html` — 学习者词书目录与详情
+
+```text
+exam-collections.html
+├── Header / 主导航
+└── .exam-page
+    ├── .exam-hero（标题、介绍、标签、装饰插画）
+    ├── .exam-toolbar
+    │   ├── 词书数量
+    │   └── 级别筛选 / 类型筛选 / 搜索
+    ├── .exam-catalog-layout
+    │   ├── #exam-collection-grid
+    │   │   └── .exam-book-card × N（JS 生成）
+    │   │       ├── 类型 / 级别 / 标题 / 副标题 / 描述 / 出版社
+    │   │       └── 详情入口 / 开始训练入口
+    │   └── 侧栏学习路径说明 / 个人词库入口
+    ├── #exam-detail[hidden]
+    │   ├── 标题 / 描述 / 关闭按钮 / 词数
+    │   ├── 词汇搜索
+    │   ├── #exam-word-list
+    │   │   └── .exam-word-row × N（JS 生成）
+    │   └── 分页 / 状态
+    └── #exam-page-status
+```
+
+- **JS 责任：** `js/exam-collections.js` 负责多语言文案、公开词书读取、筛选、搜索、卡片模板、详情加载、词汇分页和登录后的整本词书训练。
+- **状态分支：** 目录加载中、读取失败、无已发布词书、筛选无结果；详情加载中、读取失败、词书无词汇、搜索无匹配；未登录训练重定向。
+- **数据边界：** 目录查询 `exam_collections` 中已发布词书；详情从 `exam_collection_words` 读取对应词书词汇。具体 RLS 与公开可读策略仍列入 P4。
+
+#### `admin-exam-collections.html` — 管理员词书创建与管理
+
+```text
+admin-exam-collections.html
+├── Header / 主导航
+└── .admin-page
+    ├── #admin-gate / #admin-status
+    └── #admin-workspace[hidden]
+        ├── #collection-home
+        │   ├── #choose-create
+        │   └── #choose-manage
+        ├── #collection-editor[hidden]
+        │   ├── 创建/编辑模式标签与标题
+        │   ├── #collection-form（词书元数据、发布状态）
+        │   ├── 词汇编辑器
+        │   │   ├── 手动添加 / CSV 文件导入
+        │   │   ├── 搜索 / 数量 / 分页
+        │   │   └── #book-vocab-editor
+        │   │       └── .vocab-editor-row × 当前页词汇（JS 生成）
+        │   │           └── 8 个字段输入 + 删除按钮
+        │   └── 保存 / 新建 / 返回 / 状态消息
+        └── #collection-manager[hidden]
+            └── #collection-list
+                └── .admin-book-row × N（JS 生成）
+                    └── 编辑 / 发布或撤回
+```
+
+- **JS 责任：** `js/admin-exam-collections.js` 负责管理员邮箱检查、工作区门禁、创建/管理/编辑模式切换、词书回填、CSV 解析、词汇分页和字段编辑、保存及发布状态切换。
+- **动态节点：** 词汇行每行含 French word、Chinese meaning、English meaning、French definition、Part of speech、Topic、French example、Example translation；管理列表每条有 Edit 与 Publish/Unpublish。
+- **状态分支：** Supabase 不可用、未授权、加载失败、空词书列表、空词汇列表、搜索无结果、CSV 无有效行、保存/发布失败或成功。
+- **重要发现：** 页面模式切换已由 `showMode` 控制，HTML 中三个工作区分别隐藏；词汇行由 JS 动态生成。此处是页面元素树必须包含的动态内容，不能只记录静态表单 ID。
+
+### 12.2 本轮责任矩阵增补
+
+| 页面元素/功能 | HTML/DOM 来源 | 行为/数据责任 | CSS 候选/待核实项 | 结论 |
+|---|---|---|---|---|
+| 阅读文章、摘要、词汇注释与加词控件 | `reading.html` 的 `#reading-article` | `reading.html` 内联脚本 | 全局样式栈；无专属 reading CSS | JS 责任已定位；建议后续评估抽离 |
+| 导入反馈弹层 | 初始不存在，`vocabulary.js` 动态创建 | `js/vocabulary.js` | `comic-feedback*` 对应样式需追踪 | 动态 DOM 已定位 |
+| 导入页认证门禁 | `import.html` 内联脚本 | `lexiqueAuth.getSession` | 无独立视觉组件 | 仅前端路由门禁，不构成 RLS |
+| 学习设置 | `study.html` 静态表单 | `js/study.js` | `study-enhancements.css` 等待 computed style 核实 | 与会话页共用脚本 |
+| 会话模式/选项/评分/完成 | `study-session.html` 静态容器 + JS 生成选项 | `js/study.js` | `study-enhancements.css`、`study-immersive.css` | 行为责任已定位，视觉唯一负责人未确认 |
+| 学习者词书卡片/词条 | 静态容器 + `js/exam-collections.js` 模板 | `js/exam-collections.js` | `exam-collections.css` | 动态状态已初步还原 |
+| 管理员词汇编辑行/词书列表 | 静态容器 + `js/admin-exam-collections.js` 模板 | `js/admin-exam-collections.js` | `admin-exam-collections.css` 与 `admin-reading.css` 可能交叉 | 动态节点已定位，CSS 唯一责任仍待审计 |
+
+### 12.3 本轮明确的架构问题与下一步
+
+1. `reading.html` 的业务查询、模板渲染和个人词库写入都在内联脚本中；应作为未来独立脚本抽离候选，但暂不改动。
+2. `import.html` 的认证门禁与 `vocabulary.js` 的导入功能分属不同层；应分别追踪会话门禁和数据写入授权，不把前端重定向视为安全控制。
+3. `study.js` 同时承担设置页和会话页；应进一步拆分“会话配置/加载数据/学习状态机/页面 DOM 控制器”的职责边界。
+4. `exam-collections.js` 和 `admin-exam-collections.js` 各自动态生成列表，后续应把加载、空态、错误态、分页和行模板纳入页面元素树及 CSS 责任矩阵。
+5. 本轮只完成源码静态追踪。**尚未完成**浏览器运行时 DOM 快照、computed styles、交互实测、移动端/主题回归、Supabase RLS 验证；不得将本节视为 P1 全部完成。
+
+### 12.4 本轮变更记录
+
+| 日期 | 变更编号 | 页面/元素 | 责任文件 | 变更内容 | 分支/PR/Commit | 验证 | 状态 |
+|---|---|---|---|---|---|---|---|
+| 2026-12-21 | P1-DOM-02 | 阅读、导入、学习设置/会话、学习者词书、管理员词书 | 6 个 HTML、4 个 JS | 补充逐页动态元素树、状态分支和行为责任定位 | `docs/p1-dynamic-dom-audit-20261221`（待 PR） | main 源码回读；未做浏览器验证 | 静态追踪已完成，P1 未完成 |
+
+
+## 13. P1 其余页面与共享动态组件追踪（2026-12-21）
+
+本节继续基于 `main` 分支源码回读，覆盖其余 11 个页面及公共 JS。页面静态结构与脚本入口均来自实际文件；动态节点依据 JS 模板/DOM API 初步还原。浏览器运行时快照和样式计算仍未执行。
+
+### 13.1 逐页内部元素树
+
+#### `index.html` — 首页仪表盘
+
+```text
+index.html
+├── Header / 学习进度（4 项）
+├── 主导航
+└── main-content
+    ├── .learning-goals
+    │   ├── Daily goal：目标值 / 完成值 / 进度轨道 / 说明
+    │   ├── Weekly goal：目标值 / 完成值 / 进度轨道 / 说明
+    │   └── Monthly goal：目标值 / 完成值 / 进度轨道 / 说明
+    ├── .featured-word
+    │   └── #daily-featured-word
+    │       ├── 等级 / 主题 / AI 推荐理由（条件显示）
+    │       ├── 单词 / 音标 / 词性 / 释义
+    │       ├── 法语例句 / 例句翻译
+    │       ├── 发音按钮
+    │       └── 分类选择 / 级别选择 / 加入个人词库 / 状态
+    ├── 每日阅读 #daily-reading-entry
+    │   ├── 来源 / 级别日期 / 标题 / 摘要
+    │   └── 站内阅读入口
+    └── 每日听力 #daily-listening-entry
+        ├── 来源 / 级别日期 / 标题 / 摘要
+        └── audio / 节目链接 / 文字稿链接（按数据条件）
+```
+
+- **进度与目标：** `js/app.js` 更新 Header 进度指标与 Daily/Weekly/Monthly 目标；目标数在脚本中定义为 daily 20、weekly 140、monthly 600，需继续核对其与用户设置/产品口径的一致性。
+- **每日内容：** `js/daily-content.js` 负责 AI 每日精选词、个人弱词复习状态读取、共享阅读内容读取与三个区域渲染。个人复习算法结果保留为独立变量，不再覆盖共享每日精选词。
+- **品牌与助手：** `brand-loader.js` 注入五福；`ai-assistant.js` 在认证后初始化悬浮助手。
+- **状态：** AI 服务不可用时回退平台精选词；登录状态影响个性化数据读取和加词操作；阅读/听力暂无已发布内容时显示准备中/空状态。
+- **样式候选：** 首页额外加载 `daily-content.css`、`home-goals.css`；精选词、目标进度的视觉唯一负责人仍需与公共 `ui-system.css` 逐项比较。
+
+#### `library.html` — 个人词库
+
+```text
+library.html
+├── Header / 学习进度 / 主导航
+└── .library-container
+    └── .library-layout
+        ├── .library-sidebar
+        │   └── #library-category-list
+        │       └── 分类项 × N（JS 动态生成/更新）
+        └── .library-content
+            ├── #library-search
+            ├── #word-count
+            ├── #word-list
+            │   ├── .word-row × 当前页词汇
+            │   │   ├── 单词 / 释义 / 序号
+            │   │   └── 行操作（编辑/删除等，以 JS 实际模板为准）
+            │   └── .library-empty-state（无词或搜索无结果）
+            └── #library-pagination（上一页 / 页码 / 下一页）
+```
+
+- **责任：** `js/vocabulary.js` 负责分类/词库加载、搜索、筛选、分页、行节点创建和相关交互；`js/storage.js` 提供词汇/进度数据访问基础；`js/app.js` 更新顶部进度。
+- **状态：** 空词库、当前分类无词、搜索无匹配、分页边界；具体编辑/删除写入路径需结合该脚本剩余函数与 Supabase RLS 继续追踪。
+- **CSS：** 页面加载公共 CSS 栈，无单独 library 专属 CSS；`style.css` 与 `ui-system.css` 的词行规则需列入冲突审计。
+
+#### `statistics.html` — 个人学习统计
+
+```text
+statistics.html
+├── Header / 学习进度 / 主导航
+└── .statistics-main
+    ├── 标题 / 当前级别
+    ├── .statistics-overview
+    │   ├── 总词汇量
+    │   ├── 已掌握词汇
+    │   └── 目标完成率 / 进度条
+    ├── 级别分布区
+    │   └── .statistics-breakdown（JS 生成分布行）
+    ├── 分类分布区
+    │   └── .statistics-breakdown（JS 生成分布行）
+    ├── 今日复习 / 今日掌握 / 连续学习指标
+    └── #statistics-message（错误/状态）
+```
+
+- **责任：** `js/statistics.js` 通过 `getVocabulary()`、`getUserProgress()` 计算总量、掌握量、目标比例、级别和分类分布；分布条形行动态写入容器。
+- **空状态：** 无词汇时输出 `.statistics-empty`；加载失败时更新统计提示。
+- **注意：** 统计页没有独立图表库引用，当前是 DOM/CSS 分布条，不应在责任矩阵中误记为图表插件。
+
+#### `settings.html` — 设置、外观与更新日志
+
+```text
+settings.html
+├── Header / 学习进度 / 主导航
+└── .settings-page
+    └── .settings-layout
+        ├── .settings-sidebar
+        │   └── .settings-tab × 7
+        │       ├── appearance
+        │       ├── language
+        │       ├── display
+        │       ├── learning
+        │       ├── library
+        │       ├── updates
+        │       └── about（需按实际 HTML 重新确认标签数量/映射）
+        └── .settings-content
+            ├── #appearance：主题 / 强调色 / 英法中文字体
+            ├── #language：语言选择
+            ├── #display：显示偏好
+            ├── #learning：学习偏好
+            ├── #library：词库偏好
+            ├── #updates：#release-notes-list / 管理员入口
+            └── #about：版本 / 词汇数量
+```
+
+- **交互责任：** 页面内联脚本负责 tab 与 panel 的 active 切换；`js/settings.js` 负责主题、强调色、字体、语言等偏好应用与持久化；`js/changelog.js` 负责公开更新日志列表。
+- **注意：** 静态提取到的 tab 与 panel 映射需在后续 DOM 解析时逐一配对；本轮不把“设置分区数量”作为已验收事实。HTML 内联 tab 脚本不应与偏好持久化混为一谈。
+
+#### `auth.html` — 登录与注册
+
+```text
+auth.html
+├── Header / 品牌
+└── .auth-page
+    ├── .auth-panel
+    │   ├── .auth-tabs（登录 / 注册）
+    │   ├── #login-form（邮箱 / 密码 / 忘记密码）
+    │   ├── #signup-form（邮箱 / 密码）
+    │   ├── #resend-confirmation
+    │   └── #auth-message[aria-live]
+    └── 返回首页
+```
+
+- **责任：** 页面内联脚本处理 tab 切换、登录、注册、忘记密码、重发确认邮件、错误文案和认证后跳转；`supabase.js` 提供认证客户端；`auth-nav.js` 负责 Header 登录状态。
+- **安全相关观察：** 内联脚本使用 `allowedRedirects` 白名单控制 redirect 参数，未列入白名单的值回到首页。白名单目前应与所有合法登录后目的页面（例如阅读详情、学习会话）逐项核对，不能仅凭页面存在推断可作为回跳目标。
+- **状态：** 登录失败、邮箱未验证、用户已存在、密码不符合要求、重发邮件、认证成功等状态通过状态区域显示。
+
+#### `auth-callback.html` — 邮箱确认/认证回调
+
+```text
+auth-callback.html
+├── Header / 品牌
+└── .callback-panel
+    ├── #callback-title
+    ├── #callback-message
+    └── #callback-link（失败时显示）
+```
+
+- **责任：** HTML 内联脚本读取 query/hash 中的错误信息、token_hash/type 或 PKCE code；调用 `verifyOtp`、`getSession` 或 `exchangeCodeForSession`；成功/失败后清理 URL 并更新状态。
+- **状态：** URL 携带错误、验证失败、回调成功、无效/过期链接；需进一步核对成功后的实际重定向目标和 Supabase Dashboard 配置。
+
+#### `welcome.html` — 公开欢迎页
+
+```text
+welcome.html
+└── .landing-shell
+    ├── .landing-nav（品牌 / 登录链接）
+    ├── .hero
+    │   ├── 标题 / 介绍 / CTA
+    │   └── 五福插画 / 装饰贴纸
+    ├── .trust-strip
+    ├── #features
+    │   └── .feature-grid / .feature-card × N
+    ├── #path
+    │   └── 学习路径 / 级别列表
+    ├── .closing（CTA）
+    └── .landing-footer
+```
+
+- **责任：** 静态 HTML；无本地 JS。样式由 `landing.css` 负责主页面结构，`card-surfaces.css` 提供卡片表面约束。该页面与学习系统常规 CSS 栈隔离。
+- **状态：** 无客户端业务状态；CTA 目标和移动端导航需在导航树审计中继续核验。
+
+#### `admin.html` — 管理员平台入口
+
+```text
+admin.html
+├── Header / 主导航
+└── .admin-hub
+    ├── #hub-gate
+    │   ├── 管理平台说明 / #hub-status
+    │   └── #hub-login
+    └── #hub-workspace[hidden]
+        └── .hub-grid
+            ├── 词书管理入口
+            ├── 阅读管理入口
+            ├── AI 访问管理入口
+            └── 更新日志管理入口
+```
+
+- **责任：** HTML 内联脚本使用 `lexiqueAuth.getUser()` 检查当前用户邮箱；符合管理员账号才隐藏 gate、显示 workspace。入口卡片为静态链接；品牌由 `brand-loader.js` 注入。
+- **权限边界：** 管理员入口的前端邮箱判断只控制 UI；各子页面还需要独立校验，数据库写操作必须由 RLS/服务端授权兜底。
+
+#### `admin-reading.html` — 每日阅读内容管理
+
+```text
+admin-reading.html
+├── Header / 主导航
+└── .admin-page
+    ├── #admin-gate / #admin-status
+    └── #admin-workspace[hidden]
+        ├── #reading-form
+        │   ├── 标题 / 日期 / 多语言标题
+        │   ├── 级别 / 主题 / 法语正文 / 中文摘要
+        │   ├── #vocab-editor
+        │   │   └── .vocab-editor-row × N（JS 创建）
+        │   │       ├── 法语词 / 中文释义
+        │   │       ├── 法语例句 / 中文翻译
+        │   │       └── 删除按钮
+        │   ├── 来源名称 / 来源标题 / 来源 URL / 发布状态
+        │   └── 保存 / 重置 / 状态
+        └── #reading-list
+            └── .admin-reading-row × N（JS 创建）
+                └── 编辑 / 删除
+```
+
+- **责任：** `js/admin-reading.js` 负责管理员校验、词汇行增删与序号刷新、表单回填、文章列表、删除、插入/更新 `daily_readings`。
+- **状态：** 无权限、词汇字段缺失、读取失败、空列表、保存失败/成功、删除确认与结果。
+- **CSS：** `admin-reading.css` 当前还被其他管理页面复用，未来需区分通用表单样式与阅读专属样式。
+
+#### `admin-changelog.html` — 更新日志审核
+
+```text
+admin-changelog.html
+├── Header / 主导航
+└── .admin-page
+    ├── #changelog-gate / #changelog-gate-message
+    └── #changelog-workspace[hidden]
+        ├── 发布规范说明
+        ├── #refresh-release-notes
+        ├── #pending-release-notes
+        │   └── .release-review-card × N（JS 模板）
+        │       ├── 状态 / 创建日期
+        │       ├── 版本 / 类型 / 标题 / 摘要 / 详情编辑控件
+        │       ├── GitHub 文件变更证据
+        │       └── 保存草稿 / 删除 / 发布 / 撤回 / 状态
+        └── #published-release-notes
+            └── .release-review-card × N（JS 模板）
+```
+
+- **责任：** `js/admin-changelog.js` 负责管理员校验、读取 `release_notes`、审核卡片模板、版本/文案验证、保存、删除、发布、撤回。
+- **状态：** 无权限、待审核为空、历史为空、加载失败、版本校验失败、各项操作成功/失败。
+
+#### `admin-ai-access.html` — AI 专属访问管理
+
+```text
+admin-ai-access.html
+├── Header / 主导航
+└── .ai-access-page
+    ├── #ai-access-denied（拒绝访问状态）
+    └── #ai-access-workspace
+        ├── #admin-token（管理员服务口令）
+        ├── #check-status
+        ├── #shared-password（学习者共享口令）
+        ├── #save-password
+        └── #ai-access-status
+```
+
+- **责任：** `js/admin-ai-access.js` 负责状态检查、保存口令等动作；请求发送至 `lexique-ai-trial` Edge Function，使用 `x-studio-action`、`x-studio-admin-token` 等请求头。
+- **安全边界：** 前端输入的管理员服务口令不是安全存储位置；必须继续核对 Edge Function 校验、Secrets、日志脱敏与 RLS/服务端权限。本轮只确认浏览器请求路径，不对后端授权充分性作结论。
+
+### 13.2 跨页面动态组件责任
+
+| 组件 | 注入/渲染源 | 触发与状态 | 影响页面 |
+|---|---|---|---|
+| Header 账户状态 | `js/auth-nav.js` | 读取会话、登录/退出、管理员入口；动态创建 `.account-nav` | 加载该脚本的学习者/管理/认证页面 |
+| 五福品牌 IP | `js/brand-loader.js` | 查找品牌标题并插入 mascot 图片；部分页面加载版本不同 | 加载 brand-loader 的页面 |
+| AI 助手浮层 | `js/ai-assistant.js` + `css/ai-assistant.css` | 登录后显示 launcher；AI 专属口令验证；聊天消息、会话恢复、错误/过期状态 | 首页、词库、学习、导入、统计、设置等已接入页面 |
+| 顶部学习进度 | `js/app.js` + `js/storage.js` | 读取个人进度，更新已学/复习/连续学习/级别 | 引用 app.js 的学习者页面 |
+| 主题/字体 | `js/settings.js` + `css/theme.css` | localStorage 偏好、body data 属性与 CSS variables | 引用 settings.js 的页面 |
+| 公开更新日志 | `js/changelog.js` + `css/changelog.css` | 读取已发布 `release_notes`，加载/空/错误状态 | 设置页 |
+| 管理审核卡片 | `js/admin-changelog.js` | 按记录状态生成审核卡片与操作 | 更新日志管理页 |
+
+### 13.3 新增的结构/责任风险
+
+1. **多个 HTML 仍保留业务内联脚本：** `auth.html`、`auth-callback.html`、`admin.html`、`settings.html`、`import.html`、`reading.html`。这些脚本分别承担认证、回调、门禁、tab 切换、路由检查和内容写入；后续应按业务边界评估抽离，不应简单全部集中到一个公共脚本。
+2. **共享组件跨页面注入：** `auth-nav.js`、`brand-loader.js`、`ai-assistant.js` 的动态 DOM 不能只出现在页面静态树中；必须作为跨页面子树纳入 CSS/JS 责任矩阵。
+3. **资源版本参数不一致：** 页面间 `theme.css`、`brand-ip.css`、`settings.js`、`auth-nav.js` 等 query 参数不同。当前只确认实际引用差异，尚未判断哪些是有意版本冻结、哪些是缓存遗留。
+4. **权限前端门禁重复：** 管理员 hub、词书管理、阅读管理、更新日志管理和 AI 访问管理各自有前端身份判断；必须继续比对账号判定逻辑、Edge Function 和数据库 RLS，不能把前端邮箱判断当成安全边界。
+5. **设置 tab/panel 映射：** 当前静态提取显示设置分区与 tab 数据属性需要精确配对核验；后续要将隐藏/active 状态作为元素状态列出，而非只记录面板名称。
+
+### 13.4 P1 静态追踪覆盖范围更新
+
+- [x] 17 个 HTML 页面均已做静态结构与资源入口初盘。
+- [x] 本轮补充阅读、导入、学习设置/会话、学习者词书、管理员词书的动态 DOM。
+- [x] 本轮补充首页、词库、统计、设置、认证、回调、欢迎页及三类管理页的动态责任。
+- [x] 已识别 Header、五福、AI 助手、学习进度、主题、更新日志等共享注入组件。
+- [ ] 仍需完整核对所有页面内联脚本的边界、所有 JS 动态模板和事件委托细节。
+- [ ] 仍需浏览器运行时 DOM 快照、computed styles 和真实交互验证。
+- [ ] 仍需完成 CSS 唯一责任源、冲突图、Supabase 表/RLS 与角色数据流。
+- [ ] 仍需桌面/手机、亮/暗主题、四种强调色回归。
+
+### 13.5 本轮变更记录
+
+| 日期 | 变更编号 | 页面/元素 | 责任文件 | 变更内容 | 分支/PR/Commit | 验证 | 状态 |
+|---|---|---|---|---|---|---|---|
+| 2026-12-21 | P1-DOM-03 | 首页、词库、统计、设置、认证/回调、欢迎、管理阅读/日志/AI访问 | 11 个 HTML、9 个 JS | 补齐其余页面内部元素树、共享动态组件及状态责任 | `docs/p1-dynamic-dom-audit-20261221` / PR #14 | main 源码回读；待分支文档回读 | 静态追踪已补充，P1 未完成 |
