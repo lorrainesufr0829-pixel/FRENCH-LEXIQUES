@@ -1,40 +1,32 @@
-/* LEXIQUE — Immersive vocabulary workspace
-   Owns only the study setup page. Session-page rules remain in study-layout-overrides.css. */
+/* LEXIQUE — Study setup workspace V1.1
+   Scope: study.html setup only. Public shell and study-session.html are not changed. */
 
-body:has(.study-workspace) .study-container {
+body:has(#study-setup) .study-container {
   box-sizing: border-box;
-  width: 100%;
   width: 100%;
   max-width: none;
   margin: 0;
-  padding: clamp(18px, 2vw, 28px) clamp(20px, 3vw, 48px) 52px;
+  padding: clamp(22px, 2.4vw, 34px) clamp(20px, 3vw, 48px) 52px;
 }
 
-.study-workspace {
+#study-setup.study-workspace {
   display: grid;
-  gap: clamp(22px, 2.5vw, 34px);
+  gap: clamp(26px, 3vw, 38px);
   width: 100%;
   min-width: 0;
   color: var(--lexique-text, #202923);
 }
 
 .study-workspace-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(150px, .32fr);
-  align-items: center;
-  gap: 22px;
-  min-height: 148px;
-  padding: clamp(18px, 2.2vw, 30px) clamp(22px, 3vw, 42px);
-  overflow: hidden;
+  min-width: 0;
+  padding: 0;
   border: 0;
-  border-radius: 22px;
-  background: var(--lexique-accent-soft, #e8f2eb);
+  border-radius: 0;
+  background: transparent;
   box-shadow: none;
 }
 
-.study-workspace-hero-copy {
-  min-width: 0;
-}
+.study-workspace-hero-copy { min-width: 0; }
 
 .study-workspace-eyebrow,
 .study-workspace-kicker {
@@ -42,197 +34,168 @@ body:has(.study-workspace) .study-container {
   color: var(--lexique-accent, #245b42);
   font-size: 11px;
   font-weight: 800;
-  letter-spacing: .14em;
+  letter-spacing: .13em;
   line-height: 1.5;
   text-transform: uppercase;
 }
 
 .study-workspace-hero h2 {
-  margin: 5px 0 4px;
+  margin: 4px 0 3px;
   color: var(--lexique-text, #202923);
-  font-size: clamp(34px, 4vw, 52px);
+  font-size: clamp(30px, 3vw, 40px);
   font-weight: 800;
-  line-height: 1.08;
-  letter-spacing: .015em;
-  white-space: nowrap;
+  line-height: 1.15;
+  letter-spacing: .01em;
 }
 
 .study-workspace-lead {
-  margin: 0 0 7px;
+  margin: 0 0 3px;
   color: var(--lexique-text, #202923);
-  font-size: clamp(18px, 1.8vw, 23px);
+  font-size: clamp(17px, 1.55vw, 21px);
   font-weight: 700;
   line-height: 1.45;
 }
 
 .study-workspace-description {
-  max-width: 700px;
   margin: 0;
   color: var(--lexique-muted, #68746c);
-  font-size: 14px;
-  line-height: 1.75;
-}
-
-.study-workspace-hero-mark {
-  position: relative;
-  display: grid;
-  min-height: 112px;
-  place-content: center;
-  justify-items: center;
-  gap: 8px;
-  color: var(--lexique-accent, #245b42);
-}
-
-.study-workspace-mark-ring {
-  position: absolute;
-  width: 116px;
-  aspect-ratio: 1;
-  border: 1px solid color-mix(in srgb, var(--lexique-accent, #245b42) 28%, transparent);
-  border-radius: 50%;
-}
-
-.study-workspace-mark-icon {
-  position: relative;
-  display: grid;
-  width: 84px;
-  aspect-ratio: 1;
-  place-items: center;
-  border: 1px solid color-mix(in srgb, var(--lexique-accent, #245b42) 28%, transparent);
-  border-radius: 50%;
-  background: var(--lexique-surface, #fff);
-  color: var(--lexique-accent, #245b42);
-  font-size: 15px;
-  font-weight: 850;
-  letter-spacing: .1em;
-}
-
-.study-workspace-mark-caption {
-  position: relative;
-  color: var(--lexique-accent, #245b42);
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: .12em;
-}
-
-.study-workspace-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: stretch;
-  gap: clamp(16px, 2vw, 26px);
-}
-
-.study-workspace-card {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  padding: clamp(22px, 2.5vw, 34px);
-  border: 0;
-  border-radius: 18px;
-  background: var(--lexique-surface, #fff);
-  box-shadow: none;
-}
-
-.study-workspace-card-heading {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.study-workspace-index {
-  display: grid;
-  flex: 0 0 42px;
-  width: 42px;
-  height: 42px;
-  place-items: center;
-  border-radius: 13px;
-  background: var(--lexique-accent-soft, #e8f2eb);
-  color: var(--lexique-accent, #245b42);
   font-size: 13px;
-  font-weight: 850;
-  font-variant-numeric: tabular-nums;
+  line-height: 1.65;
 }
 
-.study-workspace-card-heading h3 {
-  margin: 3px 0 0;
+.study-workspace-section {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  width: 100%;
+}
+
+.study-workspace-section-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.study-workspace-section-heading h3 {
+  margin: 4px 0 0;
   color: var(--lexique-text, #202923);
-  font-size: clamp(21px, 2vw, 27px);
-  line-height: 1.25;
-}
-
-.study-workspace-card-description {
-  min-height: 48px;
-  margin: 18px 0 24px;
-  color: var(--lexique-muted, #68746c);
-  font-size: 14px;
-  line-height: 1.7;
+  font-size: clamp(20px, 1.8vw, 25px);
+  font-weight: 780;
+  line-height: 1.3;
 }
 
 .study-field {
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 8px;
   min-width: 0;
 }
 
-.study-field label,
-.study-setup-controls label {
+.study-field label {
   color: var(--lexique-text, #202923);
   font-size: 13px;
   font-weight: 700;
   line-height: 1.45;
 }
 
-.study-field select,
-.study-setup-controls select {
+.study-field select {
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  min-height: 50px;
-  padding: 0 14px;
+  min-height: 52px;
+  padding: 0 16px;
   border: 0;
-  border-radius: 10px;
-  background: var(--lexique-page, #f5f7f5);
+  border-radius: 11px;
+  background: var(--lexique-surface, #fff);
   color: var(--lexique-text, #202923);
   font: inherit;
   font-size: 14px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lexique-border, #dce3dd) 58%, transparent);
 }
 
-.study-field select:focus-visible,
-.study-setup-controls select:focus-visible {
+.study-field select:focus-visible {
   outline: 3px solid var(--lexique-accent-soft, #dcefe3);
   outline-offset: 2px;
-  border-color: var(--lexique-accent, #245b42);
+  box-shadow: inset 0 0 0 1px var(--lexique-accent, #245b42);
 }
 
-.study-workspace-card-foot {
+.study-visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+.study-mode-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(12px, 1.5vw, 20px);
+  width: 100%;
+}
+
+.study-mode-card {
   display: flex;
   align-items: center;
-  gap: 9px;
-  margin-top: auto;
-  padding-top: 24px;
-  color: var(--lexique-muted, #68746c);
-  font-size: 12px;
-  line-height: 1.5;
+  justify-content: center;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  min-height: 132px;
+  padding: 20px 12px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--lexique-surface, #fff);
+  color: var(--lexique-text, #202923);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lexique-border, #dce3dd) 48%, transparent);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 750;
+  line-height: 1.35;
+  cursor: pointer;
+  transition: background-color .16s ease, color .16s ease, box-shadow .16s ease, transform .16s ease;
 }
 
-.study-workspace-foot-dot {
-  width: 7px;
-  height: 7px;
-  flex: 0 0 7px;
-  border-radius: 50%;
-  background: var(--lexique-accent, #245b42);
+.study-mode-card svg {
+  display: block;
+  width: 32px;
+  height: 32px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: var(--lexique-accent, #245b42);
 }
 
-.study-workspace-controls {
+.study-mode-card:hover {
+  background: var(--lexique-accent-soft, #e8f2eb);
+  transform: translateY(-2px);
+}
+
+.study-mode-card.is-selected {
+  background: var(--lexique-accent-soft, #e8f2eb);
+  color: var(--lexique-text, #202923);
+  box-shadow: inset 0 0 0 2px var(--lexique-accent, #245b42);
+}
+
+.study-mode-card.is-selected svg { color: var(--lexique-accent, #245b42); }
+
+.study-mode-card:focus-visible {
+  outline: 3px solid var(--lexique-accent, #245b42);
+  outline-offset: 3px;
+}
+
+.study-parameters-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px 16px;
+  gap: 18px;
   width: 100%;
-  margin: 0;
-}
-
-.study-workspace-controls .study-mode-field {
-  grid-column: 1 / -1;
 }
 
 .study-workspace-summary {
@@ -240,18 +203,17 @@ body:has(.study-workspace) .study-container {
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  padding: clamp(12px, 1.5vw, 20px) 0 0;
-  border-top: 0;
+  padding: 22px 0 0;
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--lexique-border, #dce3dd) 55%, transparent);
 }
 
-.study-workspace-summary-copy {
-  min-width: 0;
-}
+.study-workspace-summary-copy { min-width: 0; }
 
 .study-workspace-summary h3 {
-  margin: 6px 0;
+  margin: 5px 0;
   color: var(--lexique-text, #202923);
-  font-size: clamp(20px, 2.2vw, 28px);
+  font-size: clamp(20px, 2vw, 27px);
   line-height: 1.3;
 }
 
@@ -259,7 +221,7 @@ body:has(.study-workspace) .study-container {
   margin: 0;
   color: var(--lexique-muted, #68746c);
   font-size: 13px;
-  line-height: 1.65;
+  line-height: 1.6;
 }
 
 .study-workspace-start {
@@ -267,9 +229,10 @@ body:has(.study-workspace) .study-container {
   flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  gap: 18px;
+  gap: 16px;
   min-width: 230px;
   min-height: 56px;
+  margin: 0;
   padding: 0 24px;
   border: 0;
   border-radius: 11px;
@@ -278,7 +241,7 @@ body:has(.study-workspace) .study-container {
   font-size: 14px;
   font-weight: 800;
   cursor: pointer;
-  transition: background .18s ease, transform .18s ease;
+  transition: background-color .16s ease, transform .16s ease;
 }
 
 .study-workspace-start:hover:not(:disabled) {
@@ -286,11 +249,7 @@ body:has(.study-workspace) .study-container {
   transform: translateY(-1px);
 }
 
-.study-workspace-start:disabled {
-  opacity: .58;
-  cursor: wait;
-  transform: none;
-}
+.study-workspace-start:disabled { opacity: .58; cursor: wait; }
 
 .study-workspace-start:focus-visible {
   outline: 3px solid var(--lexique-accent-soft, #dcefe3);
@@ -299,103 +258,50 @@ body:has(.study-workspace) .study-container {
 
 .study-workspace-message {
   width: 100%;
-  margin: -10px 0 0;
+  margin: -18px 0 0;
   color: var(--lexique-muted, #68746c);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
-body[data-theme="dark"] .study-workspace-hero {
-  background: color-mix(in srgb, var(--lexique-accent) 17%, var(--lexique-surface));
-}
-
-body[data-theme="dark"] .study-workspace-mark-icon {
-  background: var(--lexique-surface);
-}
-
-body[data-theme="dark"] .study-workspace-card {
-  background: var(--lexique-surface);
-  border-color: var(--lexique-border);
-}
-
 body[data-theme="dark"] .study-field select,
-body[data-theme="dark"] .study-setup-controls select {
-  background: var(--lexique-page, #171b19);
-  color: var(--lexique-text);
-  border: 0;
+body[data-theme="dark"] .study-mode-card {
+  background: var(--lexique-surface, #222);
+  color: var(--lexique-text, #f4f4f4);
+}
+
+body[data-theme="dark"] .study-mode-card:hover,
+body[data-theme="dark"] .study-mode-card.is-selected {
+  background: color-mix(in srgb, var(--lexique-accent, #7ebc95) 20%, var(--lexique-surface, #222));
+  color: var(--lexique-text, #f4f4f4);
 }
 
 @media (max-width: 900px) {
-  body:has(.study-workspace) .study-container {
+  body:has(#study-setup) .study-container {
     padding-inline: 24px;
   }
 
-  .study-workspace-hero {
-    grid-template-columns: minmax(0, 1fr) 150px;
-    min-height: 132px;
-  }
-
-  .study-workspace-grid {
-    gap: 16px;
-  }
-
-  .study-workspace-card {
-    padding: 22px;
-  }
+  .study-mode-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .study-mode-card { min-height: 116px; }
 }
 
 @media (max-width: 680px) {
-  body:has(.study-workspace) .study-container {
-    padding: 20px 16px 44px;
+  body:has(#study-setup) .study-container {
+    padding: 22px 16px 42px;
   }
 
-  .study-workspace {
-    gap: 18px;
-  }
+  #study-setup.study-workspace { gap: 25px; }
+  .study-workspace-hero h2 { font-size: clamp(30px, 8vw, 38px); }
+  .study-workspace-lead { font-size: 17px; }
+  .study-mode-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .study-mode-card { min-height: 108px; padding: 16px 8px; font-size: 14px; }
+  .study-mode-card svg { width: 29px; height: 29px; }
+  .study-parameters-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .study-workspace-summary { align-items: stretch; flex-direction: column; gap: 16px; padding-top: 18px; }
+  .study-workspace-start { width: 100%; min-width: 0; }
+}
 
-  .study-workspace-hero {
-    grid-template-columns: minmax(0, 1fr);
-    min-height: 0;
-    padding: 25px 22px;
-  }
-
-  .study-workspace-hero-mark {
-    display: none;
-  }
-
-  .study-workspace-hero h2 {
-    font-size: clamp(36px, 10vw, 48px);
-  }
-
-  .study-workspace-lead {
-    font-size: 18px;
-  }
-
-  .study-workspace-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .study-workspace-card-description {
-    min-height: 0;
-    margin: 14px 0 20px;
-  }
-
-  .study-workspace-controls {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .study-workspace-controls .study-mode-field {
-    grid-column: auto;
-  }
-
-  .study-workspace-summary {
-    align-items: stretch;
-    flex-direction: column;
-    gap: 18px;
-  }
-
-  .study-workspace-start {
-    width: 100%;
-    min-width: 0;
-  }
+@media (prefers-reduced-motion: reduce) {
+  .study-mode-card,
+  .study-workspace-start { transition: none; }
 }
