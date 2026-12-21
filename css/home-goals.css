@@ -76,3 +76,58 @@ body[data-theme="dark"] .learning-goals .daily-goal-caption{color:#b2c1b5}
 body[data-theme="dark"] .learning-goals .daily-goal-count {
   color: color-mix(in srgb, var(--lexique-accent, #247a52) 48%, #edf3ee);
 }
+
+
+/* 2026-12-21 homepage goal cards: compact presentation-only refinement.
+   Keep all goal IDs, progress values, and application logic unchanged. */
+.learning-goals {
+  gap: 9px;
+  margin-bottom: 16px;
+}
+.learning-goals .learning-goal-card {
+  min-height: 68px;
+  padding: 10px clamp(14px, 1.7vw, 22px);
+  column-gap: clamp(12px, 1.6vw, 22px);
+}
+.learning-goals .daily-goal-eyebrow {
+  margin-bottom: 1px;
+  line-height: 1.25;
+}
+.learning-goals .daily-goal-label h2 {
+  font-size: clamp(16px, 1.2vw, 19px);
+  line-height: 1.2;
+}
+.learning-goals .daily-goal-track {
+  height: 7px;
+  border: 0;
+  background: var(--lexique-border, #dce6dc);
+}
+.learning-goals .daily-goal-summary {
+  gap: 5px;
+}
+.learning-goals .daily-goal-count {
+  font-size: clamp(18px, 1.35vw, 22px);
+  line-height: 1.15;
+}
+.learning-goals .daily-goal-unit {
+  font-size: 10px;
+}
+.learning-goals .daily-goal-caption {
+  font-size: 11px;
+}
+@media (max-width: 760px) {
+  .learning-goals {
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .learning-goals .learning-goal-card {
+    gap: 6px 12px;
+    padding: 10px 14px;
+  }
+  .learning-goals .daily-goal-track {
+    height: 6px;
+  }
+  .learning-goals .daily-goal-caption {
+    font-size: 11px;
+  }
+}
