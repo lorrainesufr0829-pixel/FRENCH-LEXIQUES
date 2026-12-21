@@ -349,3 +349,37 @@ body[data-theme="dark"] .lx-floating-greeting:after{background:#342d28;border-co
   .lx-floating-greeting{padding:12px 15px;font-size:16px}
 }
 @media(prefers-reduced-motion:reduce){.lx-floating-mascot-button,.lx-floating-greeting{transition:none;animation:none}}
+
+
+/* Draggable mascot refinements: circular control and hover greeting */
+.lx-floating-mascot{
+  align-items:flex-start;
+  gap:10px;
+  width:max-content;
+  max-width:calc(100vw - 16px);
+}
+.lx-floating-mascot-button{
+  width:82px;height:82px;min-width:82px;min-height:82px;
+  padding:7px;border-radius:50%;
+  overflow:hidden;
+  touch-action:none;
+}
+.lx-floating-mascot-button img{
+  width:100%;height:100%;object-fit:contain;border-radius:50%;
+  pointer-events:none;-webkit-user-drag:none;
+}
+.lx-floating-greeting{
+  align-self:flex-start;
+  max-width:min(360px,calc(100vw - 28px));
+  overflow-wrap:anywhere;
+}
+.lx-floating-greeting:after{
+  right:auto;left:28px;
+}
+.lx-floating-mascot-button:hover{transform:none}
+.lx-floating-mascot-button:active{transform:scale(.97)}
+@media(max-width:600px){
+  .lx-floating-mascot{left:14px;bottom:14px;gap:9px}
+  .lx-floating-mascot-button{width:68px;height:68px;min-width:68px;min-height:68px;border-radius:50%;padding:6px}
+  .lx-floating-greeting{max-width:min(300px,calc(100vw - 28px));padding:12px 15px;font-size:16px}
+}
