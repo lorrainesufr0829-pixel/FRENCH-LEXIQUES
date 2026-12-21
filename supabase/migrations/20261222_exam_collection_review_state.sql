@@ -16,10 +16,6 @@ create table if not exists public.exam_collection_review_state (
     created_at timestamptz not null default now(),
     updated_at timestamptz not null default now(),
     unique (user_id, collection_word_id),
-    constraint exam_collection_review_word_book_fk
-      foreign key (collection_word_id, collection_id)
-      references public.exam_collection_words(id, collection_id)
-      on delete cascade
 );
 create index if not exists exam_collection_review_due_idx
     on public.exam_collection_review_state(user_id, collection_id, due_at);
@@ -37,7 +33,7 @@ with check (
         from public.exam_collection_words w
         join public.exam_collections c on c.id = w.collection_id
         where w.id = collection_word_id
-          and w.collection_id = collection_id
+          and w.collection_id = exam_collection_review_state.collection_id
           and c.is_published = true
     )
 );
