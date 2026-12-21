@@ -129,3 +129,35 @@ body[data-theme="dark"] :is(
 ):hover {
   box-shadow: none !important;
 }
+
+
+/* Dark-theme legacy selectors can be more specific; enforce the same flat
+   card treatment there without touching interactive focus rings. */
+body[data-theme="dark"] :is(
+  [class*="card"],
+  [class*="panel"],
+  [class*="module"],
+  [class*="tile"],
+  .word-row,
+  .plan-item,
+  .activity-grid > div,
+  .distribution-item,
+  .trust-strip,
+  .level,
+  .closing
+),
+body[data-theme="dark"] :is(
+  [class*="card"],
+  [class*="panel"],
+  [class*="module"],
+  [class*="tile"],
+  .word-row,
+  .plan-item,
+  .activity-grid > div,
+  .distribution-item,
+  .trust-strip,
+  .level,
+  .closing
+):hover {
+  box-shadow: none !important;
+}
