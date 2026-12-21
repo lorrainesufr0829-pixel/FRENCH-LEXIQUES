@@ -626,8 +626,7 @@ textarea::placeholder {
 #study-progress-fill {
     background: var(--lexique-accent) !important;
 }
-.study-rating-buttons button:hover,
-.study-reveal-button:hover {
+.study-rating-buttons button:hover {
     border-color: var(--lexique-accent) !important;
     color: var(--lexique-accent) !important;
 }
@@ -903,8 +902,7 @@ textarea::placeholder {
 #study-progress-fill {
     background: var(--lexique-accent) !important;
 }
-.study-rating-buttons button:hover,
-.study-reveal-button:hover {
+.study-rating-buttons button:hover {
     border-color: var(--lexique-accent) !important;
     color: var(--lexique-accent) !important;
 }
@@ -1182,8 +1180,7 @@ a:focus-visible,
 }
 
 .study-rating-buttons button:hover,
-.study-rating-buttons button[aria-pressed="true"],
-.study-reveal-button:hover {
+.study-rating-buttons button[aria-pressed="true"] {
     border-color: var(--lexique-accent) !important;
     color: var(--lexique-accent) !important;
     background-color: var(--lexique-accent-soft) !important;
@@ -2139,30 +2136,10 @@ button:not(:disabled):active {
     letter-spacing: -.035em !important;
     text-shadow: 3px 3px 0 var(--comic-yellow);
 }
-.study-reveal-button {
-    padding: 13px 24px !important;
-    border: 2px solid var(--comic-ink) !important;
-    border-radius: 7px !important;
-    background: var(--comic-yellow) !important;
-    color: var(--comic-ink) !important;
-    font-weight: 950 !important;
-    box-shadow: 4px 4px 0 var(--comic-ink);
-}
-.study-reveal-button:hover {
-    border-color: var(--comic-ink) !important;
-    color: var(--comic-ink) !important;
-    transform: translate(-2px,-2px);
-    box-shadow: 6px 6px 0 var(--comic-ink);
-}
 .study-card-divider {
     height: 3px !important;
     margin: 20px 0 25px !important;
     background: var(--comic-ink) !important;
-}
-.study-meaning {
-    color: var(--comic-ink) !important;
-    font-size: clamp(20px, 3vw, 26px) !important;
-    font-weight: 750;
 }
 .study-rating {
     margin-top: 26px;
