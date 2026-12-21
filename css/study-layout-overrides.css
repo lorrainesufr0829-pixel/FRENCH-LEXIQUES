@@ -183,3 +183,262 @@ body[data-study-page="session"] .study-load-message {
     padding: 26px 0;
   }
 }
+
+
+/* STUDY SETUP — repaired hero hierarchy and theme-aware full-width panel.
+   All color values inherit the active palette applied by settings.js. */
+.study-launch-panel {
+  grid-template-columns: minmax(300px, .88fr) minmax(0, 1.12fr);
+  align-items: stretch;
+  gap: clamp(28px, 4vw, 68px);
+}
+
+.study-heading {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-self: stretch;
+  min-height: clamp(420px, 43vw, 610px);
+  padding: clamp(42px, 5vw, 76px) clamp(12px, 2vw, 30px) clamp(36px, 4vw, 60px) 0;
+  overflow: visible !important;
+  isolation: isolate;
+  text-align: left;
+}
+
+.study-heading::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: clamp(150px, 20vw, 290px);
+  aspect-ratio: 1;
+  right: 0;
+  bottom: 4%;
+  border-radius: 50%;
+  background: var(--lexique-accent-soft, #e8f5ee);
+  opacity: .95;
+}
+
+.study-heading-stamp {
+  position: absolute;
+  top: clamp(14px, 2vw, 30px);
+  right: clamp(4px, 2vw, 28px);
+  color: var(--lexique-accent, #1d8f5a);
+  border: 2px solid var(--lexique-accent-soft, #e8f5ee);
+  background: var(--lexique-surface, #fff);
+}
+
+.study-eyebrow {
+  margin: 0 0 clamp(16px, 2vw, 28px);
+  color: var(--lexique-accent, #1d8f5a) !important;
+  font-size: clamp(10px, .85vw, 12px);
+  font-weight: 800;
+  letter-spacing: .18em;
+  line-height: 1.6;
+}
+
+.study-heading h2 {
+  position: relative;
+  z-index: 1;
+  max-width: 100%;
+  margin: 0 0 22px;
+  color: var(--lexique-text, #202923);
+  font-size: clamp(48px, 6.2vw, 92px);
+  font-weight: 850;
+  line-height: 1.04;
+  letter-spacing: -.055em;
+  overflow: visible !important;
+  overflow-wrap: normal;
+  word-break: keep-all;
+  text-wrap: balance;
+}
+
+.study-heading h2 span {
+  display: inline-block;
+  padding: .04em .06em .12em 0;
+  color: var(--lexique-accent, #1d8f5a) !important;
+  line-height: 1.12;
+}
+
+.study-heading > p:not(.study-eyebrow) {
+  max-width: 38rem;
+  margin: 0;
+  color: var(--lexique-muted, #6d7770) !important;
+  font-size: clamp(15px, 1.25vw, 19px);
+  font-weight: 600;
+  line-height: 1.65;
+}
+
+.study-heading-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 30px;
+  color: var(--lexique-accent, #1d8f5a);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+
+.study-heading-meta i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--lexique-accent, #1d8f5a);
+}
+
+.study-setup {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  justify-content: center;
+  min-height: clamp(420px, 43vw, 610px);
+  padding: clamp(28px, 3.2vw, 52px) !important;
+  border: 1px solid var(--lexique-border, #e2e8e3) !important;
+  border-top: 7px solid var(--lexique-accent, #1d8f5a) !important;
+  border-radius: 4px 4px 18px 18px !important;
+  background: var(--lexique-surface, #fff) !important;
+  box-shadow: var(--lexique-shadow, 0 8px 24px rgba(28,55,39,.055)) !important;
+}
+
+.study-setup-topline {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  width: 100%;
+  margin: 0 0 28px;
+  padding: 0 0 16px;
+  border-bottom: 1px solid var(--lexique-border, #e2e8e3);
+}
+
+.study-setup-index {
+  display: inline-grid;
+  place-items: center;
+  min-width: 38px;
+  min-height: 38px;
+  padding: 0 8px;
+  border-radius: 50%;
+  background: var(--lexique-accent-soft, #e8f5ee);
+  color: var(--lexique-accent, #1d8f5a);
+  font-weight: 850;
+}
+
+.study-setup-kicker,
+.study-setup-tag {
+  color: var(--lexique-accent, #1d8f5a);
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+
+.study-setup-tag {
+  margin-left: auto;
+  font-size: 10px;
+}
+
+.study-setup-copy h3 {
+  color: var(--lexique-text, #202923);
+  font-size: clamp(24px, 2.3vw, 34px);
+  line-height: 1.2;
+}
+
+.study-setup-copy p {
+  color: var(--lexique-muted, #6d7770) !important;
+  line-height: 1.65;
+}
+
+.study-setup-controls {
+  gap: 18px 20px;
+  margin-top: 30px;
+}
+
+.study-setup-controls label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--lexique-text, #202923);
+  line-height: 1.5;
+}
+
+.study-field-number {
+  color: var(--lexique-accent, #1d8f5a);
+}
+
+.study-setup-controls select {
+  min-height: 52px;
+  border: 1px solid var(--lexique-border, #e2e8e3);
+  border-radius: 9px;
+  background: var(--lexique-page, #f5f7f5);
+  color: var(--lexique-text, #202923);
+}
+
+.study-primary-button {
+  min-height: 56px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--lexique-accent, #1d8f5a) !important;
+  color: #fff !important;
+}
+
+.study-primary-button:hover {
+  background: var(--lexique-accent-strong, var(--lexique-accent, #1d8f5a)) !important;
+}
+
+.study-message {
+  color: var(--lexique-muted, #6d7770) !important;
+}
+
+body[data-theme="dark"] .study-setup {
+  background: var(--lexique-surface, #222925) !important;
+  border-color: var(--lexique-border, #39443d) !important;
+  border-top-color: var(--lexique-accent, #1d8f5a) !important;
+}
+
+body[data-theme="dark"] .study-setup-controls select {
+  background: var(--lexique-page, #171b19) !important;
+  color: var(--lexique-text, #edf2ee) !important;
+  border-color: var(--lexique-border, #39443d) !important;
+}
+
+@media (max-width: 900px) {
+  .study-launch-panel {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  .study-heading {
+    min-height: 0;
+    padding: 58px 12px 38px 0;
+  }
+  .study-heading::before {
+    right: 4%;
+    bottom: 0;
+    width: clamp(130px, 30vw, 220px);
+  }
+  .study-setup {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .study-heading {
+    padding: 54px 4px 28px 0;
+  }
+  .study-heading h2 {
+    font-size: clamp(43px, 13vw, 66px);
+    letter-spacing: -.045em;
+    line-height: 1.08;
+  }
+  .study-heading-stamp {
+    top: 0;
+    right: 4px;
+  }
+  .study-setup {
+    padding: 24px 18px !important;
+  }
+  .study-setup-tag {
+    margin-left: 0;
+  }
+  .study-setup-controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
