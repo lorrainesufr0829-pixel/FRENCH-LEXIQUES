@@ -1434,3 +1434,34 @@ admin-ai-access.html
 | 日期 | 变更编号 | 页面/元素 | 责任文件 | 变更内容 | 分支/PR/Commit | 验证 | 状态 |
 |---|---|---|---|---|---|---|---|
 | 2026-12-21 | CSS-CASCADE-01 | 管理员表单、学习会话、考试词书、阅读、认证 | css/admin-shared.css、css/theme.css、css/exam-collections.css、css/reading.css、css/auth.css 与对应 HTML | 清理失效覆盖和重复声明，明确组件样式责任源并更新资源版本 | fix/css-ownership-cascade-20261221 / 待 PR | 静态源码/选择器/加载顺序检查；无真实浏览器截图 | 进行中 |
+
+
+## 25. Supabase 实时数据关系与权限审计校正（2026-12-21）
+
+本节以 Supabase 项目 `uccznppecrkdbgykrucx` 的实时只读查询为准，补充/纠正此前第 16 节的历史快照。完整页面—JS—数据表—RLS—ACL 映射见 `docs/DATA-AND-PERMISSION-RELATIONSHIP-MAP.md`。
+
+### 25.1 实时结构校正
+
+- 当前 public schema 返回 14 张表，14/14 启用 RLS。
+- 实时表结构显示 10 条外键关系；旧第 16.6 节仅记录 4 条，已不完整。当前新增可见的用户归属 FK 包括 `vocabulary.user_id`、`user_progress.user_id`、`user_settings.user_id`、`vocabulary_review_state.user_id`、`daily_readings.created_by`、`exam_collections.created_by` 指向 `auth.users.id`。
+- 当前 3 个 Edge Functions 均为 ACTIVE：`french-pronunciation` v14 / verify_jwt=true，`daily-featured-word` v5 / verify_jwt=false，`lexique-ai-trial` v10 / verify_jwt=false。
+- 第 23 节原有“lexique-ai-trial 待部署”状态已经过期：实时部署列表显示 v10 ACTIVE。其 JWT/Secret 正负向请求测试是否完成，仍需单独验证；ACTIVE 不等于安全回归已通过。
+
+### 25.2 新发现：客户端表级 ACL 过宽（P1，未修复）
+
+实时查询 `information_schema.role_table_grants` 发现，多个业务表向 `anon` 和 `authenticated` 授予了宽泛表级权限，其中包含 `TRUNCATE`。涉及个人数据、词书、阅读和更新日志等表。
+
+- RLS 行策略不会约束 `TRUNCATE`；因此不能用“表已启用 RLS”来证明该权限安全。
+- 本轮只确认 ACL 元数据，不证明当前网站 REST API 存在可执行任意 TRUNCATE 的路径，也没有证据表明发生过数据泄露或破坏。
+- 应按最小权限原则单独规划 ACL 收敛 migration：保留实际需要的 SELECT / DML，撤销客户端不需要的 TRUNCATE、TRIGGER、REFERENCES 和多余 DML。
+- 本轮没有执行 GRANT/REVOKE、migration 或生产数据修改。
+
+### 25.3 数据映射缺口
+
+- [ ] `settings.js` 当前静态扫描主要发现 localStorage 偏好持久化；需确认 `user_settings` 表是否仍未接入或由其他代码路径使用。
+- [ ] `statistics.js` 未发现直接 Supabase `.from()`；需追踪其通过 storage/app 层取得统计数据的准确路径。
+- [ ] 三个 Edge Function 的部署源码仍需与仓库源码比对。
+- [ ] 10 条外键的 ON DELETE 细节需从 pg_constraint 精确读取后再全部写入关系图。
+- [ ] ACL 收敛后需执行普通用户、管理员、anon 的正负向验证。
+
+**重要边界：** 用户确认网站功能回归正常，代表主要业务流程可用；不代表客户端表级 ACL 已满足最小权限，也不代表完成了独立安全审计。
