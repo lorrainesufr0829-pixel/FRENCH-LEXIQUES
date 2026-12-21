@@ -21,6 +21,40 @@
         link.hidden = false;
       }
 
+      recoveryForm.addEventListener("submit", async event => {
+        event.preventDefault();
+        const password = recoveryPassword.value;
+        const confirmation = recoveryConfirm.value;
+        if (password.length < 6) {
+          recoveryMessage.textContent = "Password must contain at least 6 characters.";
+          return;
+        }
+        if (password !== confirmation) {
+          recoveryMessage.textContent = "The passwords do not match.";
+          recoveryConfirm.focus();
+          return;
+        }
+        recoverySubmit.disabled = true;
+        recoveryMessage.textContent = "Updating your password…";
+        try {
+          const { error } = await window.supabaseClient.auth.updateUser({ password });
+          if (error) {
+            recoveryMessage.textContent = error.message || "Unable to update the password. Please try again.";
+            return;
+          }
+          recoveryForm.hidden = true;
+          title.textContent = "Password updated";
+          message.textContent = "Your password has been updated successfully. You can now continue to LEXIQUE.";
+          link.href = "index.html";
+          link.textContent = "Continue to LEXIQUE";
+          link.hidden = false;
+        } catch (error) {
+          recoveryMessage.textContent = error?.message || "Unable to update the password. Please try again.";
+        } finally {
+          recoverySubmit.disabled = false;
+        }
+      });
+
       if (authError) {
         history.replaceState({}, document.title, window.location.pathname);
         showError(authError.replace(/\+/g, " "));
@@ -73,37 +107,5 @@
         history.replaceState({}, document.title, window.location.pathname);
         showError(error?.message || "An unexpected error occurred while confirming your email.");
       }
-      recoveryForm.addEventListener("submit", async event => {
-        event.preventDefault();
-        const password = recoveryPassword.value;
-        const confirmation = recoveryConfirm.value;
-        if (password.length < 6) {
-          recoveryMessage.textContent = "Password must contain at least 6 characters.";
-          return;
-        }
-        if (password !== confirmation) {
-          recoveryMessage.textContent = "The passwords do not match.";
-          recoveryConfirm.focus();
-          return;
-        }
-        recoverySubmit.disabled = true;
-        recoveryMessage.textContent = "Updating your password…";
-        try {
-          const { error } = await window.supabaseClient.auth.updateUser({ password });
-          if (error) {
-            recoveryMessage.textContent = error.message || "Unable to update the password. Please try again.";
-            return;
-          }
-          recoveryForm.hidden = true;
-          title.textContent = "Password updated";
-          message.textContent = "Your password has been updated successfully. You can now continue to LEXIQUE.";
-          link.href = "index.html";
-          link.textContent = "Continue to LEXIQUE";
-          link.hidden = false;
-        } catch (error) {
-          recoveryMessage.textContent = error?.message || "Unable to update the password. Please try again.";
-        } finally {
-          recoverySubmit.disabled = false;
-        }
-      });
+
     })();
