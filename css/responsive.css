@@ -1,0 +1,275 @@
+/* LEXIQUE Responsive Coordination Layer
+ * Scope: phones and tablets only. Desktop (>900px) remains unchanged.
+ * Loaded after each page's existing stylesheets to coordinate, not replace,
+ * page-owned component styling.
+ */
+@media (max-width: 900px) {
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body { min-width: 0; overflow-x: clip; }
+  body *, body *::before, body *::after { box-sizing: border-box; }
+  body :where(main, section, article, aside, header, footer, nav, form, fieldset, div) { min-width: 0; }
+  body :where(img, svg, video, canvas, iframe) { max-width: 100%; }
+  body :where(input, select, textarea, button) { max-width: 100%; }
+  body :where(p, li, label, a, h1, h2, h3, h4, strong, span) { overflow-wrap: anywhere; }
+
+  .main-content, .library-container, .import-container, .study-container,
+  .exam-page, .statistics-main, .reading-page, .admin-page,
+  .auth-page, .callback-panel, .ai-access-page {
+    width: min(100% - 32px, 100%);
+    max-width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .site-header, .learning-progress, .main-navigation {
+    width: 100%;
+    max-width: 100%;
+  }
+  .site-header { padding-left: clamp(16px, 3vw, 28px); padding-right: clamp(16px, 3vw, 28px); }
+  .site-header h1, .site-header .lx-brand-wordmark { max-width: 100%; }
+  .account-nav { max-width: 100%; flex-wrap: wrap; }
+  .main-navigation { padding-left: 12px; padding-right: 12px; }
+  .main-navigation ul {
+    display: flex;
+    flex-wrap: nowrap;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .main-navigation ul::-webkit-scrollbar { display: none; }
+  .main-navigation li { flex: 0 0 auto; }
+  .main-navigation a { min-height: 44px; white-space: nowrap; }
+
+  .primary-button, .secondary-button, .study-primary-button,
+  .study-workspace-start, .auth-submit, .button-primary, .button-secondary {
+    min-height: 44px;
+  }
+  input:not([type="checkbox"]):not([type="radio"]),
+  select, textarea { min-height: 44px; max-width: 100%; }
+  button, [role="button"], input[type="checkbox"], input[type="radio"] { touch-action: manipulation; }
+  :where(button, a, input, select, textarea, [tabindex]):focus-visible {
+    scroll-margin-block: 88px;
+  }
+
+  .library-layout, .settings-layout, .exam-catalog-layout {
+    width: 100%;
+    max-width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .library-sidebar, .settings-sidebar {
+    width: 100%;
+    max-width: 100%;
+  }
+  .library-sidebar ul, .settings-sidebar {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 8px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .library-sidebar ul::-webkit-scrollbar, .settings-sidebar::-webkit-scrollbar { display: none; }
+  .library-sidebar li, .settings-tab { flex: 0 0 auto; }
+  .library-sidebar li button, .settings-tab { min-height: 44px; white-space: nowrap; }
+  .settings-content { width: 100%; min-width: 0; }
+  .settings-panel { width: 100%; min-width: 0; }
+
+  .word-row, .exam-word-row, .admin-book-row, .admin-reading-row {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .word-info, .exam-word-main, .admin-book-row > *, .admin-reading-row > * { min-width: 0; }
+  .word-row, .exam-word-row { gap: 12px; }
+  .word-row :where(button, a), .exam-word-row :where(button, a) { flex-shrink: 0; }
+
+  .daily-content-grid, .daily-content-list, .statistics-overview,
+  .distribution-grid, .activity-grid, .hub-grid, .feature-grid {
+    max-width: 100%;
+  }
+  .statistics-section, .statistics-module, .daily-goal-section { min-width: 0; }
+  .statistics-main canvas, .statistics-main svg { max-width: 100%; }
+
+  .exam-hero, .exam-toolbar, .exam-detail-heading,
+  .study-workspace-hero, .study-workspace-summary,
+  .vocab-editor-heading, .release-card-top {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .exam-filters, .exam-word-toolbar, .vocab-list-toolbar,
+  .admin-actions, .admin-row-actions, .ai-access-actions {
+    min-width: 0;
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+  .exam-filters > *, .exam-word-toolbar > *, .vocab-list-toolbar > * { min-width: 0; }
+  .exam-book-actions, .admin-book-actions { flex-wrap: wrap; }
+  .exam-book-actions button, .admin-book-actions button { min-height: 44px; }
+
+  .reading-page, .reading-body { min-width: 0; max-width: 100%; }
+  .reading-body { overflow-wrap: anywhere; }
+  .reading-vocab, .reading-summary { min-width: 0; max-width: 100%; }
+  .reading-vocab-actions { flex-wrap: wrap; }
+
+  .admin-panel, .inner-panel, .ai-access-card, .admin-hub {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .admin-form-grid, .vocab-input-grid { grid-template-columns: minmax(0, 1fr); }
+  .admin-field, .admin-field.full { min-width: 0; }
+  .vocab-editor-row { min-width: 0; max-width: 100%; }
+  .vocab-input-grid input, .vocab-input-grid textarea { width: 100%; min-width: 0; }
+  .csv-upload { min-width: 0; max-width: 100%; }
+  .csv-upload input { width: 100%; min-width: 0; }
+  .ai-access-field input { width: 100%; min-width: 0; }
+
+  .auth-page, .callback-panel, .auth-panel, .recovery-form {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .auth-form input, .recovery-form input { width: 100%; min-width: 0; }
+
+  .lx-mascot-companion { max-width: calc(100vw - 24px); }
+  .lx-companion-bubble { max-width: min(280px, calc(100vw - 36px)); }
+}
+
+@media (max-width: 640px) {
+  .main-content, .library-container, .import-container, .study-container,
+  .exam-page, .statistics-main, .reading-page, .admin-page,
+  .auth-page, .callback-panel, .ai-access-page {
+    width: calc(100% - 28px);
+  }
+
+  .site-header { padding: 14px 14px 12px; }
+  .site-header p { max-width: 34ch; margin-left: auto; margin-right: auto; }
+  .account-nav { gap: 8px; }
+  .learning-progress {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 10px 14px;
+  }
+  .progress-item { min-width: 0; }
+  .progress-item span { font-size: 12px; }
+  .progress-item strong { font-size: clamp(18px, 5vw, 24px); }
+  .main-navigation ul { gap: 6px; padding: 0 2px; }
+  .main-navigation a { padding: 10px 12px; font-size: 13px; }
+
+  .page-title, .statistics-heading, .library-header,
+  .exam-toolbar-heading, .study-workspace-hero-copy {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .page-title h1, .page-title h2, .statistics-heading h2,
+  .library-header h2, .exam-hero h2, .study-workspace-hero h2 {
+    font-size: clamp(22px, 6vw, 30px);
+    line-height: 1.2;
+  }
+
+  .word-row { align-items: flex-start; padding: 14px 0; }
+  .word-info h3 { font-size: 16px; }
+  .word-info p { line-height: 1.5; }
+  .library-search input { width: 100%; }
+
+  .study-mode-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .study-mode-card { min-width: 0; padding: 14px 10px; }
+  .study-parameters-grid { grid-template-columns: minmax(0, 1fr); }
+  .study-workspace-summary { flex-direction: column; align-items: stretch; }
+  .study-workspace-start { width: 100%; }
+
+  body[data-study-page="session"] .study-session,
+  body[data-study-page="session"] .mode-panel {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+  body[data-study-page="session"] .study-flashcard,
+  body[data-study-page="session"] .flashcard-face {
+    width: 100%;
+    max-width: 100%;
+  }
+  body[data-study-page="session"] .study-rating,
+  body[data-study-page="session"] .study-rating-buttons {
+    width: 100%;
+    max-width: 100%;
+  }
+  body[data-study-page="session"] .study-rating-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  body[data-study-page="session"] .study-rating-buttons button { min-height: 46px; }
+  .mode-choice .choice-meaning-options,
+  .mode-listening .listening-word-options { grid-template-columns: minmax(0, 1fr); }
+  .mode-recall .recall-answer-form { flex-direction: column; }
+  .mode-recall .recall-answer-form input,
+  .mode-recall .recall-answer-form button { width: 100%; }
+
+  .exam-hero { padding: 18px 16px; }
+  .exam-hero-art { max-width: 100%; }
+  .exam-toolbar { align-items: stretch; }
+  .exam-filters { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .exam-filters input, .exam-filters select { width: 100%; }
+  .exam-collection-grid { grid-template-columns: minmax(0, 1fr); }
+  .exam-path-aside { width: 100%; }
+  .exam-word-row { grid-template-columns: minmax(0, 1fr); }
+  .exam-add-word { width: 100%; }
+  .word-list-pagination, .vocab-list-pagination { flex-wrap: wrap; justify-content: center; }
+
+  .statistics-overview, .distribution-grid, .activity-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .statistics-section { width: 100%; }
+  .statistics-section canvas { width: 100% !important; height: auto; }
+
+  .admin-actions, .admin-row-actions, .ai-access-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .admin-actions button, .admin-row-actions button,
+  .ai-access-actions button { width: 100%; }
+  .admin-book-row, .admin-reading-row { display: flex; flex-direction: column; align-items: stretch; }
+  .vocab-editor-heading { align-items: flex-start; flex-wrap: wrap; }
+  .vocab-add-button { width: 100%; }
+  .release-card-top { flex-wrap: wrap; }
+  .release-field-grid { grid-template-columns: minmax(0, 1fr); }
+
+  .landing-nav { gap: 10px; }
+  .landing-nav-links { max-width: 100%; }
+  .hero { min-width: 0; }
+  .hero-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .hero-actions > * { width: 100%; }
+  .trust-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .feature-grid { grid-template-columns: minmax(0, 1fr); }
+  .path-panel { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 380px) {
+  .main-content, .library-container, .import-container, .study-container,
+  .exam-page, .statistics-main, .reading-page, .admin-page,
+  .auth-page, .callback-panel, .ai-access-page {
+    width: calc(100% - 24px);
+  }
+  .learning-progress { gap: 6px; padding-left: 12px; padding-right: 12px; }
+  .main-navigation a { padding-left: 10px; padding-right: 10px; }
+  .study-mode-grid, .statistics-overview, .distribution-grid, .activity-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .study-rating-buttons { grid-template-columns: minmax(0, 1fr); }
+  .exam-hero h2 { font-size: 22px; }
+  .admin-panel, .inner-panel, .ai-access-card { padding-left: 14px; padding-right: 14px; }
+}
+
+@media (min-width: 641px) and (max-width: 900px) {
+  .exam-collection-grid, .hub-grid, .feature-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .study-mode-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
