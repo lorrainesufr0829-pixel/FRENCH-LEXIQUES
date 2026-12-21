@@ -351,12 +351,12 @@ auth.html ──认证回调/邮件流程──> auth-callback.html（待核实�
 | `exam-collections.html` | `supabase.js`、`auth-nav.js`、`app.js`、`i18n.js`、`settings.js`、`exam-collections.js`、`brand-loader.js`、`ai-assistant.js` | 词书目录、详情、词汇列表、分页和训练入口由 exam-collections.js |
 | `import.html` | `supabase.js`、`auth-nav.js`、`import-page.js`、`storage.js`、`vocabulary.js`、`app.js`、`i18n.js`、`settings.js`、`brand-loader.js`、`ai-assistant.js`；另有 XLSX CDN | `import-page.js` 负责页面会话门禁；`vocabulary.js` 负责导入表单、文件解析与词库操作 |
 | `statistics.html` | `supabase.js`、`auth-nav.js`、`storage.js`、`app.js`、`statistics.js`、`i18n.js`、`settings.js`、`brand-loader.js`、`ai-assistant.js` | 统计值、分布内容和目标进度由 statistics.js |
-| `settings.html` | `supabase.js`、`auth-nav.js`、`storage.js`、`app.js`、`i18n.js`、`settings.js`、`settings-tabs.js`（本分支拟新增）、`changelog.js`、`brand-loader.js`、`ai-assistant.js` | `settings-tabs.js` 负责 tab/panel 显示状态；设置持久化由 settings.js；更新日志列表由 changelog.js |
+| `settings.html` | `supabase.js`、`auth-nav.js`、`storage.js`、`app.js`、`i18n.js`、`settings.js`、`settings-tabs.js`、`changelog.js`、`brand-loader.js`、`ai-assistant.js` | `settings-tabs.js` 负责 tab/panel 显示状态；设置持久化由 settings.js；更新日志列表由 changelog.js |
 | `reading.html` | `supabase.js`、`reading.js`、`brand-loader.js`、`ai-assistant.js` | **文章查询、渲染、词汇注释和加入个人词库由 `js/reading.js` 负责；页面样式由 `css/reading.css` 负责** |
 | `auth.html` | `supabase.js`、`auth-nav.js`、`i18n.js`、`brand-loader.js` | 登录/注册 DOM 在 HTML；认证逻辑需继续核对 Supabase/Auth 事件 |
 | `auth-callback.html` | `supabase.js`、`auth-callback.js` | `auth-callback.js` 负责 token_hash / PKCE code 交换、session 判断、错误展示与成功回跳 |
 | `welcome.html` | 无本地 JS | 独立 landing 页面，交互以静态链接为主；待核实无脚本控件 |
-| `admin.html` | `supabase.js`、`brand-loader.js`、`admin-hub.js`（本分支拟新增） | `admin-hub.css` 负责入口卡片与门禁布局；`admin-hub.js` 负责管理员身份检查和工作区切换 |
+| `admin.html` | `supabase.js`、`brand-loader.js`、`admin-hub.js` | `admin-hub.css` 负责入口卡片与门禁布局；`admin-hub.js` 负责管理员身份检查和工作区切换 |
 | `admin-exam-collections.html` | `supabase.js`、`auth-nav.js`、`admin-exam-collections.js`、`brand-loader.js` | 创建/编辑模式、词汇编辑器、CSV 解析和管理列表由 admin-exam-collections.js |
 | `admin-reading.html` | `supabase.js`、`auth-nav.js`、`admin-reading.js`、`brand-loader.js` | 阅读词汇编辑器、阅读记录编辑/删除由 admin-reading.js |
 | `admin-changelog.html` | `supabase.js`、`auth-nav.js`、`admin-changelog.js`、`brand-loader.js` | 待审核/已发布记录、编辑、删除、发布、撤回由 admin-changelog.js |
