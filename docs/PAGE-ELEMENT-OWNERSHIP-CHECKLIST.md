@@ -1213,9 +1213,9 @@ admin-ai-access.html
 
 - 新增 `js/auth-redirect.js`：只接受同源、位于当前 LEXIQUE 项目目录下且文件名在白名单中的目标；保留合法查询参数和 hash；非法/外站/路径穿越目标统一回退 `index.html`。
 - `auth-page.js` 登录成功与立即获得会话的注册成功均调用统一回跳解析。
-- `supabase.js` 的注册和重发验证邮件会把当前 redirect 参数带入 `auth-callback.html` 邮件链接。
+- `auth-page.js` 在本机浏览器 localStorage 中保存已验证的回跳目标；`auth-callback.js` 验证成功后读取并清除该目标。未修改 Supabase 邮件 redirect URL，避免未经核实就扩大 Supabase Redirect URL allowlist。
 - `auth-callback.js` 验证成功后按相同白名单解析器返回原目标。
-- 因 `supabase.js` 是全站共享资源，所有引用该脚本的 16 个页面统一更新缓存版本 `?v=20261221-auth-return1`；认证专属脚本更新为 `20261221-safe-redirect1`。
+- 仅认证专属脚本更新为 `20261221-safe-redirect1`；`supabase.js` 保持原文件与引用不变。
 
 ### 20.2 当前动态页面路径
 
@@ -1228,7 +1228,7 @@ admin-ai-access.html
 | 学习页 `study.html` | 将模式/类别/数量写入 `sessionStorage.lexique_study_session` | `study-session.html` | 源码路径已核对 |
 | 词书训练 | 将 collectionId/title/level 写入同一 sessionStorage key | `study-session.html` | 源码路径已核对 |
 | 学习完成 | 根据 sessionConfig.collectionId 判断返回目的地 | `exam-collections.html` 或 `study.html` | 源码路径已核对 |
-| 邮箱验证回调 | token_hash / PKCE code 交换后读取保留的 redirect 参数 | 同源白名单页面 | 本 PR 修复；浏览器待验收 |
+| 邮箱验证回调 | token_hash / PKCE code 交换后读取本机浏览器保存的合法 redirect | 同源白名单页面 | 本 PR 修复；若邮件在另一设备/浏览器打开则安全回退首页；浏览器待验收 |
 
 ### 20.3 认证回跳安全约束
 
@@ -1237,7 +1237,8 @@ admin-ai-access.html
 - [x] 只接受白名单文件名，不接受任意嵌套路径。
 - [x] 保留合法页面的 query/hash 参数（阅读详情依赖 `id`）。
 - [x] 登录、立即注册成功、邮箱验证成功共用同一解析规则。
-- [ ] 浏览器实测登录、注册立即会话、邮箱验证、恶意外站 URL、路径穿越 URL。
+- [x] 邮件验证回跳状态只保存站内页面路径，不把任意外部 URL 写入 localStorage。
+- [ ] 浏览器实测登录、注册立即会话、同浏览器邮箱验证、不同浏览器回退、恶意外站 URL、路径穿越 URL。
 - [ ] 单独审计忘记密码回调：当前 `resetPassword` 使用 `window.location.origin`，且尚未确认完整的密码更新页面/流程；不在本 PR 修改。
 
 **验收边界：** 本 PR 修复源码中的回跳目标解析与邮件参数传递；尚未进行真实 Supabase 邮件点击和浏览器会话端到端测试。
