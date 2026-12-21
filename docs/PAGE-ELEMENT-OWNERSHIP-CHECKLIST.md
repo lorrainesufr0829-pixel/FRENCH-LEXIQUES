@@ -894,7 +894,7 @@ admin-ai-access.html
 
 ### 13.3 新增的结构/责任风险
 
-1. **内联资源抽离状态已更新：** PR #31 已将 `auth.html`、`auth-callback.html` 的页面 CSS/JS 抽离；本次分支进一步处理 `settings.html`、`admin.html`、`admin-ai-access.html`。抽离合并前，仍需以 main 回读为准。阅读页和导入页已分别于 PR #27、#29 完成抽离。
+1. **内联资源抽离状态已更新：** PR #31 已将 `auth.html`、`auth-callback.html` 的页面 CSS/JS 抽离；PR #32 已进一步处理 `settings.html`、`admin.html`、`admin-ai-access.html`；main 回读确认三个页面均无内联 style/script 块。阅读页和导入页已分别于 PR #27、#29 完成抽离。
 2. **共享组件跨页面注入：** `auth-nav.js`、`brand-loader.js`、`ai-assistant.js` 的动态 DOM 不能只出现在页面静态树中；必须作为跨页面子树纳入 CSS/JS 责任矩阵。
 3. **资源版本参数不一致：** `theme.css` 已在 16 个加载该文件的 HTML 页面统一为 `?v=20261221-theme-refresh1`（PR #19）；`welcome.html` 不加载该文件。`brand-ip.css`、`settings.js`、`auth-nav.js` 等其他资源的版本参数仍不一致，需继续核对。
 4. **权限前端门禁重复：** 管理员 hub、词书管理、阅读管理、更新日志管理和 AI 访问管理各自有前端身份判断；必须继续比对账号判定逻辑、Edge Function 和数据库 RLS，不能把前端邮箱判断当成安全边界。
@@ -906,7 +906,7 @@ admin-ai-access.html
 - [x] 本轮补充阅读、导入、学习设置/会话、学习者词书、管理员词书的动态 DOM。
 - [x] 本轮补充首页、词库、统计、设置、认证、回调、欢迎页及三类管理页的动态责任。
 - [x] 已识别 Header、五福、AI 助手、学习进度、主题、更新日志等共享注入组件。
-- [ ] 仍需完整核对所有页面 JS 动态模板和事件委托细节；本分支拟抽离的内联资源须待 PR 合并后回读 main 确认。
+- [ ] 仍需完整核对所有页面 JS 动态模板和事件委托细节；PR #32 的内联资源抽离已合并并回读 main。
 - [ ] 仍需浏览器运行时 DOM 快照、computed styles 和真实交互验证。
 - [ ] 仍需完成 CSS 唯一责任源、冲突图、Supabase 表/RLS 与角色数据流。
 - [ ] 仍需桌面/手机、亮/暗主题、四种强调色回归。
@@ -938,6 +938,7 @@ admin-ai-access.html
 | #27 | 每日阅读页 | 新增 `css/reading.css`、`js/reading.js`；更新 `reading.html` | 抽离页面内联样式与文章/词汇加词控制器，保持 CSS/JS 加载顺序 | `39d2fd8` | 3 个文件回读；无内联块；资源顺序与关键逻辑标记检查通过 |
 | #29 | 个人词汇导入页 | 新增 `js/import-page.js`；更新 `import.html` | 抽离页面级登录门禁，保留原脚本位置（auth-nav 后、storage 前）与重定向行为 | `9937437` | 2 个文件回读；无内联脚本；原始脚本顺序与会话逻辑检查通过 |
 | #31 | 登录/注册与认证回调 | 新增 `css/auth.css`、`js/auth-page.js`、`css/auth-callback.css`、`js/auth-callback.js`；更新两个 HTML | 抽离认证页面样式与认证/回调控制器 | `b3c249c` | main 回读确认两个页面无内联 style/script；浏览器认证流程待回归 |
+| #32 | 设置、管理员入口、AI 访问管理 | 新增 `js/settings-tabs.js`、`css/admin-hub.css`、`js/admin-hub.js`、`css/admin-ai-access.css`；更新三个 HTML | 抽离剩余设置/管理页面内联脚本与样式 | `4911a10` | main 回读确认三个页面无内联 style/script；浏览器交互与视觉待回归 |
 
 ### 14.2 当前初步 CSS 责任归属
 
@@ -977,18 +978,18 @@ admin-ai-access.html
 - main 回读确认两个认证页面当前均无内联 `<style>` 或业务 `<script>` 块。
 - 认证页面业务责任已从 HTML 内联代码迁移到对应独立文件；认证流程、回调流程和权限安全仍需独立功能/配置回归。
 
-### 15.2 本分支拟抽离资源
+### 15.2 已合并资源抽离（PR #32）
 
 | 页面元素 | 页面 | 新责任文件 | 保留的职责边界 | 验证状态 |
 |---|---|---|---|---|
-| 设置侧栏 tab 与内容面板 active 状态 | `settings.html` | `js/settings-tabs.js` | 只负责 tab/panel 切换；偏好持久化继续由 `js/settings.js` 负责 | 待 PR 检查 |
-| 管理员入口布局、门禁区与管理卡片 | `admin.html` | `css/admin-hub.css` | 只负责该页 hub 样式，不接管公共 Header/导航 | 待 PR 检查 |
-| 管理员身份检查、工作区显隐 | `admin.html` | `js/admin-hub.js` | 保留原邮箱判断与提示行为；前端判断不构成安全边界 | 待 PR 检查 |
-| AI 访问管理页面局部样式 | `admin-ai-access.html` | `css/admin-ai-access.css` | 页面样式外置；分隔线内联样式改为类选择器 | 待 PR 检查 |
+| 设置侧栏 tab 与内容面板 active 状态 | `settings.html` | `js/settings-tabs.js` | 只负责 tab/panel 切换；偏好持久化继续由 `js/settings.js` 负责 | [x] PR #32 合并；main 回读通过 |
+| 管理员入口布局、门禁区与管理卡片 | `admin.html` | `css/admin-hub.css` | 只负责该页 hub 样式，不接管公共 Header/导航 | [x] PR #32 合并；main 回读通过 |
+| 管理员身份检查、工作区显隐 | `admin.html` | `js/admin-hub.js` | 保留原邮箱判断与提示行为；前端判断不构成安全边界 | [x] PR #32 合并；main 回读通过 |
+| AI 访问管理页面局部样式 | `admin-ai-access.html` | `css/admin-ai-access.css` | 页面样式外置；分隔线内联样式改为类选择器 | [x] PR #32 合并；main 回读通过 |
 
 ### 15.3 本轮尚未完成的验证
 
-- [ ] PR 合并后回读 main，确认三页资源引用与内联块数量。
+- [x] PR #32 已合并；main 回读确认三页资源引用和内联块数量。
 - [ ] 浏览器测试设置 tab/panel 映射、键盘操作与所有设置持久化行为。
 - [ ] 测试管理员入口登录、非管理员拒绝、管理员工作区显示和子页面直接访问。
 - [ ] 测试 AI 访问页在亮/暗主题、四种强调色和窄屏下的可读性。
@@ -1093,3 +1094,23 @@ admin-ai-access.html
 | `css/site-polish.css` | 多数页面带 `20261206-lake-goose2`，部分管理页无 query | 全站公共样式 | 确认是否会导致管理页继续使用旧缓存 |
 
 **初筛状态：** 重复 selector 与版本差异已经定位；唯一责任源、声明级冲突图和浏览器 computed styles 仍未完成。
+
+
+## 18. 全站共享静态资源缓存版本统一（PR #34）
+
+根据资源文件历史提交记录，本次将跨页面不一致的 query 参数统一到各资源实际最新内容对应的缓存标识：
+
+| 资源 | 统一参数 | 对应最新资源提交 | 本次修正范围 |
+|---|---|---|---|
+| `js/settings.js` | `?v=20261220-accent-fix1` | `8b2be899`（2026-12-20，深色主题强调色修正） | library、study、study-session、exam-collections、import、statistics、settings |
+| `js/auth-nav.js` | `?v=20261220-admin-hub1` | `2fb3c1d`（2026-12-20，管理员导航入口整合） | library、study、study-session、exam-collections、import、statistics、settings、auth、admin-exam-collections、admin-reading、admin-changelog、admin-ai-access |
+| `css/brand-ip.css` | `?v=20261218-no-transition1` | `04c1595`（2026-12-18，关闭页面转场/入场动画） | auth-callback、admin-reading |
+| `js/brand-loader.js` | `?v=20261218-lazy-mascot1` | `9e6efd5`（2026-12-18，吉祥物延迟加载优化） | study-session、reading、admin-exam-collections、admin-reading |
+| `css/site-polish.css` | `?v=20261206-lake-goose2` | `17237ad`（2026-12-06，Header 吉祥物视觉调整） | admin、admin-ai-access |
+
+- [x] 资源版本号按 Git 历史核对，不按日期字符串主观推断。
+- [x] 仅修改 HTML 资源引用，不修改 JS/CSS 资源内容和页面业务逻辑。
+- [ ] PR #34 合并后回读 17 个页面，确认所有引用统一且无遗漏。
+- [ ] GitHub Pages 部署后仍需真实浏览器验证缓存刷新与脚本加载。
+
+**验收边界：** 统一 query 参数可以促使浏览器请求当前资源版本，但不能替代浏览器网络面板、控制台和页面功能测试。
