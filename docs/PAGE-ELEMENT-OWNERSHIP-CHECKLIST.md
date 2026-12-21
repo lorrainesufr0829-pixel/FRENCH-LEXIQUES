@@ -353,7 +353,7 @@ auth.html ──认证回调/邮件流程──> auth-callback.html（待核实�
 | `statistics.html` | `supabase.js`、`auth-nav.js`、`storage.js`、`app.js`、`statistics.js`、`i18n.js`、`settings.js`、`brand-loader.js`、`ai-assistant.js` | 统计值、分布内容和目标进度由 statistics.js |
 | `settings.html` | `supabase.js`、`auth-nav.js`、`storage.js`、`app.js`、`i18n.js`、`settings.js`、`settings-tabs.js`、`changelog.js`、`brand-loader.js`、`ai-assistant.js` | `settings-tabs.js` 负责 tab/panel 显示状态；设置持久化由 settings.js；更新日志列表由 changelog.js |
 | `reading.html` | `supabase.js`、`reading.js`、`brand-loader.js`、`ai-assistant.js` | **文章查询、渲染、词汇注释和加入个人词库由 `js/reading.js` 负责；页面样式由 `css/reading.css` 负责** |
-| `auth.html` | `supabase.js`、`auth-redirect.js`、`auth-nav.js`、`i18n.js`、`auth-page.js`、`brand-loader.js` | `auth-redirect.js` 负责同源白名单回跳解析；`auth-page.js` 负责登录/注册与回跳；`supabase.js` 负责将回跳参数带入邮箱验证链接 |
+| `auth.html` | `supabase.js`、`auth-redirect.js`、`auth-nav.js`、`i18n.js`、`auth-page.js`、`brand-loader.js` | `auth-redirect.js` 负责同源白名单回跳解析和本机暂存；`auth-page.js` 负责登录/注册与回跳；`supabase.js` 提供认证客户端 |
 | `auth-callback.html` | `supabase.js`、`auth-redirect.js`、`auth-callback.js` | `auth-redirect.js` 负责同源白名单回跳解析；`auth-callback.js` 负责 token_hash / PKCE code 交换、session 判断、错误展示与成功回跳 |
 | `welcome.html` | 无本地 JS | 独立 landing 页面，交互以静态链接为主；待核实无脚本控件 |
 | `admin.html` | `supabase.js`、`brand-loader.js`、`admin-hub.js` | `admin-hub.css` 负责入口卡片与门禁布局；`admin-hub.js` 负责管理员身份检查和工作区切换 |
@@ -1241,4 +1241,4 @@ admin-ai-access.html
 - [ ] 浏览器实测登录、注册立即会话、同浏览器邮箱验证、不同浏览器回退、恶意外站 URL、路径穿越 URL。
 - [ ] 单独审计忘记密码回调：当前 `resetPassword` 使用 `window.location.origin`，且尚未确认完整的密码更新页面/流程；不在本 PR 修改。
 
-**验收边界：** 本 PR 修复源码中的回跳目标解析与邮件参数传递；尚未进行真实 Supabase 邮件点击和浏览器会话端到端测试。
+**验收边界：** 本 PR 修复源码中的回跳目标解析，并通过本机 localStorage 在同一浏览器中跨邮箱验证流程暂存返回路径；尚未进行真实 Supabase 邮件点击和浏览器会话端到端测试。
