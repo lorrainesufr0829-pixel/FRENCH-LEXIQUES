@@ -1040,7 +1040,7 @@ admin-ai-access.html
 
 - `daily-featured-word`：部署状态 ACTIVE，`verify_jwt=false`。函数使用 service_role 读取/写入 `daily_words`，当天已有记录时返回缓存，否则请求模型生成并保存。公开入口的 CORS 白名单不是认证边界；当前代码通过“每日缓存”控制常规重复生成，但并发首次请求的重复生成保护仍需压测/审计。
 - `lexique-ai-trial`：部署状态 ACTIVE，`verify_jwt=false`。普通学习者的请求由函数自行调用 Supabase Auth 验证用户，并校验绑定 user id、过期时间与 token_version 的 HMAC 会话令牌；个人学习数据读取使用用户 JWT，而不是 service_role。
-- `lexique-ai-trial` 管理动作（`admin-status`、`set-password`、`tags`、`skill-source`）当前由 `x-studio-admin-token` 与服务端 Secret 比对授权；`admin-ai-access.js` 页面另有管理员邮箱门禁，但请求没有携带 Supabase Authorization JWT。因此管理 API 的实际授权依赖服务端 Secret，而不是双重验证的管理员用户身份。应作为单独安全设计决策评估，不在本次页面资源抽离 PR 中擅自改变。
+- `lexique-ai-trial` 管理动作（`admin-status`、`set-password`、`tags`、`skill-source`）原先只比对 `x-studio-admin-token` 与服务端 Secret，前端邮箱门禁没有传递到后端。PR #41 将改为后端同时验证 Supabase 用户 JWT、管理员邮箱和服务端 Secret；合并后还需部署 Edge Function 并进行负向/正向授权回归。
 - `lexique_ai_consume_rate_limit` 是 public schema 下的 SECURITY DEFINER 函数；其 search_path 已固定，实时权限核对确认 anon/authenticated 无 EXECUTE，只有 service_role 可执行。
 - `french-pronunciation`：部署状态 ACTIVE，`verify_jwt=true`；函数内部业务权限与调用页面仍需纳入后续完整数据流审计。
 
