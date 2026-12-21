@@ -3,7 +3,6 @@
       const message = document.getElementById("callback-message");
       const link = document.getElementById("callback-link");
       const params = new URLSearchParams(window.location.search);
-      const postAuthDestination = window.lexiqueAuthRedirect.consume(params.get("redirect"));
       const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
       const authError = params.get("error_description") || hashParams.get("error_description") || params.get("error") || hashParams.get("error");
 
@@ -45,6 +44,7 @@
         if (session?.user) {
           title.textContent = "Email confirmed successfully";
           message.textContent = "Your email address is verified. You are now signed in and will be redirected to LEXIQUE.";
+          const postAuthDestination = window.lexiqueAuthRedirect.consume(params.get("redirect"));
           window.location.replace(postAuthDestination);
           return;
         }
