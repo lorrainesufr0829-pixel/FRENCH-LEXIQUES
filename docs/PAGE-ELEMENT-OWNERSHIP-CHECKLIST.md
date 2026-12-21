@@ -1046,7 +1046,7 @@ admin-ai-access.html
 
 ### 16.4 需要后续处理的权限风险/验证项
 
-- [ ] `daily_readings`、`exam_collections`、`exam_collection_words` 的 ACL 显示 anon 角色拥有 INSERT/UPDATE/DELETE 等表级权限，但当前 RLS 没有 anon 写策略，写操作仍被 RLS 拦截。建议单独评估将 anon 表级权限收窄为 SELECT；修改前先确认没有匿名写入业务依赖。
+- [ ] **高优先级：public 表的角色 ACL 过宽。** 实时 `relacl` 显示 `daily_readings`、`exam_collections`、`exam_collection_words`、`release_notes`、`user_progress`、`user_settings`、`vocabulary`、`vocabulary_category_links`、`vocabulary_review_state` 对 anon 和 authenticated 均有 `arwdDxtm`（INSERT/SELECT/UPDATE/DELETE/TRUNCATE/REFERENCES/TRIGGER/MAINTAIN）；`vocabulary_categories` 对两者有 `rDxtm`；`daily_words` 有 `rm`。RLS 会拦截无策略的普通行级写操作，但 **TRUNCATE 不受 RLS 保护**。当前未发现 anon 可执行的通用 SQL RPC（唯一 SECURITY DEFINER 限流函数仅 service_role 可执行），因此不能据此声称匿名浏览器已能通过 PostgREST 直接 TRUNCATE；但这些权限仍严重违反最小权限原则，应优先收窄并测试。
 - [ ] 以普通学习者、管理员、未登录三种身份执行真实 API 回归，覆盖读取/插入/更新/删除和跨用户 IDOR。
 - [ ] 验证管理员 JWT email claim 与前端管理员入口、Edge Function Secret 门禁的身份一致性。
 - [ ] 核实 `user_settings` 表是否应由设置页同步；当前设置脚本主要持久化到 localStorage。
@@ -1114,3 +1114,24 @@ admin-ai-access.html
 - [ ] GitHub Pages 部署后仍需真实浏览器验证缓存刷新与脚本加载。
 
 **验收边界：** 统一 query 参数可以促使浏览器请求当前资源版本，但不能替代浏览器网络面板、控制台和页面功能测试。
+
+
+### 16.5 默认权限根因
+
+实时 `pg_default_acl` 显示 public schema 的默认 ACL 对 `postgres` 与 `supabase_admin` 两个对象创建者均授予：
+
+- 新表：anon、authenticated、service_role 默认获得 `arwdDxtm`。
+- 新函数：anon、authenticated、service_role 默认获得 EXECUTE。
+- 新序列：anon、authenticated、service_role 默认获得 `rwU`。
+
+这解释了为什么多个新表会继承过宽权限。此前 AI 内部表 migration 已通过显式 `REVOKE ALL` 收紧权限，但其他业务表并没有统一的默认权限基线。
+
+**建议的独立修复方案（尚未执行）：**
+1. 对 `postgres` 和 `supabase_admin` 两个角色分别收紧 public schema 的未来表默认权限，默认不向 anon/authenticated 授予全表权限。
+2. 收紧未来函数默认 EXECUTE；每个需要由浏览器 RPC 调用的函数必须显式 GRANT 给对应角色。
+3. 对现有 14 张表按用途逐表 REVOKE，再按最小需求 GRANT：anon 只读公开内容；authenticated 保留个人数据 CRUD 和管理员页面必要 CRUD；AI 内部表只给 service_role。
+4. 明确撤销 anon/authenticated 的 TRUNCATE、TRIGGER、REFERENCES、MAINTAIN 权限。
+5. 单独审计序列默认权限，确认 identity/serial 写入依赖后再收窄，避免破坏插入流程。
+6. 在隔离 Supabase 分支或测试项目执行迁移，覆盖匿名、普通用户、管理员和服务端写入后，再安排生产应用。
+
+**当前状态：** 只完成权限盘点与根因定位；未执行任何 REVOKE、GRANT、ALTER DEFAULT PRIVILEGES 或生产迁移。
