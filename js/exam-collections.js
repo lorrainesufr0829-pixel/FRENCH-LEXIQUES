@@ -131,11 +131,19 @@
    el("exam-detail-description").textContent=[item.subtitle,item.description].filter(Boolean).join(" · ");
    wordList.innerHTML='<div class="exam-state-card">'+esc(t("loadingWords"))+'</div>';
    detail.scrollIntoView({behavior:"smooth",block:"start"});
-   const {data,error}=await db.from("exam_collection_words")
-    .select("id,word,meaning_zh,meaning_en,meaning_fr,part_of_speech,example_fr,example_translation,topic,sort_order")
-    .eq("collection_id",id).order("sort_order",{ascending:true}).order("word",{ascending:true});
-   if(error){console.error("Exam collection words load failed:",error);wordList.innerHTML='<div class="exam-state-card">'+esc(t("error"))+'</div>';return;}
-   activeWords=data||[];wordPage=1;el("exam-word-search").value="";
+   const pageSize=1000;
+   const allWords=[];
+   for(let offset=0;;offset+=pageSize){
+    const {data,error}=await db.from("exam_collection_words")
+     .select("id,word,meaning_zh,meaning_en,meaning_fr,part_of_speech,example_fr,example_translation,topic,sort_order")
+     .eq("collection_id",id).order("sort_order",{ascending:true}).order("word",{ascending:true})
+     .range(offset,offset+pageSize-1);
+    if(error){console.error("Exam collection words load failed:",error);wordList.innerHTML='<div class="exam-state-card">'+esc(t("error"))+'</div>';return;}
+    const page=data||[];
+    allWords.push(...page);
+    if(page.length<pageSize)break;
+   }
+   activeWords=allWords;wordPage=1;el("exam-word-search").value="";
    renderWords();
   }
 

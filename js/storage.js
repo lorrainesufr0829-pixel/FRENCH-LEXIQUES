@@ -389,6 +389,78 @@ window.getStudyReviewStates = getStudyReviewStates;
 window.saveSpacedRepetitionReview = saveSpacedRepetitionReview;
 
 // =====================================
+// Exam collection spaced repetition (SM-2-inspired)
+// Uses a separate state table so public book words never enter personal vocabulary.
+// Requires supabase/migrations/20261222_exam_collection_review_state.sql
+// =====================================
+async function getExamCollectionReviewStates(collectionId) {
+    const userId = await getCurrentUserId();
+    if (!userId) throw new Error("Please sign in to load your book review schedule.");
+    const { data, error } = await supabaseClient
+        .from("exam_collection_review_state")
+        .select("collection_word_id,due_at,interval_days,ease_factor,repetitions,lapses,last_rating,last_reviewed_at")
+        .eq("user_id", userId)
+        .eq("collection_id", collectionId);
+    if (error) {
+        if (error.code === "42P01" || error.code === "PGRST205") throw new Error("BOOK_REVIEW_TABLE_MISSING");
+        throw error;
+    }
+    return Object.fromEntries((data || []).map(row => [row.collection_word_id, row]));
+}
+
+async function saveExamCollectionReview(collectionId, word, rating) {
+    if (!collectionId || !word?.id || !["again", "hard", "good", "easy"].includes(rating)) {
+        throw new Error("Invalid exam collection review.");
+    }
+    const userId = await getCurrentUserId();
+    if (!userId) throw new Error("Please sign in to save your book review schedule.");
+    const { data: previous, error: readError } = await supabaseClient
+        .from("exam_collection_review_state")
+        .select("interval_days,ease_factor,repetitions,lapses")
+        .eq("user_id", userId)
+        .eq("collection_word_id", word.id)
+        .maybeSingle();
+    if (readError) {
+        if (readError.code === "42P01" || readError.code === "PGRST205") throw new Error("BOOK_REVIEW_TABLE_MISSING");
+        throw readError;
+    }
+    const oldInterval = Number(previous?.interval_days || 0);
+    let ease = Number(previous?.ease_factor || 2.5);
+    let repetitions = Number(previous?.repetitions || 0);
+    let lapses = Number(previous?.lapses || 0);
+    let intervalDays;
+    if (rating === "again") {
+        repetitions = 0; lapses += 1; ease = Math.max(1.3, ease - 0.2); intervalDays = 10 / 1440;
+    } else if (rating === "hard") {
+        ease = Math.max(1.3, ease - 0.15);
+        intervalDays = Math.max(1, Math.ceil(oldInterval ? oldInterval * 1.2 : 1)); repetitions += 1;
+    } else if (rating === "good") {
+        intervalDays = repetitions === 0 ? 1 : repetitions === 1 ? 3 : Math.max(1, Math.round(oldInterval * ease));
+        repetitions += 1;
+    } else {
+        ease = Math.min(3.0, ease + 0.15);
+        intervalDays = repetitions === 0 ? 4 : Math.max(2, Math.round((oldInterval || 3) * ease * 1.3));
+        repetitions += 1;
+    }
+    const now = new Date();
+    const payload = {
+        user_id: userId, collection_id: collectionId, collection_word_id: word.id,
+        due_at: new Date(now.getTime() + intervalDays * 86400000).toISOString(),
+        interval_days: intervalDays, ease_factor: Number(ease.toFixed(2)),
+        repetitions, lapses, last_rating: rating,
+        last_reviewed_at: now.toISOString(), updated_at: now.toISOString()
+    };
+    const { data, error } = await supabaseClient
+        .from("exam_collection_review_state")
+        .upsert(payload, { onConflict: "user_id,collection_word_id" })
+        .select().single();
+    if (error) throw error;
+    return data;
+}
+window.getExamCollectionReviewStates = getExamCollectionReviewStates;
+window.saveExamCollectionReview = saveExamCollectionReview;
+
+// =====================================
 // Export (Global)
 // =====================================
 
