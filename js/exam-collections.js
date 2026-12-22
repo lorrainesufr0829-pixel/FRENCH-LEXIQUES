@@ -147,27 +147,24 @@
    const requestId=++wordRequestId;
    const collectionId=activeCollection.id;
    const query=el("exam-word-search").value.trim();
+   const safeQuery=query.replace(/[^\\p{L}\\p{N}\\s-]/gu," ").replace(/\\s+/g," ").trim();
+   const hasSearch=Boolean(safeQuery);
    wordList.innerHTML='<div class="exam-state-card">'+esc(t("loadingWords"))+'</div>';
    const from=(wordPage-1)*WORDS_PER_PAGE;
    const to=from+WORDS_PER_PAGE-1;
    let request=db.from("exam_collection_words")
-    .select("id,word,meaning_zh,meaning_en,meaning_fr,part_of_speech,example_fr,example_translation,topic,sort_order",{count:"exact"})
+    .select("id,word,meaning_zh,meaning_en,meaning_fr,part_of_speech,example_fr,example_translation,topic,sort_order",hasSearch?{count:"exact"}:{})
     .eq("collection_id",collectionId);
-   if(query){
-    // Restrict PostgREST filter syntax while retaining ordinary accented French
-    // letters, spaces, apostrophes and hyphens entered by the learner.
-    const safeQuery=query.replace(/[(),%_\\]/g," ").replace(/\s+/g," ").trim();
-    if(safeQuery){
-     const pattern="%"+safeQuery+"%";
-     request=request.or([
-      "word.ilike."+pattern,
-      "meaning_zh.ilike."+pattern,
-      "meaning_en.ilike."+pattern,
-      "meaning_fr.ilike."+pattern,
-      "topic.ilike."+pattern,
-      "example_fr.ilike."+pattern
-     ].join(","));
-    }
+   if(hasSearch){
+    const pattern="%"+safeQuery+"%";
+    request=request.or([
+     "word.ilike."+pattern,
+     "meaning_zh.ilike."+pattern,
+     "meaning_en.ilike."+pattern,
+     "meaning_fr.ilike."+pattern,
+     "topic.ilike."+pattern,
+     "example_fr.ilike."+pattern
+    ].join(","));
    }
    const {data,error,count}=await request
     .order("sort_order",{ascending:true}).order("word",{ascending:true})
@@ -179,7 +176,9 @@
     return;
    }
    activeWords=data||[];
-   activeWordCount=Number(count??activeCollection.word_count??activeWords.length);
+   activeWordCount=hasSearch
+    ? Number(count||0)
+    : Number(activeCollection.word_count||activeWords.length);
    renderWords();
   }
 
