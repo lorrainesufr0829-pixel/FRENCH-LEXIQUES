@@ -287,6 +287,7 @@
     function renderCard() {
         if (!queue.length) return finishSession();
         currentWord = queue[0].word;
+        session.classList.toggle("is-new-word", isNew(currentWord));
         const mode = getMode();
         ["flashcards", "choice", "recall", "listening"].forEach(name => $("mode-" + name).hidden = name !== mode);
         $("study-word-level").textContent = currentWord.level || (currentWord.level_names || []).join(" · ") || "VOCABULARY";
