@@ -131,7 +131,7 @@ HOME
 LIBRARY
 </a>
 </li>
-<li><a href="exam-collections.html">EXAM COLLECTIONS</a></li>
+
 
 
 <li>
@@ -180,7 +180,10 @@ SETTINGS
 <main class="library-container">
 
 
-<div class="library-layout">
+<div class="vocabulary-center-tabs" role="tablist" aria-label="Vocabulary center"><button type="button" role="tab" aria-selected="true" data-vocab-tab="words">我的单词</button><button type="button" role="tab" aria-selected="false" data-vocab-tab="books">我的词书</button><button type="button" role="tab" aria-selected="false" data-vocab-tab="public">公共词书</button></div>
+<section id="personal-books-panel" class="vocabulary-center-panel" hidden><div class="library-header"><h2>我的词书</h2><span id="personal-books-count">0 本</span></div><div id="personal-books-list"></div></section>
+<section id="public-books-panel" class="vocabulary-center-panel" hidden><div class="library-header"><h2>公共词书</h2><span id="public-books-count">加载中…</span></div><div class="vocabulary-center-filters"><select id="public-book-level"><option value="all">全部等级</option><option>DELF A1</option><option>DELF A2</option><option>DELF B1</option><option>DELF B2</option><option>DALF C1</option><option>DALF C2</option><option>TEM-8</option></select><input id="public-book-search" type="search" placeholder="搜索词书"></div><div id="public-books-list"></div></section>
+<div class="library-layout" id="my-words-panel">
 
 
 
@@ -312,6 +315,7 @@ Vocabulary List
 <script src="js/storage.js"></script>
 
 <script src="js/vocabulary.js?v=20261220-library-list1"></script>
+<script src="js/vocabulary-center.js?v=20261222-center1"></script>
 
 <script src="js/app.js?v=20261218-goals2"></script>
 <script src="js/i18n.js?v=20261128-6"></script>
