@@ -18,6 +18,8 @@ grant all on table public.lexique_ai_sessions to service_role;
 
 create index if not exists lexique_ai_sessions_user_expiry_idx
   on public.lexique_ai_sessions (user_id, expires_at desc);
+create index if not exists lexique_ai_sessions_auth_session_idx
+  on public.lexique_ai_sessions (auth_session_id, user_id);
 create index if not exists lexique_ai_sessions_expiry_idx
   on public.lexique_ai_sessions (expires_at)
   where revoked_at is null;
