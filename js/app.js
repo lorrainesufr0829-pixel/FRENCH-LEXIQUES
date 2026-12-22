@@ -36,6 +36,9 @@ document.addEventListener("DOMContentLoaded", async function () {
 
 async function updateProgress(){
 
+    // Some focused pages (notably study-session.html) do not render the
+    // global progress header. Avoid a database read when there is no UI to update.
+    if (typeof hasProgressWidgets === "function" && !hasProgressWidgets()) return;
 
     try{
 
@@ -199,6 +202,9 @@ document.addEventListener("DOMContentLoaded", function () {
 // =====================================
 
 async function updateLearningGoals() {
+    // Goal statistics are only needed on pages that display goal widgets.
+    if (typeof hasLearningGoalWidgets === "function" && !hasLearningGoalWidgets()) return;
+
     const targets = { daily: 20, weekly: 140, monthly: 600 };
     const today = new Date();
     const dateKey = date => [
