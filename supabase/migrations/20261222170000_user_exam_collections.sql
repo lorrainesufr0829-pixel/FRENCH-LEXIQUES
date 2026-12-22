@@ -416,11 +416,13 @@ begin
         where r.collection_id = v_collection_id
     ) then
         if row(
-            new.title, new.subtitle, new.description, new.level, new.book_type,
-            new.publisher, new.cover_url, new.version_number, new.supersedes_collection_id
+            new.id, new.title, new.subtitle, new.description, new.level, new.book_type,
+            new.publisher, new.cover_url, new.version_number, new.supersedes_collection_id,
+            new.created_by, new.created_at
         ) is distinct from row(
-            old.title, old.subtitle, old.description, old.level, old.book_type,
-            old.publisher, old.cover_url, old.version_number, old.supersedes_collection_id
+            old.id, old.title, old.subtitle, old.description, old.level, old.book_type,
+            old.publisher, old.cover_url, old.version_number, old.supersedes_collection_id,
+            old.created_by, old.created_at
         ) then
             raise exception 'This vocabulary book version is locked because learners have joined or reviewed it. Create a new collection version instead.'
                 using errcode = '55000';
@@ -464,13 +466,13 @@ begin
     ) then
         if tg_op = 'UPDATE'
            and row(
-               new.collection_id, new.word, new.meaning_zh, new.meaning_en,
+               new.id, new.collection_id, new.word, new.meaning_zh, new.meaning_en,
                new.meaning_fr, new.part_of_speech, new.example_fr,
-               new.example_translation, new.topic, new.sort_order
+               new.example_translation, new.topic, new.sort_order, new.created_at
            ) is not distinct from row(
-               old.collection_id, old.word, old.meaning_zh, old.meaning_en,
+               old.id, old.collection_id, old.word, old.meaning_zh, old.meaning_en,
                old.meaning_fr, old.part_of_speech, old.example_fr,
-               old.example_translation, old.topic, old.sort_order
+               old.example_translation, old.topic, old.sort_order, old.created_at
            ) then
             return new;
         end if;
