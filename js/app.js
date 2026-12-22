@@ -4,14 +4,27 @@
 // =====================================
 
 
-document.addEventListener(
-    "DOMContentLoaded",
-    async function(){
+// Only initialize progress widgets that are actually present on this page.
+// The immersive study session has no header/goal widgets, so querying progress
+// there would add database work without updating any visible UI.
+function hasProgressWidgets() {
+    return Boolean(document.querySelector(
+        "#words-learned, #today-review, #memory-streak, #current-level"
+    ));
+}
 
-        await updateProgress();\n        await updateLearningGoals();
+function hasLearningGoalWidgets() {
+    return Boolean(document.querySelector(
+        "#daily-goal-fill, #daily-goal-track, #daily-goal-completed, #daily-goal-target, #daily-goal-caption, " +
+        "#weekly-goal-fill, #weekly-goal-track, #weekly-goal-completed, #weekly-goal-target, #weekly-goal-caption, " +
+        "#monthly-goal-fill, #monthly-goal-track, #monthly-goal-completed, #monthly-goal-target, #monthly-goal-caption"
+    ));
+}
 
-    }
-);
+document.addEventListener("DOMContentLoaded", async function () {
+    if (hasProgressWidgets()) await updateProgress();
+    if (hasLearningGoalWidgets()) await updateLearningGoals();
+});
 
 
 
@@ -23,6 +36,9 @@ document.addEventListener(
 
 async function updateProgress(){
 
+    // Some focused pages (notably study-session.html) do not render the
+    // global progress header. Avoid a database read when there is no UI to update.
+    if (typeof hasProgressWidgets === "function" && !hasProgressWidgets()) return;
 
     try{
 
@@ -148,26 +164,34 @@ async function updateProgress(){
 window.updateProgress = updateProgress;
 
 document.addEventListener("DOMContentLoaded", function () {
-    // Realtime updates are delivered to other open pages when Supabase
-    // Realtime is enabled for the user_progress table.
+    const needsProgress = hasProgressWidgets();
+    const needsGoals = hasLearningGoalWidgets();
+    if (!needsProgress && !needsGoals) return;
+
+    const refreshVisibleProgress = function () {
+        if (needsProgress) updateProgress();
+        if (needsGoals) updateLearningGoals();
+    };
+
+    // Realtime updates are useful only on pages that display progress widgets.
     if (window.supabaseClient) {
         window.supabaseClient
             .channel("lexique-user-progress")
             .on(
                 "postgres_changes",
                 { event: "*", schema: "public", table: "user_progress" },
-                function () { updateProgress(); updateLearningGoals(); }
+                refreshVisibleProgress
             )
             .subscribe();
     }
 
-    // Fallback refresh also keeps pages in sync if Realtime is not enabled.
+    // Keep the existing fallback refresh, but never query widgets absent from this page.
     window.setInterval(function () {
-        if (document.visibilityState === "visible") { updateProgress(); updateLearningGoals(); }
+        if (document.visibilityState === "visible") refreshVisibleProgress();
     }, 30000);
 
     document.addEventListener("visibilitychange", function () {
-        if (document.visibilityState === "visible") { updateProgress(); updateLearningGoals(); }
+        if (document.visibilityState === "visible") refreshVisibleProgress();
     });
 });
 
@@ -178,6 +202,9 @@ document.addEventListener("DOMContentLoaded", function () {
 // =====================================
 
 async function updateLearningGoals() {
+    // Goal statistics are only needed on pages that display goal widgets.
+    if (typeof hasLearningGoalWidgets === "function" && !hasLearningGoalWidgets()) return;
+
     const targets = { daily: 20, weekly: 140, monthly: 600 };
     const today = new Date();
     const dateKey = date => [
