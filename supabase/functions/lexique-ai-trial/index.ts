@@ -89,9 +89,9 @@ async function control() {
   const rows=await db("lexique_ai_access_control?id=eq.1&select=*");
   return rows[0]||null;
 }
-async function admin(req: Request) {
-  const user=await authenticatedUser(req);
-  if(!user||!user.emailConfirmed||user.email.toLowerCase()!=="lorrainesufr@outlook.com") return false;
+async function admin(req: Request,user?: any) {
+  const currentUser=user||await authenticatedUser(req);
+  if(!currentUser||!currentUser.emailConfirmed||currentUser.email.toLowerCase()!=="lorrainesufr@outlook.com") return false;
   const expected=Deno.env.get("LEXIQUE_AI_ACCESS_TOKEN")||"";
   const supplied=req.headers.get("x-studio-admin-token")||req.headers.get("x-studio-access-token")||"";
   return !!expected&&!!supplied&&equal(await sha256(supplied),await sha256(expected));
@@ -263,7 +263,7 @@ Deno.serve(async req=>{
     const row=await control();
     const activeSession=row?await session(req,row,user.id,user.authSessionId):null;
     if(!row||!activeSession) return json({error:"AI 会话已过期、已撤销或与当前账户不匹配，请重新验证口令。"},401,origin);
-    const isAdmin=await admin(req);
+    const isAdmin=await admin(req,user);
     const fingerprint=await clientFingerprint(req);
     if(isAdmin) {
       const adminChatLimit=await rateLimit("admin-chat-ip",fingerprint,20,60);
