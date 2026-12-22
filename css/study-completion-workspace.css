@@ -8,7 +8,7 @@ body[data-study-page="session"]:has(#study-complete:not([hidden])) .immersive-to
   margin-bottom: clamp(12px, 2vh, 22px);
 }
 
-body[data-study-page="session"] #study-complete.study-complete {
+body[data-study-page="session"] #study-complete.study-complete:not([hidden]) {
   box-sizing: border-box;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
