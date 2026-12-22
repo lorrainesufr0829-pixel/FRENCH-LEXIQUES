@@ -1,4 +1,4 @@
-/* LEXIQUE — Put new-word SM-2 ratings beside the learning card.
+/* LEXIQUE — Keep new-word SM-2 ratings directly beside the learning card.
    Applies only while the current item is genuinely new; reviewed words and
    non-new sessions retain the existing vertical layout. */
 
@@ -6,6 +6,7 @@
   body[data-study-page="session"] #study-session.is-new-word {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(230px, 290px);
+    grid-template-rows: auto auto auto minmax(420px, auto);
     column-gap: clamp(24px, 4vw, 64px);
     align-items: stretch;
   }
@@ -18,22 +19,24 @@
 
   body[data-study-page="session"] #study-session.is-new-word > .mode-panel {
     grid-column: 1;
-    grid-row: 4 / span 2;
+    grid-row: 4;
     min-height: clamp(420px, calc(100svh - 300px), 700px);
     padding-inline: clamp(24px, 4vw, 72px);
+    align-self: stretch;
   }
 
   body[data-study-page="session"] #study-session.is-new-word > #study-rating {
     grid-column: 2;
-    grid-row: 4 / span 2;
+    grid-row: 4;
     align-self: center;
+    justify-self: stretch;
     width: 100%;
     max-width: none;
     margin: 0;
     padding: 28px 20px;
-    border: 1px solid var(--lexique-border);
+    border: 1px solid var(--lexique-border, #dce5df);
     border-radius: 18px;
-    background: var(--lexique-surface);
+    background: var(--lexique-surface, #fff);
     text-align: center;
   }
 
@@ -52,6 +55,10 @@
 }
 
 @media (max-width: 760px) {
+  body[data-study-page="session"] #study-session.is-new-word {
+    display: block;
+  }
+
   body[data-study-page="session"] #study-session.is-new-word > #study-rating {
     margin-top: 16px;
   }
