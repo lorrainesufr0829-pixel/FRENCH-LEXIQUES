@@ -1,14 +1,87 @@
-.vocabulary-center-tabs{display:flex;gap:10px;flex-wrap:wrap;margin:0 auto 24px;max-width:1200px;padding:0 20px}
-.vocabulary-center-tabs button{border:1px solid var(--border-color,#d8e2dc);border-radius:12px;padding:12px 22px;background:var(--card-bg,#fff);color:var(--text-color,#24352d);font:inherit;font-weight:700;cursor:pointer}
-.vocabulary-center-tabs button.is-active,.vocabulary-center-tabs button[aria-selected=true]{background:#e6f1e9;border-color:#477b59;color:#245b39}
-.vocabulary-center-panel{max-width:1160px;margin:0 auto 32px;padding:24px;background:var(--card-bg,#fff);border-radius:18px}
+/* Vocabulary Center — focused workspace layout */
+.vocabulary-workspace{width:min(100% - 48px,1280px);max-width:1280px;margin:0 auto;padding:30px 0 72px}
+.vocabulary-workspace-heading{margin:0 0 20px;padding:0}
+.vocabulary-workspace-heading h2{margin:0 0 5px;color:var(--lexique-text,#24352d);font-size:clamp(25px,3vw,32px);font-weight:650;letter-spacing:-.6px}
+.vocabulary-workspace-heading p:last-child{margin:0;color:var(--lexique-muted,#6d786f);font-size:14px}
+.vocabulary-workspace-eyebrow{margin:0 0 7px;color:var(--lexique-accent,#2f7049);font-size:10px;font-weight:700;letter-spacing:1.7px}
+.vocabulary-center-tabs{display:flex;align-items:center;gap:34px;margin:0 0 24px;padding:0 2px;border-bottom:1px solid var(--lexique-border,#dfe5df)}
+.vocabulary-center-tabs button{position:relative;min-height:48px;padding:0 2px;border:0;border-radius:0;background:transparent;color:var(--lexique-muted,#69756d);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.vocabulary-center-tabs button:hover{color:var(--lexique-accent,#2f7049)}
+.vocabulary-center-tabs button.is-active,.vocabulary-center-tabs button[aria-selected=true]{color:var(--lexique-accent,#2f7049)}
+.vocabulary-center-tabs button.is-active::after,.vocabulary-center-tabs button[aria-selected=true]::after{position:absolute;right:0;bottom:-1px;left:0;height:3px;border-radius:3px 3px 0 0;background:var(--lexique-accent,#2f7049);content:""}
+.vocabulary-center-panel{width:100%;max-width:none;margin:0;padding:0;background:transparent;border:0;border-radius:0;box-shadow:none}
 .vocabulary-center-panel[hidden]{display:none}
-.vocabulary-center-panel .library-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
-.vocabulary-center-filters{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}
-.vocabulary-center-filters input,.vocabulary-center-filters select{min-height:44px;padding:8px 12px;border:1px solid #ccd8d0;border-radius:10px;font:inherit}
-.vocabulary-book-row{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px 4px;border-bottom:1px solid #e5ece7}
+.vocabulary-panel-toolbar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:0 0 22px}
+.vocabulary-panel-toolbar h2{margin:0 0 5px;color:var(--lexique-text,#26372d);font-size:21px;font-weight:650}
+.vocabulary-panel-toolbar p{margin:0;color:var(--lexique-muted,#707b72);font-size:13px}
+.vocabulary-result-count{flex:none;color:var(--lexique-muted,#707b72);font-size:13px;font-variant-numeric:tabular-nums}
+.vocabulary-add-link{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 16px;border:1px solid var(--lexique-accent,#2f7049);border-radius:8px;background:var(--lexique-accent,#2f7049);color:#fff;text-decoration:none;font-size:14px;font-weight:650;white-space:nowrap}
+.vocabulary-add-link:hover{background:#245b39;border-color:#245b39}
+.vocabulary-words-layout{display:grid;grid-template-columns:190px minmax(0,1fr);gap:30px;align-items:start}
+.vocabulary-category-sidebar{min-height:0;padding:0 18px 0 0;border:0;border-right:1px solid var(--lexique-border,#e1e6e0)}
+.vocabulary-section-label{margin:0 0 12px;color:var(--lexique-muted,#7a847c);font-size:11px;font-weight:700;letter-spacing:1px}
+.vocabulary-category-sidebar ul{display:flex;flex-direction:column;gap:3px;margin:0;padding:0;list-style:none}
+.vocabulary-category-sidebar li{margin:0;padding:0;border-radius:6px}
+.vocabulary-category-sidebar li button{display:block;width:100%;min-height:40px;padding:9px 11px;border:0;border-radius:6px;background:transparent;color:var(--lexique-text,#3c4940);font:inherit;font-size:13px;text-align:left;cursor:pointer}
+.vocabulary-category-sidebar li button:hover{background:var(--lexique-accent-soft,#edf4ee);color:var(--lexique-accent,#2f7049)}
+.vocabulary-category-sidebar li.active button{background:var(--lexique-accent-soft,#e8f1e9);color:var(--lexique-accent,#245b39);font-weight:700}
+.vocabulary-word-content{min-width:0}
+.vocabulary-word-toolbar{display:flex;align-items:center;gap:18px;margin:0 0 16px}
+.vocabulary-word-toolbar .library-search{flex:1;margin:0}
+.vocabulary-word-toolbar .library-search input{width:100%;height:46px;padding:0 15px;border:1px solid var(--lexique-border,#d7dfd8);border-radius:8px;background:var(--lexique-surface,#fff);color:var(--lexique-text,#26372d);font:inherit;font-size:14px;outline:none}
+.vocabulary-word-toolbar .library-search input:focus{border-color:var(--lexique-accent,#2f7049);box-shadow:0 0 0 3px rgba(47,112,73,.1)}
+.vocabulary-word-content .word-library{width:100%}
+.vocabulary-word-content .library-header{min-height:42px;padding:0 0 12px;border-bottom:1px solid var(--lexique-border,#dfe5df)}
+.vocabulary-word-content .library-header h2{margin:0;color:var(--lexique-text,#26372d);font-size:14px;font-weight:650}
+.vocabulary-word-content .word-row{display:flex;align-items:center;justify-content:space-between;gap:18px;min-width:0;padding:17px 4px;border-bottom:1px solid var(--lexique-border,#e7ebe6);background:transparent;transition:background .15s ease}
+.vocabulary-word-content .word-row:hover{transform:none;background:var(--lexique-accent-soft,#f3f7f3)}
+.vocabulary-word-content .word-info{display:grid;grid-template-columns:32px minmax(120px,.8fr) minmax(0,1.2fr);align-items:center;gap:12px;min-width:0}
+.vocabulary-word-content .library-word-index{color:var(--lexique-muted,#9aa29b);font-size:11px;font-variant-numeric:tabular-nums}
+.vocabulary-word-content .word-info h3{margin:0;color:var(--lexique-text,#26372d);font-size:17px;font-weight:650}
+.vocabulary-word-content .word-info p{margin:0;color:var(--lexique-muted,#68746b);font-size:14px;line-height:1.45}
+.vocabulary-word-content .library-word-meta{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:6px}
+.vocabulary-word-content .library-word-meta span{padding:4px 8px;border-radius:4px;background:var(--lexique-accent-soft,#edf4ee);color:var(--lexique-accent,#326c48);font-size:11px}
+.vocabulary-word-content .library-empty-state{padding:35px 10px;color:var(--lexique-muted,#778078);text-align:center}
+.vocabulary-visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.vocabulary-center-filters{display:flex;gap:12px;margin:0 0 18px}
+.vocabulary-center-filters input,.vocabulary-center-filters select{min-height:44px;padding:0 13px;border:1px solid var(--lexique-border,#d7dfd8);border-radius:8px;background:var(--lexique-surface,#fff);color:var(--lexique-text,#26372d);font:inherit;font-size:14px}
+.vocabulary-center-filters input{flex:1;min-width:0}
+.vocabulary-center-filters select{min-width:155px}
+.vocabulary-book-row{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:19px 4px;border-bottom:1px solid var(--lexique-border,#e5eae5)}
 .vocabulary-book-row:last-child{border-bottom:0}
-.vocabulary-book-row h3{margin:0 0 6px;font-size:1.08rem}
-.vocabulary-book-row p{margin:4px 0;color:var(--muted-text,#66756c)}
-.vocabulary-book-row button{flex:none;border:0;border-radius:10px;padding:11px 16px;background:#2f7049;color:#fff;font:inherit;font-weight:700;cursor:pointer}
-@media(max-width:640px){.vocabulary-center-panel{margin:0 12px 24px;padding:16px}.vocabulary-book-row{align-items:flex-start;flex-direction:column}.vocabulary-book-row button{width:100%}.vocabulary-center-tabs{padding:0 12px}.vocabulary-center-tabs button{flex:1;padding:11px 8px}}
+.vocabulary-book-row h3{margin:0 0 6px;color:var(--lexique-text,#26372d);font-size:16px;font-weight:650}
+.vocabulary-book-row p{margin:4px 0;color:var(--lexique-muted,#6c786f);font-size:13px;line-height:1.5}
+.vocabulary-book-row button{flex:none;min-height:40px;padding:0 15px;border:1px solid var(--lexique-accent,#2f7049);border-radius:7px;background:var(--lexique-accent,#2f7049);color:#fff;font:inherit;font-size:13px;font-weight:650;cursor:pointer}
+.vocabulary-book-row button:hover{background:#245b39}
+.library-pagination{display:flex;align-items:center;justify-content:center;gap:14px;padding:20px 0}
+.library-pagination[hidden]{display:none}
+.library-pagination button{min-width:38px;min-height:36px;border:1px solid var(--lexique-border,#dce3dc);border-radius:6px;background:var(--lexique-surface,#fff);color:var(--lexique-text,#26372d);cursor:pointer}
+.library-pagination button:disabled{opacity:.4;cursor:not-allowed}
+.library-pagination span{color:var(--lexique-muted,#6c786f);font-size:12px}
+@media(max-width:760px){
+ .vocabulary-workspace{width:calc(100% - 28px);padding:24px 0 54px}
+ .vocabulary-center-tabs{gap:24px;overflow-x:auto;white-space:nowrap}
+ .vocabulary-words-layout{grid-template-columns:minmax(0,1fr);gap:15px}
+ .vocabulary-category-sidebar{padding:0 0 12px;border-right:0;border-bottom:1px solid var(--lexique-border,#e1e6e0)}
+ .vocabulary-category-sidebar ul{flex-direction:row;gap:7px;overflow-x:auto;padding:1px 0 5px;scrollbar-width:thin}
+ .vocabulary-category-sidebar li{flex:none}
+ .vocabulary-category-sidebar li button{min-height:38px;padding:8px 11px;white-space:nowrap}
+ .vocabulary-section-label{margin-bottom:8px}
+ .vocabulary-word-content .word-info{grid-template-columns:25px minmax(0,1fr);gap:5px 9px}
+ .vocabulary-word-content .word-info p{grid-column:2}
+ .vocabulary-word-content .library-word-meta{justify-content:flex-start;padding-left:34px}
+}
+@media(max-width:520px){
+ .vocabulary-workspace-heading{margin-bottom:16px}
+ .vocabulary-center-tabs{gap:22px;margin-bottom:19px}
+ .vocabulary-center-tabs button{font-size:14px}
+ .vocabulary-panel-toolbar{align-items:flex-start}
+ .vocabulary-panel-toolbar h2{font-size:19px}
+ .vocabulary-add-link{min-height:40px;padding:0 11px;font-size:13px}
+ .vocabulary-word-toolbar{align-items:stretch;flex-direction:column;gap:8px}
+ .vocabulary-result-count{align-self:flex-end}
+ .vocabulary-center-filters{flex-direction:column}
+ .vocabulary-center-filters select{width:100%}
+ .vocabulary-book-row{align-items:flex-start;flex-direction:column;gap:10px}
+ .vocabulary-book-row button{width:100%}
+}

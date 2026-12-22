@@ -428,7 +428,7 @@ function setupLibraryFilters() {
 function renderLibrary() {
     const wordList = document.getElementById("word-list");
     const wordCount = document.getElementById("word-count");
-    const title = document.querySelector(".library-header h2");
+    const title = document.querySelector(".word-library .library-header h2");
     if (!wordList) return;
 
     const filteredWords = libraryWords.filter(word => {
@@ -455,7 +455,7 @@ function renderLibrary() {
         return matchesCategory && searchable.includes(librarySearchTerm);
     });
 
-    if (wordCount) wordCount.textContent = filteredWords.length + " Words";
+    if (wordCount) wordCount.textContent = filteredWords.length + " 个单词";
     const totalPages = Math.max(1, Math.ceil(filteredWords.length / LIBRARY_PAGE_SIZE));
     libraryPage = Math.min(Math.max(1, libraryPage), totalPages);
     const pageStart = (libraryPage - 1) * LIBRARY_PAGE_SIZE;
@@ -469,9 +469,7 @@ function renderLibrary() {
     if (next) next.disabled = libraryPage >= totalPages;
     if (title) {
         const activeItem = document.querySelector("#library-category-list li.active");
-        const categoryTitle = activeItem?.dataset.category === "all"
-            ? "All Vocabulary"
-            : (activeItem?.dataset.category || "Vocabulary");
+        const categoryTitle = activeItem?.querySelector("button")?.textContent.trim() || "全部单词";
         title.textContent = categoryTitle;
     }
 

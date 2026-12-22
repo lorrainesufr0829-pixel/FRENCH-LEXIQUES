@@ -7,7 +7,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>LEXIQUE - Library</title>
+<title>LEXIQUE - 词汇中心</title>
 
 <link rel="stylesheet" href="css/style.css?v=20261221-style-cleanup1">
 
@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="css/ui-system.css?v=20261221-shell-accent1">
     <link rel="stylesheet" href="css/ai-assistant.css?v=20261218-readable-type1">
   <link rel="stylesheet" href="css/card-surfaces.css?v=20261221-borderless1">
-<link rel="stylesheet" href="css/vocabulary-center.css?v=20261222-center1">
+<link rel="stylesheet" href="css/vocabulary-center.css?v=20261222-workspace1">
     <link rel="stylesheet" href="css/responsive.css?v=20261222-mobile6-full-width">
 </head>
 
@@ -175,136 +175,59 @@ SETTINGS
 
 
 
-<!-- Library Main Content -->
-
-
-<main class="library-container">
-
-
-<div class="vocabulary-center-tabs" role="tablist" aria-label="Vocabulary center"><button type="button" role="tab" aria-selected="true" data-vocab-tab="words">我的单词</button><button type="button" role="tab" aria-selected="false" data-vocab-tab="books">我的词书</button><button type="button" role="tab" aria-selected="false" data-vocab-tab="public">公共词书</button></div>
-<section id="personal-books-panel" class="vocabulary-center-panel" hidden><div class="library-header"><h2>我的词书</h2><span id="personal-books-count">0 本</span></div><div id="personal-books-list"></div></section>
-<section id="public-books-panel" class="vocabulary-center-panel" hidden><div class="library-header"><h2>公共词书</h2><span id="public-books-count">加载中…</span></div><div class="vocabulary-center-filters"><select id="public-book-level"><option value="all">全部等级</option><option>DELF A1</option><option>DELF A2</option><option>DELF B1</option><option>DELF B2</option><option>DALF C1</option><option>DALF C2</option><option>TEM-8</option></select><input id="public-book-search" type="search" placeholder="搜索词书"></div><div id="public-books-list"></div></section>
-<div class="library-layout" id="my-words-panel">
-
-
-
-
-
-
-<!-- Sidebar -->
-
-
-<aside class="library-sidebar">
-
-
-<h2>
-LIBRARY
-</h2>
-
-
-
-<ul id="library-category-list">
-<li class="active" data-category="all"><button type="button">All Vocabulary</button></li>
-<li data-category="Business French"><button type="button">Business French</button></li>
-<li data-category="Legal French"><button type="button">Legal French</button></li>
-<li data-category="Daily French"><button type="button">Daily French</button></li>
-<li data-category="Exam Collections"><button type="button">Exam Collections</button></li>
-<li data-category="DELF A1"><button type="button">DELF A1</button></li>
-<li data-category="DELF A2"><button type="button">DELF A2</button></li>
-<li data-category="DELF B1"><button type="button">DELF B1</button></li>
-<li data-category="DELF B2"><button type="button">DELF B2</button></li>
-<li data-category="DALF C1"><button type="button">DALF C1</button></li>
-<li data-category="DALF C2"><button type="button">DALF C2</button></li>
-</ul>
-
-
-
-</aside>
-
-
-
-
-
-
-
-
-
-
-<!-- Main Vocabulary Area -->
-
-
-<section class="library-content">
-
-
-
-
-
-<!-- Search -->
-
-
-<div class="library-search">
-
-
-<input id="library-search" 
-type="search"
-placeholder="Search vocabulary..."
-aria-label="Search vocabulary"
->
-
-
-</div>
-
-
-
-
-
-
-
-<!-- Vocabulary List -->
-
-
-<section class="word-library">
-
-
-<div class="library-header">
-
-
-
-<h2>
-Vocabulary List
-</h2>
-
-
-<span id="word-count">
-0 Words
-</span>
-
-
-</div>
-
-
-
-<div id="word-list">
-
-
-</div>
-<div id="library-pagination" class="library-pagination" hidden><button type="button" id="library-prev">←</button><span id="library-page-info"></span><button type="button" id="library-next">→</button></div>
-
-</section>
-
-
-
-</section>
-
-
-
-
-
-
-
-</div>
-
-
+<!-- Vocabulary Center Workspace -->
+<main class="library-container vocabulary-workspace">
+  <header class="vocabulary-workspace-heading">
+    <div><p class="vocabulary-workspace-eyebrow">LEXIQUE / LIBRARY</p><h2>词汇中心</h2><p>管理你的法语词汇与学习资源</p></div>
+  </header>
+  <nav class="vocabulary-center-tabs" role="tablist" aria-label="词汇中心模块">
+    <button type="button" role="tab" aria-selected="true" data-vocab-tab="words">我的单词</button>
+    <button type="button" role="tab" aria-selected="false" data-vocab-tab="books">我的词书</button>
+    <button type="button" role="tab" aria-selected="false" data-vocab-tab="public">公共词书</button>
+  </nav>
+  <section id="my-words-panel" class="vocabulary-center-panel vocabulary-words-panel">
+    <div class="vocabulary-panel-toolbar"><div><h2>我的单词</h2><p>按分类整理和查找已收藏的法语词汇</p></div><a class="vocabulary-add-link" href="import.html">＋ 添加单词</a></div>
+    <div class="library-layout vocabulary-words-layout">
+      <aside class="library-sidebar vocabulary-category-sidebar">
+        <p class="vocabulary-section-label">词汇分类</p>
+        <ul id="library-category-list">
+          <li class="active" data-category="all"><button type="button">全部单词</button></li>
+          <li data-category="Business French"><button type="button">商务法语</button></li>
+          <li data-category="Legal French"><button type="button">法律法语</button></li>
+          <li data-category="Daily French"><button type="button">日常法语</button></li>
+          <li data-category="DELF A1"><button type="button">DELF A1</button></li>
+          <li data-category="DELF A2"><button type="button">DELF A2</button></li>
+          <li data-category="DELF B1"><button type="button">DELF B1</button></li>
+          <li data-category="DELF B2"><button type="button">DELF B2</button></li>
+          <li data-category="DALF C1"><button type="button">DALF C1</button></li>
+          <li data-category="DALF C2"><button type="button">DALF C2</button></li>
+        </ul>
+      </aside>
+      <section class="library-content vocabulary-word-content">
+        <div class="vocabulary-word-toolbar">
+          <label class="library-search" for="library-search"><span class="vocabulary-visually-hidden">搜索单词</span><input id="library-search" type="search" placeholder="搜索法语单词或中文释义…" aria-label="搜索法语单词或中文释义"></label>
+          <span id="word-count" class="vocabulary-result-count">0 个单词</span>
+        </div>
+        <section class="word-library">
+          <div class="library-header"><h2>全部单词</h2></div>
+          <div id="word-list"></div>
+          <div id="library-pagination" class="library-pagination" hidden><button type="button" id="library-prev" aria-label="上一页">←</button><span id="library-page-info"></span><button type="button" id="library-next" aria-label="下一页">→</button></div>
+        </section>
+      </section>
+    </div>
+  </section>
+  <section id="personal-books-panel" class="vocabulary-center-panel" hidden>
+    <div class="vocabulary-panel-toolbar"><div><h2>我的词书</h2><p>已加入个人词库的考试词书与独立训练进度</p></div><span id="personal-books-count" class="vocabulary-result-count">0 本</span></div>
+    <div id="personal-books-list"></div>
+  </section>
+  <section id="public-books-panel" class="vocabulary-center-panel" hidden>
+    <div class="vocabulary-panel-toolbar"><div><h2>公共词书</h2><p>选择一本词书，加入个人词库并开始专属训练</p></div><span id="public-books-count" class="vocabulary-result-count">加载中…</span></div>
+    <div class="vocabulary-center-filters">
+      <input id="public-book-search" type="search" placeholder="搜索词书名称或关键词" aria-label="搜索公共词书">
+      <select id="public-book-level" aria-label="按考试等级筛选"><option value="all">全部等级</option><option>DELF A1</option><option>DELF A2</option><option>DELF B1</option><option>DELF B2</option><option>DALF C1</option><option>DALF C2</option><option>TEM-8</option></select>
+    </div>
+    <div id="public-books-list"></div>
+  </section>
 </main>
 
 
@@ -315,8 +238,8 @@ Vocabulary List
 
 <script src="js/storage.js"></script>
 
-<script src="js/vocabulary.js?v=20261220-library-list1"></script>
-<script src="js/vocabulary-center.js?v=20261222-center1"></script>
+<script src="js/vocabulary.js?v=20261222-workspace1"></script>
+<script src="js/vocabulary-center.js?v=20261222-workspace1"></script>
 
 <script src="js/app.js?v=20261218-goals2"></script>
 <script src="js/i18n.js?v=20261128-6"></script>
