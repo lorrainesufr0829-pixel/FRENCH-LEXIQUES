@@ -60,12 +60,22 @@ async function sign(payload: object,secret: string) {
 }
 async function verifyToken(token: string,secret: string) {
   try {
-    const [data,signature]=token.split(".");
-    if(!data||!signature) return null;
+    const [data,signature,...extra]=token.split(".");
+    if(!data||!signature||extra.length) return null;
     const key=await crypto.subtle.importKey("raw",encoder.encode(secret),{name:"HMAC",hash:"SHA-256"},false,["verify"]);
     if(!await crypto.subtle.verify("HMAC",key,unb64(signature),encoder.encode(data))) return null;
     return JSON.parse(new TextDecoder().decode(unb64(data)));
   } catch { return null; }
+}
+function decodeJwtPayload(token: string) {
+  try {
+    const parts=token.split(".");
+    if(parts.length!==3) return null;
+    return JSON.parse(new TextDecoder().decode(unb64(parts[1])));
+  } catch { return null; }
+}
+function isUuid(value: unknown) {
+  return typeof value==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 }
 const base=()=>Deno.env.get("SUPABASE_URL")||"";
 const service=()=>Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")||"";
@@ -79,9 +89,9 @@ async function control() {
   const rows=await db("lexique_ai_access_control?id=eq.1&select=*");
   return rows[0]||null;
 }
-async function admin(req: Request) {
-  const user=await authenticatedUser(req);
-  if(!user||!user.emailConfirmed||user.email.toLowerCase()!=="lorrainesufr@outlook.com") return false;
+async function admin(req: Request,user?: any) {
+  const currentUser=user||await authenticatedUser(req);
+  if(!currentUser||!currentUser.emailConfirmed||currentUser.email.toLowerCase()!=="lorrainesufr@outlook.com") return false;
   const expected=Deno.env.get("LEXIQUE_AI_ACCESS_TOKEN")||"";
   const supplied=req.headers.get("x-studio-admin-token")||req.headers.get("x-studio-access-token")||"";
   return !!expected&&!!supplied&&equal(await sha256(supplied),await sha256(expected));
@@ -90,15 +100,44 @@ async function authenticatedUser(req: Request) {
   const authorization=req.headers.get("authorization")||"";
   const apiKey=req.headers.get("apikey")||"";
   if(!authorization.startsWith("Bearer ")||!apiKey||!base()||!service()) return null;
+  const accessToken=authorization.slice(7);
   const response=await fetch(base()+"/auth/v1/user",{headers:{apikey:apiKey,Authorization:authorization}});
   if(!response.ok) return null;
   const user=await response.json().catch(()=>null);
-  return user?.id?{id:String(user.id),email:String(user.email||""),emailConfirmed:!!user.email_confirmed_at,authorization,apiKey}:null;
+  if(!user?.id) return null;
+  const claims=decodeJwtPayload(accessToken);
+  const authSessionId=claims?.session_id;
+  if(!isUuid(authSessionId)) return null;
+  const active=await db("rpc/lexique_ai_auth_session_exists",{method:"POST",body:JSON.stringify({p_session_id:authSessionId,p_user_id:String(user.id)})});
+  if(active!==true) return null;
+  return {id:String(user.id),email:String(user.email||""),emailConfirmed:!!user.email_confirmed_at,authorization,apiKey,authSessionId};
 }
-async function session(req: Request,row: any,userId: string) {
+async function issueSession(userId: string,authSessionId: string,row: any) {
   const secret=Deno.env.get("LEXIQUE_AI_SESSION_SECRET")||"";
-  const payload=await verifyToken(req.headers.get("x-studio-session-token")||"",secret);
-  return !!(secret.length>=32&&payload&&String(payload.sub)===userId&&Number(payload.exp)>Date.now()/1000&&Number(payload.ver)===Number(row.token_version));
+  if(secret.length<32) throw new Error("Session secret is not configured correctly.");
+  const now=Math.floor(Date.now()/1000);
+  const id=crypto.randomUUID();
+  const expiresAt=new Date((now+7*DAY)*1000).toISOString();
+  const token=await sign({sub:userId,auth_session_id:authSessionId,jti:id,ver:Number(row.token_version),iat:now,exp:now+7*DAY},secret);
+  await db("lexique_ai_sessions",{method:"POST",body:JSON.stringify({id,user_id:userId,auth_session_id:authSessionId,token_hash:b64(await sha256(token)),token_version:Number(row.token_version),expires_at:expiresAt})});
+  return {token,expires_in:7*DAY,expires_at:expiresAt};
+}
+async function session(req: Request,row: any,userId: string,authSessionId: string) {
+  const secret=Deno.env.get("LEXIQUE_AI_SESSION_SECRET")||"";
+  const token=req.headers.get("x-studio-session-token")||"";
+  const payload=await verifyToken(token,secret);
+  if(secret.length<32||!payload||String(payload.sub)!==userId||String(payload.auth_session_id)!==authSessionId||!isUuid(payload.jti)||Number(payload.exp)<=Date.now()/1000||Number(payload.ver)!==Number(row.token_version)) return null;
+  const tokenHash=b64(await sha256(token));
+  const rows=await db("lexique_ai_sessions?id=eq."+encodeURIComponent(payload.jti)+"&user_id=eq."+encodeURIComponent(userId)+"&token_hash=eq."+encodeURIComponent(tokenHash)+"&token_version=eq."+Number(row.token_version)+"&revoked_at=is.null&expires_at=gt."+encodeURIComponent(new Date().toISOString())+"&select=id,expires_at&limit=1");
+  return rows[0]?{id:String(payload.jti),expiresAt:payload.exp}:null;
+}
+async function revokeSessionToken(token: string) {
+  const secret=Deno.env.get("LEXIQUE_AI_SESSION_SECRET")||"";
+  const payload=await verifyToken(token,secret);
+  if(secret.length<32||!payload||!isUuid(payload.sub)||!isUuid(payload.jti)) return false;
+  const tokenHash=b64(await sha256(token));
+  await db("lexique_ai_sessions?id=eq."+encodeURIComponent(payload.jti)+"&user_id=eq."+encodeURIComponent(payload.sub)+"&token_hash=eq."+encodeURIComponent(tokenHash)+"&revoked_at=is.null",{method:"PATCH",body:JSON.stringify({revoked_at:new Date().toISOString()})});
+  return true;
 }
 async function clientFingerprint(req: Request) {
   const address=(req.headers.get("cf-connecting-ip")||req.headers.get("x-real-ip")||req.headers.get("x-forwarded-for")||"unknown").split(",")[0].trim();
@@ -152,19 +191,36 @@ Deno.serve(async req=>{
       const password=String(payload?.password||"").slice(0,256);
       if(password.length<8) return json({error:"AI 专属口令至少需要 8 个字符。"},400,origin);
       const fingerprint=await clientFingerprint(req);
-      const attemptLimit=await rateLimit("password-verify-ip",fingerprint,10,900);
-      if(!attemptLimit.allowed) return rateLimited(origin,attemptLimit.retryAfter,"尝试次数过多，请 15 分钟后再试。");
+      const [ipAttemptLimit,userAttemptLimit]=await Promise.all([
+        rateLimit("password-verify-ip",fingerprint,10,900),
+        rateLimit("password-verify-user",user.id,8,900)
+      ]);
+      if(!ipAttemptLimit.allowed||!userAttemptLimit.allowed) {
+        const retryAfter=Math.max(ipAttemptLimit.retryAfter,userAttemptLimit.retryAfter);
+        return rateLimited(origin,retryAfter,"尝试次数过多，请 15 分钟后再试。");
+      }
       const row=await control();
       if(!row) return json({error:"管理员尚未设置 AI 专属口令。"},503,origin);
       const actual=await derive(password,unb64(row.password_salt));
       if(!equal(actual,unb64(row.password_hash))) {
         return json({error:"AI 专属口令不正确。"},401,origin);
       }
-      const secret=Deno.env.get("LEXIQUE_AI_SESSION_SECRET")||"";
-      if(secret.length<32) return json({error:"Session secret is not configured correctly."},503,origin);
-      const now=Math.floor(Date.now()/1000);
-      const token=await sign({sub:user.id,ver:Number(row.token_version),iat:now,exp:now+7*DAY},secret);
-      return json({token,expires_in:7*DAY},200,origin);
+      const issued=await issueSession(user.id,user.authSessionId,row);
+      return json(issued,200,origin);
+    }
+    if(action==="session-status") {
+      const user=await authenticatedUser(req);
+      if(!user) return json({error:"请先登录 LEXIQUE 账户。"},401,origin);
+      const row=await control();
+      if(!row) return json({error:"Studio 尚未配置访问口令。"},503,origin);
+      const activeSession=await session(req,row,user.id,user.authSessionId);
+      if(!activeSession) return json({error:"AI 会话已过期或已撤销，请重新验证口令。"},401,origin);
+      return json({authenticated:true,user:{id:user.id,email:user.email},expires_at:new Date(activeSession.expiresAt*1000).toISOString()},200,origin);
+    }
+    if(action==="logout") {
+      const token=req.headers.get("x-studio-session-token")||"";
+      if(token) await revokeSessionToken(token);
+      return json({success:true},200,origin);
     }
     if(action==="admin-status"||action==="set-password"||action==="tags"||action==="skill-source") {
       const fingerprint=await clientFingerprint(req);
@@ -202,11 +258,12 @@ Deno.serve(async req=>{
       }
     }
     if(action!=="chat") return json({error:"Unsupported action."},400,origin);
-    const isAdmin=await admin(req);
     const user=await authenticatedUser(req);
-    if(!isAdmin&&!user) return json({error:"请先登录 LEXIQUE 账户。"},401,origin);
+    if(!user) return json({error:"请先登录 LEXIQUE 账户。"},401,origin);
     const row=await control();
-    if(!isAdmin&&(!row||!await session(req,row,user!.id))) return json({error:"AI 会话已过期或与当前账户不匹配，请重新验证口令。"},401,origin);
+    const activeSession=row?await session(req,row,user.id,user.authSessionId):null;
+    if(!row||!activeSession) return json({error:"AI 会话已过期、已撤销或与当前账户不匹配，请重新验证口令。"},401,origin);
+    const isAdmin=await admin(req,user);
     const fingerprint=await clientFingerprint(req);
     if(isAdmin) {
       const adminChatLimit=await rateLimit("admin-chat-ip",fingerprint,20,60);
