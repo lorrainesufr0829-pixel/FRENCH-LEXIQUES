@@ -101,8 +101,18 @@ $("collection-form").addEventListener("submit",async e=>{
   }
   if(wordsToSave.length){
    const records=wordsToSave.map((w,i)=>({collection_id:collectionId,word:w.word,meaning_zh:String(w.meaning_zh).trim(),meaning_en:String(w.meaning_en||"").trim()||null,meaning_fr:String(w.meaning_fr||"").trim()||null,part_of_speech:String(w.part_of_speech||"").trim()||null,example_fr:String(w.example_fr||"").trim()||null,example_translation:String(w.example_translation||"").trim()||null,topic:String(w.topic||"").trim()||null,sort_order:i+1}));
-   const {error}=await db.from("exam_collection_words").upsert(records,{onConflict:"collection_id,word"});
-   if(error)throw new Error("Collection details were saved, but vocabulary import failed: "+error.message);
+   const batchSize=200;
+   let saved=0;
+   for(let start=0;start<records.length;start+=batchSize){
+    const batch=records.slice(start,start+batchSize);
+    const {error}=await db.from("exam_collection_words").upsert(batch,{onConflict:"collection_id,word"});
+    if(error)throw new Error("Vocabulary import stopped after "+saved+" of "+records.length+" entries (batch "+(Math.floor(start/batchSize)+1)+"): "+error.message+". You can retry safely; existing entries are matched by collection and word.");
+    saved+=batch.length;
+    say("Saving vocabulary… "+saved+" / "+records.length+" entries");
+   }
+   const {count,error:countError}=await db.from("exam_collection_words").select("id",{count:"exact",head:true}).eq("collection_id",collectionId);
+   if(countError)throw new Error("Vocabulary was submitted ("+saved+" entries), but final count verification failed: "+countError.message);
+   if(count!==records.length)throw new Error("Vocabulary import verification mismatch: expected "+records.length+" entries, found "+count+". Existing entries were not deleted; retry the save to reconcile.");
   }
   if(versioningId){
    const {error:retireError}=await db.from("exam_collections").update({is_published:false}).eq("id",versioningId);
