@@ -25,3 +25,9 @@
 .vocab-list-pagination button:disabled{opacity:.4;cursor:not-allowed}
 #vocab-page-indicator{color:var(--lexique-muted);font-size:12px;font-weight:700}
 @media(max-width:600px){.vocab-list-toolbar{align-items:stretch;flex-direction:column}.vocab-list-toolbar input{max-width:none;min-width:0;width:100%}.vocab-list-toolbar span{margin-left:0}.vocab-list-pagination{gap:8px;flex-wrap:wrap}}
+
+/* Keep publication controls distinct from irreversible deletion. */
+.admin-book-actions .book-status-action{background:transparent;color:var(--lexique-text);border:1px solid var(--lexique-border)}
+.admin-book-actions .danger-action{background:transparent;color:#a33;border:1px solid #c88}
+.admin-book-actions .danger-action:hover{background:rgba(170,51,51,.08);border-color:#a33}
+.admin-book-actions button:disabled{opacity:.55;cursor:wait}
