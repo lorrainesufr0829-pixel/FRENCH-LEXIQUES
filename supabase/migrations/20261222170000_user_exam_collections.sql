@@ -88,12 +88,7 @@ on public.user_exam_collections
 for insert to authenticated
 with check (
     auth.uid() = user_id
-    and exists (
-        select 1
-        from public.exam_collections c
-        where c.id = collection_id
-          and c.is_published = true
-    )
+    and public.is_published_exam_collection(collection_id)
 );
 
 drop policy if exists "Users update their own exam collection progress"
@@ -113,6 +108,45 @@ using (auth.uid() = user_id);
 
 grant select, insert, update, delete
     on public.user_exam_collections to authenticated;
+
+-- Security-definer predicates avoid recursive RLS policy evaluation:
+-- exam_collections policies consult user_exam_collections, while the join policy
+-- also checks whether a collection is published.
+create or replace function public.user_has_exam_collection(p_collection_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = pg_catalog, public
+as $
+    select auth.uid() is not null
+       and exists (
+           select 1
+           from public.user_exam_collections u
+           where u.user_id = auth.uid()
+             and u.collection_id = p_collection_id
+       );
+$;
+
+create or replace function public.is_published_exam_collection(p_collection_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = pg_catalog, public
+as $
+    select exists (
+        select 1
+        from public.exam_collections c
+        where c.id = p_collection_id
+          and c.is_published = true
+    );
+$;
+
+revoke all on function public.user_has_exam_collection(uuid) from public;
+revoke all on function public.is_published_exam_collection(uuid) from public;
+grant execute on function public.user_has_exam_collection(uuid) to authenticated;
+grant execute on function public.is_published_exam_collection(uuid) to authenticated;
 
 -- Backfill learners who already have a review schedule for a public book.
 -- The current Group is derived with the same stable ordering and 20-word boundary
@@ -310,12 +344,7 @@ create policy "Joined exam collections are readable"
 on public.exam_collections
 for select to authenticated
 using (
-    exists (
-        select 1
-        from public.user_exam_collections u
-        where u.collection_id = exam_collections.id
-          and u.user_id = auth.uid()
-    )
+    public.user_has_exam_collection(exam_collections.id)
 );
 
 drop policy if exists "Words in joined exam collections are readable"
@@ -324,12 +353,7 @@ create policy "Words in joined exam collections are readable"
 on public.exam_collection_words
 for select to authenticated
 using (
-    exists (
-        select 1
-        from public.user_exam_collections u
-        where u.collection_id = exam_collection_words.collection_id
-          and u.user_id = auth.uid()
-    )
+    public.user_has_exam_collection(exam_collection_words.collection_id)
 );
 
 -- Review-state reads/writes require an active personal relationship.
@@ -341,21 +365,11 @@ on public.exam_collection_review_state
 for all to authenticated
 using (
     auth.uid() = user_id
-    and exists (
-        select 1
-        from public.user_exam_collections u
-        where u.user_id = auth.uid()
-          and u.collection_id = exam_collection_review_state.collection_id
-    )
+    and public.user_has_exam_collection(exam_collection_review_state.collection_id)
 )
 with check (
     auth.uid() = user_id
-    and exists (
-        select 1
-        from public.user_exam_collections u
-        where u.user_id = auth.uid()
-          and u.collection_id = exam_collection_review_state.collection_id
-    )
+    and public.user_has_exam_collection(exam_collection_review_state.collection_id)
     and exists (
         select 1
         from public.exam_collection_words w
