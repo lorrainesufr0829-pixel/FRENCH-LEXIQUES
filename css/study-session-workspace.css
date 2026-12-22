@@ -1,0 +1,117 @@
+/* LEXIQUE — Full-workspace immersive learning state.
+   Scope: active study session only; completion layout remains owned by
+   study-completion-workspace.css. No learning logic or markup changes. */
+
+body[data-study-page="session"] #study-session.study-session {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  max-width: none !important;
+  margin: 0 !important;
+}
+
+body[data-study-page="session"] #study-session .study-session-top,
+body[data-study-page="session"] #study-session .study-progress-line,
+body[data-study-page="session"] #study-session .study-word-meta,
+body[data-study-page="session"] #study-session #study-rating {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+}
+
+body[data-study-page="session"] #study-session .study-session-top {
+  margin-bottom: clamp(18px, 2.5vh, 30px) !important;
+}
+
+body[data-study-page="session"] #study-session .study-progress-line {
+  gap: clamp(12px, 2vw, 24px);
+  margin-bottom: clamp(18px, 2.5vh, 28px);
+}
+
+body[data-study-page="session"] #study-session .study-word-meta {
+  margin: 0 0 clamp(12px, 2vh, 22px);
+  font-size: 11px;
+}
+
+body[data-study-page="session"] #study-session .mode-panel {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  min-height: clamp(420px, calc(100svh - 310px), 700px);
+  padding: clamp(28px, 4.5vw, 76px);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+body[data-study-page="session"] #study-session .mode-panel h1 {
+  max-width: 100%;
+}
+
+body[data-study-page="session"] #study-session .study-meaning,
+body[data-study-page="session"] #study-session .mode-meaning-prompt {
+  max-width: min(100%, 1120px);
+}
+
+body[data-study-page="session"] #study-session .choice-meaning-options,
+body[data-study-page="session"] #study-session .listening-word-options {
+  width: min(100%, 1160px);
+  max-width: 1160px;
+}
+
+body[data-study-page="session"] #study-session .recall-answer-form {
+  width: min(100%, 900px);
+  max-width: 900px;
+}
+
+body[data-study-page="session"] #study-session .listening-audio-orb {
+  width: min(100%, 760px);
+  max-width: 760px;
+}
+
+body[data-study-page="session"] #study-session #study-rating {
+  margin: clamp(20px, 3vh, 34px) 0 0;
+}
+
+body[data-study-page="session"] #study-session .study-rating-buttons {
+  width: min(100%, 900px);
+  margin-inline: auto;
+}
+
+@media (max-width: 760px) {
+  body[data-study-page="session"] #study-session .mode-panel {
+    min-height: 440px;
+    padding: 28px 0;
+  }
+
+  body[data-study-page="session"] #study-session .study-word-meta {
+    font-size: 10px;
+  }
+
+  body[data-study-page="session"] #study-session .choice-meaning-options,
+  body[data-study-page="session"] #study-session .listening-word-options,
+  body[data-study-page="session"] #study-session .recall-answer-form,
+  body[data-study-page="session"] #study-session .listening-audio-orb {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+@media (max-width: 480px) {
+  body[data-study-page="session"] #study-session .mode-panel {
+    min-height: 420px;
+    padding-block: 24px;
+  }
+
+  body[data-study-page="session"] #study-session .study-progress-line {
+    gap: 10px;
+  }
+
+  body[data-study-page="session"] #study-session .study-word-meta {
+    gap: 8px;
+    font-size: 9px;
+    letter-spacing: .05em;
+  }
+}
