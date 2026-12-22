@@ -1,0 +1,140 @@
+/* LEXIQUE — Full-workspace study completion state.
+   Scope: study-session.html completion screen only. */
+body[data-study-page="session"]:has(#study-complete:not([hidden])) .study-immersive-shell {
+  padding-bottom: 24px;
+}
+
+body[data-study-page="session"]:has(#study-complete:not([hidden])) .immersive-topbar {
+  margin-bottom: clamp(12px, 2vh, 22px);
+}
+
+body[data-study-page="session"] #study-complete.study-complete:not([hidden]) {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  justify-items: center;
+  gap: clamp(14px, 2.2vh, 24px);
+  width: 100%;
+  max-width: none;
+  min-height: calc(100vh - 126px);
+  min-height: calc(100svh - 126px);
+  margin: 0;
+  padding: clamp(24px, 4vh, 54px) clamp(12px, 3vw, 48px);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  text-align: center;
+}
+
+body[data-study-page="session"] #study-complete .study-eyebrow {
+  margin: 0;
+  color: var(--lexique-accent, #245b42);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .16em;
+  line-height: 1.5;
+}
+
+body[data-study-page="session"] #study-complete h3 {
+  margin: 0;
+  color: var(--lexique-text, #202923);
+  font-size: clamp(38px, 5.2vw, 64px);
+  font-weight: 800;
+  line-height: 1.08;
+}
+
+body[data-study-page="session"] #study-complete > p:not(.study-eyebrow) {
+  max-width: 760px;
+  margin: 0;
+  color: var(--lexique-muted, #68746c);
+  font-size: clamp(14px, 1.35vw, 17px);
+  line-height: 1.7;
+}
+
+body[data-study-page="session"] #study-complete .study-result-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(12px, 2vw, 24px);
+  width: min(100%, 1120px);
+  margin: clamp(8px, 1.5vh, 18px) auto;
+}
+
+body[data-study-page="session"] #study-complete .study-result-grid > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: clamp(126px, 17vh, 190px);
+  padding: clamp(18px, 2.6vw, 34px);
+  border: 0;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--lexique-surface, #fff) 82%, var(--lexique-page, #f4f7f5));
+  box-shadow: none;
+}
+
+body[data-study-page="session"] #study-complete .study-result-grid span {
+  color: var(--lexique-muted, #68746c);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+
+body[data-study-page="session"] #study-complete .study-result-grid strong {
+  color: var(--lexique-text, #202923);
+  font-size: clamp(30px, 4vw, 48px);
+  font-weight: 800;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+body[data-study-page="session"] #study-complete #study-again-btn {
+  width: min(100%, 300px);
+  min-height: 56px;
+  margin: 0;
+  padding-inline: 28px;
+}
+
+@media (max-width: 640px) {
+  body[data-study-page="session"]:has(#study-complete:not([hidden])) .immersive-topbar {
+    margin-bottom: 12px;
+  }
+
+  body[data-study-page="session"] #study-complete.study-complete {
+    min-height: calc(100svh - 106px);
+    gap: 16px;
+    padding: 24px 0 30px;
+  }
+
+  body[data-study-page="session"] #study-complete .study-result-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    margin: 4px 0;
+  }
+
+  body[data-study-page="session"] #study-complete .study-result-grid > div {
+    min-height: 92px;
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 16px 20px;
+    text-align: left;
+  }
+
+  body[data-study-page="session"] #study-complete .study-result-grid strong {
+    font-size: 30px;
+  }
+
+  body[data-study-page="session"] #study-complete #study-again-btn {
+    width: 100%;
+    max-width: 360px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-study-page="session"] #study-complete * {
+    scroll-behavior: auto;
+  }
+}
