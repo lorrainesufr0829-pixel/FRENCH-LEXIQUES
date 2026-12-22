@@ -453,3 +453,16 @@
     border-bottom: 0 !important;
   }
 }
+
+
+/* VOCABULARY CENTER workspace — page-scoped responsive layout */
+@media (max-width: 900px) {
+  .vocabulary-workspace.library-container { width: calc(100% - 32px); max-width: 100%; padding-top: 24px; }
+  .vocabulary-words-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .vocabulary-workspace.library-container { width: calc(100% - 28px); padding: 22px 0 48px; }
+  .vocabulary-center-tabs { flex-wrap: nowrap; }
+  .vocabulary-category-sidebar ul { flex-wrap: nowrap; }
+  .vocabulary-word-content .word-row { padding: 14px 2px; }
+}
