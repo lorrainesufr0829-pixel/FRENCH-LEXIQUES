@@ -138,6 +138,7 @@ progress as (
         min(rw.zero_index) filter (
             where rs.collection_word_id is null
         ) as first_unreviewed_index,
+        min(rs.created_at) as first_studied_at,
         max(rs.last_reviewed_at) as last_studied_at
     from user_books ub
     join ranked_words rw
@@ -161,7 +162,7 @@ select
         else floor(p.first_unreviewed_index::numeric / 20)::integer + 1
     end,
     20,
-    coalesce(p.last_studied_at, now()),
+    coalesce(p.first_studied_at, now()),
     p.last_studied_at
 from progress p
 on conflict (user_id, collection_id) do nothing;
@@ -385,6 +386,7 @@ alter table public.exam_collection_review_state
 create or replace function public.prevent_mutating_joined_exam_collection()
 returns trigger
 language plpgsql
+security definer
 set search_path = pg_catalog, public
 as $$
 declare
@@ -425,6 +427,7 @@ execute function public.prevent_mutating_joined_exam_collection();
 create or replace function public.prevent_mutating_joined_exam_collection_words()
 returns trigger
 language plpgsql
+security definer
 set search_path = pg_catalog, public
 as $$
 declare
