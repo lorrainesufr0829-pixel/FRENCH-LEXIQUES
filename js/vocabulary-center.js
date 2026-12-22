@@ -50,7 +50,7 @@
       host.innerHTML = books.map(row => {
         const book = row.exam_collections;
         const group = Number(row.current_group || 0);
-        return '<article class="vocabulary-book-row"><div><h3>' + esc(book.title) + '</h3><p>' + esc(book.level) + ' · ' + Number(book.word_count || 0) + ' 词 · ' + (group ? '当前 Group ' + group : '已完成') + '</p></div><button type="button" data-train-book="' + esc(book.id) + '" data-title="' + esc(book.title) + '" data-level="' + esc(book.level) + '">继续训练</button></article>';
+        return '<article class="vocabulary-book-row"><div><h3>' + esc(book.title) + '</h3><p>' + esc(book.level) + ' · ' + Number(book.word_count || 0) + ' 词 · ' + (group ? '当前 Group ' + group : '尚未开始训练') + (row.group_size ? ' · 每组 ' + Number(row.group_size) + ' 词' : '') + '</p></div><button type="button" data-train-book="' + esc(book.id) + '" data-title="' + esc(book.title) + '" data-level="' + esc(book.level) + '">继续训练</button></article>';
       }).join("");
     } catch (error) {
       console.error("Load personal vocabulary books failed:", error);
