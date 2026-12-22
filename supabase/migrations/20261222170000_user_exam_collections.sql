@@ -260,9 +260,11 @@ language plpgsql
 set search_path = pg_catalog, public
 as $$
 begin
-    if new.user_id is distinct from old.user_id
+    if new.id is distinct from old.id
+       or new.user_id is distinct from old.user_id
        or new.collection_id is distinct from old.collection_id
-       or new.added_at is distinct from old.added_at then
+       or new.added_at is distinct from old.added_at
+       or new.created_at is distinct from old.created_at then
         raise exception 'A personal vocabulary book link cannot be reassigned.'
             using errcode = '55000';
     end if;
