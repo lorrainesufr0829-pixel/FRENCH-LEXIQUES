@@ -147,7 +147,7 @@
    const requestId=++wordRequestId;
    const collectionId=activeCollection.id;
    const query=el("exam-word-search").value.trim();
-   const safeQuery=query.replace(/[^\\p{L}\\p{N}\\s-]/gu," ").replace(/\\s+/g," ").trim();
+   const safeQuery=query.replace(/[^\p{L}\p{N}\s-]/gu," ").replace(/\s+/g," ").trim();
    const hasSearch=Boolean(safeQuery);
    wordList.innerHTML='<div class="exam-state-card">'+esc(t("loadingWords"))+'</div>';
    const from=(wordPage-1)*WORDS_PER_PAGE;
