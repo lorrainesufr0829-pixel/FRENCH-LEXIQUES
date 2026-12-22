@@ -1,7 +1,7 @@
 (() => {
 "use strict";
 const ADMIN="lorrainesufr@outlook.com",db=window.supabaseClient,$=id=>document.getElementById(id);
-let editingId=null, words=[], vocabPage=1; const VOCAB_PAGE_SIZE=50;
+let editingId=null, versioningId=null, words=[], vocabPage=1; const VOCAB_PAGE_SIZE=50;
 const say=m=>{$("admin-message").textContent=m};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function blank(){return {word:"",meaning_zh:"",meaning_en:"",meaning_fr:"",part_of_speech:"",example_fr:"",example_translation:"",topic:""}}
@@ -36,8 +36,8 @@ function renderWords(){
 }
 function readForm(){return {title:$("book-title").value.trim(),subtitle:$("book-subtitle").value.trim()||null,level:$("book-level").value,book_type:$("book-type").value,publisher:$("book-publisher").value.trim()||null,cover_url:$("book-cover").value.trim()||null,description:$("book-description").value.trim()||null,sort_order:Number($("book-order").value)||100,is_published:$("book-status").value==="true"}}
 function showMode(mode){$("collection-home").hidden=mode!=="home";$("collection-editor").hidden=mode!=="editor";$("collection-manager").hidden=mode!=="manager";}
-function reset(){editingId=null;vocabPage=1;$("vocab-list-search").value="";$("collection-form").reset();$("book-level").value="DALF C1";$("book-order").value=100;$("book-status").value="false";words=[];renderWords();$("form-heading").textContent="Create a vocabulary book";$("editor-mode-label").textContent="CREATE MODE";$("save-book").textContent="Save collection"}
-function edit(book,items){editingId=book.id;vocabPage=1;$("vocab-list-search").value="";for(const [id,key] of Object.entries({"book-title":"title","book-subtitle":"subtitle","book-level":"level","book-type":"book_type","book-publisher":"publisher","book-cover":"cover_url","book-description":"description","book-order":"sort_order"}))$(id).value=book[key]??"";$("book-status").value=String(book.is_published);words=items.map(x=>({...blank(),...x}));renderWords();$("form-heading").textContent="Edit vocabulary book";$("editor-mode-label").textContent="EDIT MODE";$("save-book").textContent="Update collection";showMode("editor");window.scrollTo({top:0,behavior:"smooth"})}
+function reset(){editingId=null;versioningId=null;vocabPage=1;$("vocab-list-search").value="";$("collection-form").reset();$("book-level").value="DALF C1";$("book-order").value=100;$("book-status").value="false";words=[];renderWords();$("form-heading").textContent="Create a vocabulary book";$("editor-mode-label").textContent="CREATE MODE";$("save-book").textContent="Save collection"}
+function edit(book,items){editingId=book.id;versioningId=null;vocabPage=1;$("vocab-list-search").value="";for(const [id,key] of Object.entries({"book-title":"title","book-subtitle":"subtitle","book-level":"level","book-type":"book_type","book-publisher":"publisher","book-cover":"cover_url","book-description":"description","book-order":"sort_order"}))$(id).value=book[key]??"";$("book-status").value=String(book.is_published);words=items.map(x=>({...blank(),...x}));renderWords();$("form-heading").textContent="Edit vocabulary book";$("editor-mode-label").textContent="EDIT MODE";$("save-book").textContent="Update collection";showMode("editor");window.scrollTo({top:0,behavior:"smooth"})}
 function parseCSV(text){const rows=[];let row=[],cell="",quoted=false;for(let i=0;i<text.length;i++){const ch=text[i];if(ch==='"'&&quoted&&text[i+1]==='"'){cell+='"';i++}else if(ch==='"')quoted=!quoted;else if(ch===","&&!quoted){row.push(cell);cell=""}else if((ch==="\n"||ch==="\r")&&!quoted){if(ch==="\r"&&text[i+1]==="\n")i++;row.push(cell);if(row.some(v=>v.trim()))rows.push(row);row=[];cell=""}else cell+=ch}row.push(cell);if(row.some(v=>v.trim()))rows.push(row);if(rows.length<2)return [];const headers=rows.shift().map(x=>x.trim().replace(/^\uFEFF/,""));return rows.map(row=>{const o={};headers.forEach((h,i)=>o[h]=(row[i]||"").trim());return o}).filter(x=>x.word&&x.meaning_zh)}
 async function loadList(){const {data,error}=await db.from("exam_collections").select("*").order("sort_order").order("title");if(error){$("collection-list").textContent="Unable to load collections: "+error.message;return}const all=data||[];$("collection-list").innerHTML=all.length?all.map(b=>'<div class="admin-book-row"><div><strong>'+esc(b.title)+'</strong><p>'+esc(b.level)+' · '+esc(b.word_count)+' words · '+(b.is_published?"Published":"Draft")+'</p></div><div class="admin-book-actions"><button type="button" data-edit-book="'+b.id+'">Edit</button><button type="button" data-toggle-book="'+b.id+'">'+(b.is_published?"Unpublish":"Publish")+'</button></div></div>').join(""):"No vocabulary books yet."; $("collection-list").querySelectorAll("[data-edit-book]").forEach(btn=>btn.onclick=async()=>{const b=all.find(x=>x.id===btn.dataset.editBook);const {data,error}=await db.from("exam_collection_words").select("*").eq("collection_id",b.id).order("sort_order");if(error){say(error.message);return}edit(b,data||[])});$("collection-list").querySelectorAll("[data-toggle-book]").forEach(btn=>btn.onclick=async()=>{const b=all.find(x=>x.id===btn.dataset.toggleBook);const {error}=await db.from("exam_collections").update({is_published:!b.is_published}).eq("id",b.id);say(error?"Update failed: "+error.message:(b.is_published?"Collection unpublished.":"Collection published."));loadList()})}
 async function init(){if(!db){$("admin-status").textContent="Supabase is unavailable.";return}const {data,error}=await db.auth.getUser();if(error||!data.user||data.user.email?.toLowerCase()!==ADMIN){$("admin-status").textContent="Access denied. Sign in with the designated administrator account.";return} $("admin-gate").hidden=true;$("admin-workspace").hidden=false;reset();showMode("home");await loadList()}
@@ -70,8 +70,27 @@ $("collection-form").addEventListener("submit",async e=>{
   if(!userData?.user)throw new Error("Your session has expired. Please log in again.");
   let collectionId=editingId;
   if(editingId){
-   const {error}=await db.from("exam_collections").update(payload).eq("id",editingId);
-   if(error)throw new Error("Update failed: "+error.message);
+   const [{count:memberCount,error:memberError},{count:reviewCount,error:reviewError},{data:book,error:bookError}]=await Promise.all([
+    db.from("user_exam_collections").select("id",{count:"exact",head:true}).eq("collection_id",editingId),
+    db.from("exam_collection_review_state").select("id",{count:"exact",head:true}).eq("collection_id",editingId),
+    db.from("exam_collections").select("version_number").eq("id",editingId).single()
+   ]);
+   if(memberError||reviewError||bookError)throw new Error("Unable to verify whether this book has learner progress. Complete the personal-book database migration before editing.");
+   if(Number(memberCount||0)>0||Number(reviewCount||0)>0){
+    const {data,error}=await db.from("exam_collections").insert({
+     ...payload,created_by:userData.user.id,
+     version_number:Number(book?.version_number||1)+1,
+     supersedes_collection_id:editingId
+    }).select("id").single();
+    if(error)throw new Error("Could not create a new book version: "+error.message);
+    if(!data?.id)throw new Error("The database did not return the new version ID.");
+    collectionId=data.id;
+    versioningId=editingId;
+    editingId=null;
+   }else{
+    const {error}=await db.from("exam_collections").update(payload).eq("id",editingId);
+    if(error)throw new Error("Update failed: "+error.message);
+   }
   }else{
    const {data,error}=await db.from("exam_collections").insert({...payload,created_by:userData.user.id}).select("id").single();
    if(error)throw new Error("Create failed: "+error.message);
@@ -84,7 +103,7 @@ $("collection-form").addEventListener("submit",async e=>{
    const {error}=await db.from("exam_collection_words").upsert(records,{onConflict:"collection_id,word"});
    if(error)throw new Error("Collection details were saved, but vocabulary import failed: "+error.message);
   }
-  say("Vocabulary book saved successfully. "+(duplicateCount?"Removed "+duplicateCount+" duplicate word entr"+(duplicateCount===1?"y":"ies")+". ":"")+(payload.is_published?"It is now visible to users.":"It remains a private draft."));
+  say((versioningId?"Created a new version. Existing learners remain on the previous version. ":"Vocabulary book saved successfully. ")+(duplicateCount?"Removed "+duplicateCount+" duplicate word entr"+(duplicateCount===1?"y":"ies")+". ":"")+(payload.is_published?"It is now visible to users.":"It remains a private draft."));
   reset();
   await loadList();
   showMode("manager");

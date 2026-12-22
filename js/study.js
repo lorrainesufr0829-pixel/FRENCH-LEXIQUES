@@ -186,7 +186,7 @@
         if (categories.includes(selected)) categorySelect.value = selected;
     }
 
-    function startSession() {
+    async function startSession() {
         if (!isSessionPage) {
             sessionConfig = {
                 mode: modeSelect.value,
@@ -251,12 +251,35 @@
             // in the book's stable order. Words not yet due stay out of today's queue.
             const dueWords = filtered.filter(word => !isNew(word) && isDue(word))
                 .sort((a, b) => new Date(getSchedule(a)?.due_at || 0) - new Date(getSchedule(b)?.due_at || 0));
-            const dailyNewLimit = Math.max(1, Math.min(20, Number(sessionConfig.newWordsPerSession || 20)));
             const orderedBookWords = [...filtered].sort((a, b) =>
                 Number(a.sort_order || 0) - Number(b.sort_order || 0) || String(a.word).localeCompare(String(b.word))
             );
+            let persistedGroup = null;
+            let dailyNewLimit = 20;
+            try {
+                const { data: authData, error: authError } = await supabaseClient.auth.getSession();
+                const userId = authData?.session?.user?.id;
+                if (authError || !userId) throw authError || new Error("Your session has expired.");
+                const { data: bookProgress, error: progressError } = await supabaseClient
+                    .from("user_exam_collections")
+                    .select("current_group,group_size")
+                    .eq("user_id", userId)
+                    .eq("collection_id", sessionConfig.collectionId)
+                    .maybeSingle();
+                if (progressError || !bookProgress) throw progressError || new Error("This book is not in your personal library.");
+                persistedGroup = Number(bookProgress.current_group || 0);
+                dailyNewLimit = Math.max(1, Math.min(20, Number(bookProgress.group_size || 20)));
+            } catch (error) {
+                console.error("Load authoritative vocabulary book Group failed:", error);
+                if (loadMessage) {
+                    loadMessage.hidden = false;
+                    loadMessage.textContent = "无法读取这本词书的个人学习进度。请确认已加入个人词书库，并完成数据库迁移。";
+                }
+                return;
+            }
             const firstUnlearnedIndex = orderedBookWords.findIndex(isNew);
-            const groupNumber = firstUnlearnedIndex < 0 ? 0 : Math.floor(firstUnlearnedIndex / dailyNewLimit) + 1;
+            const fallbackGroup = firstUnlearnedIndex < 0 ? 0 : Math.floor(firstUnlearnedIndex / dailyNewLimit) + 1;
+            const groupNumber = persistedGroup === null ? fallbackGroup : persistedGroup;
             const groupStart = groupNumber > 0 ? (groupNumber - 1) * dailyNewLimit : 0;
             // Keep group boundaries stable: if a learner leaves halfway through a group,
             // the next session resumes the remaining unseen words in that same group.

@@ -215,13 +215,28 @@
     return;
    }
    status.textContent=language==="zh"?"正在载入整本词书…":language==="fr"?"Chargement de l’ouvrage…":"Loading the complete vocabulary book…";
-   const config={mode:"flashcards",focus:"all",category:"all",count:"all",collectionId:item.id,collectionTitle:item.title,collectionLevel:item.level};
+   status.textContent=language==="zh"?"正在将词书加入个人词书库…":"Adding this book to your personal library…";
    try{
+    const {error:joinError}=await db.from("user_exam_collections").upsert(
+     {user_id:user.id,collection_id:item.id,status:"active"},
+     {onConflict:"user_id,collection_id",ignoreDuplicates:true}
+    );
+    if(joinError){
+     console.error("Add personal exam collection failed:",joinError);
+     if(joinError.code==="42P01"||/user_exam_collections/i.test(joinError.message||"")){
+      throw new Error(language==="zh"?"个人词书功能尚未启用，请先完成数据库迁移。":"Personal vocabulary books are not enabled yet. The database migration is required.");
+     }
+     throw joinError;
+    }
+    const {data:membership,error:verifyError}=await db.from("user_exam_collections")
+     .select("id").eq("user_id",user.id).eq("collection_id",item.id).maybeSingle();
+    if(verifyError||!membership)throw verifyError||new Error("Personal book membership could not be verified.");
+    const config={mode:"flashcards",focus:"all",category:"all",count:"all",collectionId:item.id,collectionTitle:item.title,collectionLevel:item.level};
     sessionStorage.setItem("lexique_study_session",JSON.stringify(config));
     window.location.href="study-session.html";
    }catch(error){
     console.error("Unable to open collection training:",error);
-    status.textContent=language==="zh"?"无法启动训练，请刷新页面后重试。":"Unable to start training. Please refresh and try again.";
+    status.textContent=error?.message || (language==="zh"?"无法启动训练，请刷新页面后重试。":"Unable to start training. Please refresh and try again.");
    }
   }
 
