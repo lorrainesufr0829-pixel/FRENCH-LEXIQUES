@@ -3,6 +3,7 @@
 create table if not exists public.lexique_ai_sessions (
   id uuid primary key,
   user_id uuid not null references auth.users(id) on delete cascade,
+  auth_session_id uuid not null,
   token_hash text not null unique,
   token_version bigint not null,
   expires_at timestamptz not null,
