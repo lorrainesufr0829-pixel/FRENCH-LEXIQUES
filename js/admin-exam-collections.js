@@ -70,13 +70,14 @@ $("collection-form").addEventListener("submit",async e=>{
   if(!userData?.user)throw new Error("Your session has expired. Please log in again.");
   let collectionId=editingId;
   if(editingId){
-   const [{count:memberCount,error:memberError},{count:reviewCount,error:reviewError},{data:book,error:bookError}]=await Promise.all([
-    db.from("user_exam_collections").select("id",{count:"exact",head:true}).eq("collection_id",editingId),
-    db.from("exam_collection_review_state").select("id",{count:"exact",head:true}).eq("collection_id",editingId),
+   const [{data:learningCounts,error:countError},{data:book,error:bookError}]=await Promise.all([
+    db.rpc("admin_exam_collection_learning_counts",{p_collection_id:editingId}),
     db.from("exam_collections").select("version_number").eq("id",editingId).single()
    ]);
-   if(memberError||reviewError||bookError)throw new Error("Unable to verify whether this book has learner progress. Complete the personal-book database migration before editing.");
-   if(Number(memberCount||0)>0||Number(reviewCount||0)>0){
+   if(countError||bookError)throw new Error("Unable to verify whether this book has learner progress. Complete the personal-book database migration before editing.");
+   const memberCount=Number(learningCounts?.[0]?.member_count||0);
+   const reviewCount=Number(learningCounts?.[0]?.review_count||0);
+   if(memberCount>0||reviewCount>0){
     const {data,error}=await db.from("exam_collections").insert({
      ...payload,created_by:userData.user.id,
      version_number:Number(book?.version_number||1)+1,
@@ -103,7 +104,11 @@ $("collection-form").addEventListener("submit",async e=>{
    const {error}=await db.from("exam_collection_words").upsert(records,{onConflict:"collection_id,word"});
    if(error)throw new Error("Collection details were saved, but vocabulary import failed: "+error.message);
   }
-  say((versioningId?"Created a new version. Existing learners remain on the previous version. ":"Vocabulary book saved successfully. ")+(duplicateCount?"Removed "+duplicateCount+" duplicate word entr"+(duplicateCount===1?"y":"ies")+". ":"")+(payload.is_published?"It is now visible to users.":"It remains a private draft."));
+  if(versioningId){
+   const {error:retireError}=await db.from("exam_collections").update({is_published:false}).eq("id",versioningId);
+   if(retireError)throw new Error("The new version was saved, but the previous version could not be unpublished: "+retireError.message);
+  }
+  say((versioningId?"Created a new version. Existing learners remain on the previous version, which is now unpublished. ":"Vocabulary book saved successfully. ")+(duplicateCount?"Removed "+duplicateCount+" duplicate word entr"+(duplicateCount===1?"y":"ies")+". ":"")+(payload.is_published?"It is now visible to users.":"It remains a private draft."));
   reset();
   await loadList();
   showMode("manager");
