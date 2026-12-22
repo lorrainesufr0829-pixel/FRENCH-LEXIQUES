@@ -1,5 +1,9 @@
 /* LEXIQUE — Full-workspace study completion state.
    Scope: study-session.html completion screen only. */
+body[data-study-page="session"]:has(#study-complete:not([hidden])) .study-immersive-shell {
+  padding-bottom: 24px;
+}
+
 body[data-study-page="session"]:has(#study-complete:not([hidden])) .immersive-topbar {
   margin-bottom: clamp(12px, 2vh, 22px);
 }
@@ -13,8 +17,8 @@ body[data-study-page="session"] #study-complete.study-complete {
   gap: clamp(14px, 2.2vh, 24px);
   width: 100%;
   max-width: none;
-  min-height: calc(100vh - 112px);
-  min-height: calc(100svh - 112px);
+  min-height: calc(100vh - 126px);
+  min-height: calc(100svh - 126px);
   margin: 0;
   padding: clamp(24px, 4vh, 54px) clamp(12px, 3vw, 48px);
   border: 0;
@@ -100,7 +104,7 @@ body[data-study-page="session"] #study-complete #study-again-btn {
   }
 
   body[data-study-page="session"] #study-complete.study-complete {
-    min-height: calc(100svh - 82px);
+    min-height: calc(100svh - 106px);
     gap: 16px;
     padding: 24px 0 30px;
   }
