@@ -101,25 +101,39 @@
 
     async function loadStudyVocabulary() {
         if (startButton) startButton.disabled = true;
-        if (loadMessage) loadMessage.textContent = "Loading your personal vocabulary and review schedule…";
+        if (loadMessage) loadMessage.textContent = isSessionPage
+            ? "Loading your vocabulary and review schedule…"
+            : "Loading your personal vocabulary…";
         try {
-            // Vocabulary and review schedules are independent reads. Start both
-            // together so page readiness is not delayed by sequential round trips.
-            const collectionMode = Boolean(sessionConfig?.collectionId);
+            // The setup screen only needs vocabulary/category data to populate
+            // its controls. Load the review schedule once, on the actual session
+            // page, instead of fetching the same schedule before and after navigation.
+            const collectionMode = isSessionPage && Boolean(sessionConfig?.collectionId);
+            const vocabularyPromise = collectionMode
+                ? fetchAllCollectionWords(sessionConfig.collectionId)
+                : getVocabulary();
+            const reviewPromise = isSessionPage
+                ? (collectionMode
+                    ? getExamCollectionReviewStates(sessionConfig.collectionId)
+                        .then(data => ({ data })).catch(error => ({ error }))
+                    : getStudyReviewStates()
+                        .then(data => ({ data })).catch(error => ({ error })))
+                : Promise.resolve(null);
+
             const [loadedVocabulary, reviewResult] = await Promise.all([
-                collectionMode
-                    ? fetchAllCollectionWords(sessionConfig.collectionId)
-                    : getVocabulary(),
-                collectionMode
-                    ? getExamCollectionReviewStates(sessionConfig.collectionId).then(data => ({ data })).catch(error => ({ error }))
-                    : getStudyReviewStates().then(data => ({ data })).catch(error => ({ error }))
+                vocabularyPromise,
+                reviewPromise
             ]);
 
             vocabulary = (loadedVocabulary || []).filter(word =>
                 String(word.word || "").trim() && String(word.meaning || "").trim()
             );
 
-            if (reviewResult.error) {
+            if (!isSessionPage) {
+                // Scheduling is deliberately deferred until study-session.html.
+                reviewStates = {};
+                scheduleReady = false;
+            } else if (reviewResult?.error) {
                 const error = reviewResult.error;
                 scheduleReady = false;
                 reviewStates = {};
@@ -129,10 +143,11 @@
                     : error.message === "BOOK_REVIEW_TABLE_MISSING"
                         ? "词书 SM-2 复习表尚未创建，请先执行词书复习迁移。"
                         : "Vocabulary loaded, but review schedules could not be retrieved.";
-            } else {
-                reviewStates = reviewResult.data || {};
+            } else if (isSessionPage) {
+                reviewStates = reviewResult?.data || {};
                 scheduleReady = true;
             }
+
             if (categorySelect) {
                 populateCategories();
                 if (sessionConfig?.category) categorySelect.value = sessionConfig.category;
@@ -140,13 +155,13 @@
                 if (sessionConfig?.count) countSelect.value = sessionConfig.count;
                 if (sessionConfig?.mode) modeSelect.value = sessionConfig.mode;
             }
-            if (loadMessage && scheduleReady) {
+            if (loadMessage && isSessionPage && scheduleReady) {
                 const due = vocabulary.filter(isDue).length;
                 const fresh = vocabulary.filter(isNew).length;
-                loadMessage.textContent = sessionConfig?.collectionId
+                loadMessage.textContent = collectionMode
                     ? vocabulary.length + " words in this book · " + due + " due for review · " + fresh + " new"
                     : vocabulary.length + " words available · " + due + " due for review";
-            } else if (loadMessage && !sessionConfig?.collectionId && !loadMessage.textContent.startsWith("Vocabulary loaded")) {
+            } else if (loadMessage && !loadMessage.textContent.startsWith("Vocabulary loaded")) {
                 loadMessage.textContent = vocabulary.length + " words available";
             }
         } catch (error) {
