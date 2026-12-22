@@ -141,7 +141,7 @@
                 if (loadMessage) loadMessage.textContent = error.message === "STUDY_REVIEW_TABLE_MISSING"
                     ? "Vocabulary loaded. Run the Supabase migration to activate long-term review scheduling."
                     : error.message === "BOOK_REVIEW_TABLE_MISSING"
-                        ? "词书 SM-2 复习表尚未创建，请先执行词书复习迁移。"
+                        ? "词书复习计划暂时无法读取，请检查网络连接后刷新页面。"
                         : "Vocabulary loaded, but review schedules could not be retrieved.";
             } else if (isSessionPage) {
                 reviewStates = reviewResult?.data || {};
@@ -206,7 +206,7 @@
         if (collectionMode && !scheduleReady) {
             if (loadMessage) {
                 loadMessage.hidden = false;
-                loadMessage.textContent = "词书的 SM-2 复习计划尚不可用。请先在 Supabase 执行 20261222_exam_collection_review_state.sql，再重新进入词书训练。";
+                loadMessage.textContent = "词书复习计划暂时无法读取，请检查网络连接后刷新页面。";
             }
             return;
         }
@@ -743,7 +743,7 @@
             const message = error.message === "STUDY_REVIEW_TABLE_MISSING"
                 ? "Run the Supabase migration before using long-term review scheduling."
                 : error.message === "BOOK_REVIEW_TABLE_MISSING"
-                    ? "词书复习数据库尚未启用，请先执行词书 SM-2 迁移。"
+                    ? "词书复习记录暂时无法保存，请检查网络连接后重试。"
                     : "Could not save this review. Check your connection and try again.";
             const feedbackId = getMode() === "flashcards" ? "flashcard-feedback" : getMode() === "recall" ? "recall-feedback" : getMode() === "listening" ? "listening-feedback" : "choice-feedback";
             const feedback = $(feedbackId);
@@ -777,7 +777,7 @@
         stopListeningAudio();
         session.hidden = true;
         complete.hidden = true;
-        window.location.href = sessionConfig?.collectionId ? "exam-collections.html" : "study.html";
+        window.location.href = sessionConfig?.collectionId ? "library.html?tab=books" : "study.html";
     }
 
     if (startButton) startButton.addEventListener("click", startSession);
