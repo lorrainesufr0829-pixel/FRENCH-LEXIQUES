@@ -1603,6 +1603,32 @@
     "New password":"Nouveau mot de passe","Confirm new password":"Confirmer le nouveau mot de passe","Update password":"Mettre à jour le mot de passe","Return to sign in":"Retour à la connexion",
     "French Vocabulary Learning Platform":"Plateforme d’apprentissage du vocabulaire français","Daily Reading":"Lecture quotidienne","Loading…":"Chargement…"
   });
+
+  Object.assign(dictionaries.en, {
+    "LE FRANÇAIS, À VOTRE RYTHME":"French, at your own pace","Un mot après l’autre. À votre rythme.":"One word at a time. At your own pace.",
+    "Bonjour":"Hello","Apprenons":"Let's learn","ensemble":"together","UN ESPACE POUR PROGRESSER":"A SPACE TO MAKE PROGRESS",
+    "VOTRE PARCOURS":"YOUR LEARNING PATH","PRÊT·E À COMMENCER ?":"READY TO BEGIN?","Apprendre le français, un mot à la fois.":"Learn French, one word at a time.",
+    "入门 · Découverte":"Beginner · Discovery","初级 · Survie":"Elementary · Survival","中级 · Seuil":"Intermediate · Threshold",
+    "独立 · Avancé":"Upper intermediate · Advanced","高级 · Autonome":"Advanced · Independent","精通 · Maîtrise":"Proficient · Mastery",
+    "你好！":"Hello!","管理员服务口令":"Administrator service token","管理员服务口令已设置。":"Administrator service token configured.",
+    "创建词书":"Create a vocabulary book","正在加载词汇…":"Loading vocabulary…"
+  });
+  Object.assign(dictionaries.zh, {
+    "French, at your own pace":"法语学习，按照自己的节奏","One word at a time. At your own pace.":"一次一个词，按照自己的节奏。",
+    "Hello":"你好","Let's learn":"让我们学习","together":"一起","A SPACE TO MAKE PROGRESS":"一个持续进步的学习空间",
+    "YOUR LEARNING PATH":"你的学习路径","READY TO BEGIN?":"准备好开始了吗？","Learn French, one word at a time.":"一次一个词，学习法语。",
+    "Beginner · Discovery":"入门 · 发现","Elementary · Survival":"初级 · 生存","Intermediate · Threshold":"中级 · 门槛",
+    "Upper intermediate · Advanced":"中高级 · 进阶","Advanced · Independent":"高级 · 自主","Proficient · Mastery":"精通 · 掌握","Hello!":"你好！"
+  });
+  Object.assign(dictionaries.fr, {
+    "LE FRANÇAIS, À VOTRE RYTHME":"LE FRANÇAIS, À VOTRE RYTHME","Un mot après l’autre. À votre rythme.":"Un mot après l’autre. À votre rythme.",
+    "Bonjour":"Bonjour","Apprenons":"Apprenons","ensemble":"ensemble","UN ESPACE POUR PROGRESSER":"UN ESPACE POUR PROGRESSER",
+    "VOTRE PARCOURS":"VOTRE PARCOURS","PRÊT·E À COMMENCER ?":"PRÊT·E À COMMENCER ?","Apprendre le français, un mot à la fois.":"Apprendre le français, un mot à la fois.",
+    "入门 · Découverte":"Débutant · Découverte","初级 · Survie":"Élémentaire · Survie","中级 · Seuil":"Intermédiaire · Seuil",
+    "独立 · Avancé":"Intermédiaire avancé · Avancé","高级 · Autonome":"Avancé · Autonome","精通 · Maîtrise":"Maîtrise",
+    "你好！":"Bonjour !"
+  });
+
   const current = () => localStorage.getItem(storageKey) || "en";
   const originalText = new WeakMap();
   const originalAttributes = new WeakMap();
@@ -1693,6 +1719,47 @@
         : (language === "zh" ? "。请运行数据库迁移以保存复习计划。" : ". Exécutez la migration de la base de données pour enregistrer le calendrier des révisions.");
       if (language === "zh") return `评价统计：${ratings}${ending}`;
       if (language === "fr") return `Évaluations : ${ratings}${ending}`;
+    }
+
+    if ((match = value.match(/^Unable to load collections: (.+)$/))) {
+      if (language === "zh") return `无法加载词书：${match[1]}`;
+      if (language === "fr") return `Impossible de charger les recueils : ${match[1]}`;
+    }
+    if ((match = value.match(/^Update failed: (.+)$/))) {
+      if (language === "zh") return `更新失败：${match[1]}`;
+      if (language === "fr") return `Échec de la mise à jour : ${match[1]}`;
+    }
+    if ((match = value.match(/^Permanent deletion blocked or failed: (.+)$/))) {
+      if (language === "zh") return `永久删除受阻或失败：${match[1]}`;
+      if (language === "fr") return `Suppression définitive bloquée ou échouée : ${match[1]}`;
+    }
+    if ((match = value.match(/^Permanently deleted "(.+)"\.$/))) {
+      if (language === "zh") return `已永久删除“${match[1]}”。`;
+      if (language === "fr") return `« ${match[1]} » a été supprimé définitivement.`;
+    }
+    if ((match = value.match(/^Save failed: (.+)$/))) {
+      if (language === "zh") return `保存失败：${match[1]}`;
+      if (language === "fr") return `Échec de l’enregistrement : ${match[1]}`;
+    }
+    if ((match = value.match(/^Could not add this word: (.+)$/))) {
+      if (language === "zh") return `无法添加此单词：${match[1]}`;
+      if (language === "fr") return `Impossible d’ajouter ce mot : ${match[1]}`;
+    }
+    if ((match = value.match(/^Word (\d+)$/))) {
+      if (language === "zh") return `单词 ${match[1]}`;
+      if (language === "fr") return `Mot ${match[1]}`;
+    }
+    if ((match = value.match(/^Page (\d+) \/ (\d+) · Showing (\d+)–(\d+) of (\d+)$/))) {
+      if (language === "zh") return `第 ${match[1]} / ${match[2]} 页 · 显示第 ${match[3]}–${match[4]} 项，共 ${match[5]} 项`;
+      if (language === "fr") return `Page ${match[1]} / ${match[2]} · Affichage de ${match[3]} à ${match[4]} sur ${match[5]}`;
+    }
+    if ((match = value.match(/^(\d+) \/ (\d+) words$/))) {
+      if (language === "zh") return `${match[1]} / ${match[2]} 个单词`;
+      if (language === "fr") return `${match[1]} / ${match[2]} mots`;
+    }
+    if ((match = value.match(/^(\d+) words$/))) {
+      if (language === "zh") return `${match[1]} 个单词`;
+      if (language === "fr") return `${match[1]} mots`;
     }
     return null;
   }
