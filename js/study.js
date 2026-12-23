@@ -565,6 +565,7 @@
 
     async function prepareListeningAudio(word) {
         const requestId = ++listeningAudioRequest;
+        const cleanWord = cleanPronunciationWord(word);
         const status = $("listening-audio-status");
         const button = $("study-audio-btn");
         const attribution = $("listening-audio-attribution");
@@ -577,12 +578,12 @@
         status.textContent = "Preparing pronunciation…";
 
         try {
-            const { data, audio } = await getListeningAudioAsset(word);
+            const { data, audio } = await getListeningAudioAsset(cleanWord);
             if (requestId !== listeningAudioRequest) return;
 
             renderAudioAttribution(data);
             listeningAudio = audio;
-            listeningAudioWord = cleanPronunciationWord(word);
+            listeningAudioWord = cleanWord;
             listeningAudioReady = false;
             let autoPlayAttempted = false;
 
@@ -608,33 +609,38 @@
                 }
             };
 
+            const markFailed = () => {
+                if (requestId !== listeningAudioRequest || listeningAudio !== audio) return;
+                listeningAudioReady = false;
+                listeningAudioAssets.delete(cleanWord);
+                button.disabled = false;
+                button.textContent = "Retry pronunciation";
+                status.textContent = "The audio file could not be loaded. Tap Retry pronunciation to fetch it again.";
+            };
+
             audio.oncanplay = markReady;
             audio.onended = () => {
                 if (requestId !== listeningAudioRequest || listeningAudio !== audio) return;
                 status.textContent = "Listen again or choose the word you heard.";
                 button.textContent = "Replay pronunciation";
             };
-            audio.onerror = () => {
-                if (requestId !== listeningAudioRequest || listeningAudio !== audio) return;
-                listeningAudioReady = false;
-                button.disabled = true;
-                status.textContent = "The audio file could not be loaded. Please check the Supabase Storage bucket.";
-            };
+            audio.onerror = markFailed;
 
-            if (audio.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) {
+            if (audio.error) {
+                markFailed();
+            } else if (audio.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) {
                 markReady();
             } else {
-                // The prefetched media may already be downloading; avoid resetting
-                // its src or calling load() a second time.
+                // A prefetched asset may already be downloading; do not reset its src.
                 audio.load();
             }
         } catch (error) {
             if (requestId !== listeningAudioRequest) return;
             console.error("French pronunciation service unavailable:", error);
             listeningAudioReady = false;
-            button.disabled = true;
-            button.textContent = "Audio unavailable";
-            status.textContent = error?.message || "No French audio could be found for this word.";
+            button.disabled = false;
+            button.textContent = "Retry pronunciation";
+            status.textContent = error?.message || "No French audio could be found for this word. Tap to retry.";
         }
     }
 
@@ -645,7 +651,11 @@
         const status = $("listening-audio-status");
         const button = $("study-audio-btn");
         if (!listeningAudio || listeningAudioWord !== word || !listeningAudioReady) {
-            status.textContent = "Pronunciation is still loading. Please wait until it is ready.";
+            if (!listeningAudioAssets.has(word)) {
+                prepareListeningAudio(word);
+            } else {
+                status.textContent = "Pronunciation is still loading. Please wait until it is ready.";
+            }
             return;
         }
         if ("speechSynthesis" in window) window.speechSynthesis.cancel();
@@ -656,14 +666,18 @@
             if (playback && typeof playback.catch === "function") {
                 playback.catch(error => {
                     console.warn("Audio playback was blocked:", error);
-                    listeningAudioReady = false;
-                    button.disabled = true;
-                    status.textContent = "The browser blocked audio playback. Check site sound permissions and try again.";
+                    listeningAudioReady = true;
+                    button.disabled = false;
+                    button.textContent = "Replay pronunciation";
+                    status.textContent = "The browser blocked automatic playback. Tap Replay pronunciation after checking site sound permissions.";
                 });
             }
         } catch (error) {
             console.warn("Audio playback could not start:", error);
-            status.textContent = "The browser could not start audio playback. Check site sound permissions.";
+            listeningAudioReady = true;
+            button.disabled = false;
+            button.textContent = "Replay pronunciation";
+            status.textContent = "The browser could not start playback. Check site sound permissions, then tap Replay pronunciation.";
         }
     }
 

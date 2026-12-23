@@ -110,26 +110,43 @@ Deno.serve(async(req)=>{
     }));
     const legacyAudioPath=cacheChecks.find(Boolean);
     if(legacyAudioPath)return json({audioUrl:publicBase+legacyAudioPath,cached:true,...cachedMeta,audioPath:legacyAudioPath});
-    const recording=await wiktionaryAudio(word);
-    if(recording){
-      const media=await fetch(recording.url,{headers:{"User-Agent":USER_AGENT}});
-      if(!media.ok)throw new Error("Wiktionary recording could not be downloaded.");
-      const bytes=new Uint8Array(await media.arrayBuffer());
-      const responseMime=(media.headers.get("content-type")||"").split(";")[0].trim().toLowerCase();
-      const declaredMime=(recording.mime||"").split(";")[0].trim().toLowerCase();
-      const mimeCandidates=[responseMime,declaredMime];
-      // Wikimedia Commons may label Ogg Vorbis audio as application/ogg rather than audio/ogg.
-      const isOggFile=/\.ogg$/i.test(new URL(recording.url).pathname);
-      const mime=mimeCandidates.find((type)=>type.startsWith("audio/"))||(isOggFile&&mimeCandidates.includes("application/ogg")?"audio/ogg":mimeCandidates.find(Boolean)||"application/octet-stream");
-      if(!mime.startsWith("audio/"))throw new Error("Wikimedia returned a file that is not recognized as audio.");
-      const audioPath=base+"."+audioExtension(mime);
-      await uploadObject(`${supabaseUrl}/storage/v1/object/french-audio/${audioPath}`,serviceKey,bytes,mime);
-      const metadata={source:"Wiktionnaire / Wikimedia Commons",sourceUrl:recording.descriptionUrl,attribution:recording.artist,license:recording.license,licenseUrl:recording.licenseUrl,audioMime:mime,audioPath};
-      await uploadObject(`${supabaseUrl}/storage/v1/object/french-audio/${metaPath}`,serviceKey,new TextEncoder().encode(JSON.stringify(metadata)),"application/json");
-      return json({audioUrl:publicBase+audioPath,cached:false,...metadata});
+    let recording: Awaited<ReturnType<typeof wiktionaryAudio>> = null;
+    let humanRecordingError:unknown=null;
+    try {
+      recording=await wiktionaryAudio(word);
+      if(recording){
+        try {
+          const media=await fetch(recording.url,{headers:{"User-Agent":USER_AGENT}});
+          if(!media.ok)throw new Error(`Wikimedia recording download failed (${media.status}).`);
+          const bytes=new Uint8Array(await media.arrayBuffer());
+          const responseMime=(media.headers.get("content-type")||"").split(";")[0].trim().toLowerCase();
+          const declaredMime=(recording.mime||"").split(";")[0].trim().toLowerCase();
+          const mimeCandidates=[responseMime,declaredMime];
+          // Wikimedia Commons may label Ogg Vorbis audio as application/ogg rather than audio/ogg.
+          const isOggFile=/\.ogg$/i.test(new URL(recording.url).pathname);
+          const mime=mimeCandidates.find((type)=>type.startsWith("audio/"))||(isOggFile&&mimeCandidates.includes("application/ogg")?"audio/ogg":mimeCandidates.find(Boolean)||"application/octet-stream");
+          if(!mime.startsWith("audio/"))throw new Error("Wikimedia returned a file that is not recognized as audio.");
+          const audioPath=base+"."+audioExtension(mime);
+          await uploadObject(`${supabaseUrl}/storage/v1/object/french-audio/${audioPath}`,serviceKey,bytes,mime);
+          const metadata={source:"Wiktionnaire / Wikimedia Commons",sourceUrl:recording.descriptionUrl,attribution:recording.artist,license:recording.license,licenseUrl:recording.licenseUrl,audioMime:mime,audioPath};
+          await uploadObject(`${supabaseUrl}/storage/v1/object/french-audio/${metaPath}`,serviceKey,new TextEncoder().encode(JSON.stringify(metadata)),"application/json");
+          return json({audioUrl:publicBase+audioPath,cached:false,...metadata});
+        } catch(error) {
+          humanRecordingError=error;
+          console.warn("Human French recording was found but could not be stored; trying configured fallback.",error);
+        }
+      }
+    } catch(error) {
+      humanRecordingError=error;
+      console.warn("Wiktionnaire/Wikimedia lookup failed; trying configured fallback.",error);
     }
     const googleKey=Deno.env.get("GOOGLE_TTS_API_KEY");
-    if(!googleKey)return json({error:"No human recording was found for this word. Optional TTS fallback is not configured."},404);
+    if(!googleKey){
+      const detail=humanRecordingError instanceof Error?humanRecordingError.message:"";
+      return json({error:detail
+        ? `Human recording lookup failed and no cloud fallback is configured. ${detail}`
+        : "No human recording was found for this word. Optional cloud TTS fallback is not configured."},404);
+    }
     const bytes=await googleAudio(word,googleKey);
     const audioPath=base+".mp3";
     await uploadObject(`${supabaseUrl}/storage/v1/object/french-audio/${audioPath}`,serviceKey,bytes,"audio/mpeg");
