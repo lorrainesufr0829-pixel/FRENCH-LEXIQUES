@@ -3,10 +3,9 @@
 // Global Progress Controller
 // =====================================
 
-
 // Only initialize progress widgets that are actually present on this page.
-// The immersive study session has no header/goal widgets, so querying progress
-// there would add database work without updating any visible UI.
+// The immersive study session has no global progress widgets, so it should
+// not issue progress or learning-goal requests.
 function hasProgressWidgets() {
     return Boolean(document.querySelector(
         "#words-learned, #today-review, #memory-streak, #current-level"
@@ -21,189 +20,51 @@ function hasLearningGoalWidgets() {
     ));
 }
 
-document.addEventListener("DOMContentLoaded", async function () {
-    if (hasProgressWidgets()) await updateProgress();
-    if (hasLearningGoalWidgets()) await updateLearningGoals();
-});
+// Accept an optional shared snapshot so header progress and goal widgets can
+// render from the same user_progress response during a single page refresh.
+async function updateProgress(progressSnapshot) {
+    if (!hasProgressWidgets()) return;
 
+    try {
+        const progress = arguments.length ? progressSnapshot : await getUserProgress();
 
-
-
-// =====================================
-// Update Header Progress
-// =====================================
-
-
-async function updateProgress(){
-
-    // Some focused pages (notably study-session.html) do not render the
-    // global progress header. Avoid a database read when there is no UI to update.
-    if (typeof hasProgressWidgets === "function" && !hasProgressWidgets()) return;
-
-    try{
-
-
-        const progress = await getUserProgress();
-
-
-
-        if(!progress){
-
-            // Logged-out visitors have no personal learning streak.
-            document
-            .querySelectorAll("#memory-streak")
-            .forEach(function(el){
+        if (!progress) {
+            document.querySelectorAll("#memory-streak").forEach(el => {
                 el.textContent = "0 Days";
             });
-
-            console.warn(
-                "No user progress found; memory streak reset to zero"
-            );
-
             return;
-
         }
 
-
-
-
-        // -------------------------------
-        // Words Learned
-        // -------------------------------
-
-        document
-        .querySelectorAll("#words-learned")
-        .forEach(function(el){
-
-            el.textContent =
-            progress.mastered_words ?? 0;
-
+        document.querySelectorAll("#words-learned").forEach(el => {
+            el.textContent = progress.mastered_words ?? 0;
         });
 
-
-
-
-
-        // -------------------------------
-        // Today's Review
-        // -------------------------------
-
-        document
-        .querySelectorAll("#today-review")
-        .forEach(function(el){
-
-            el.textContent =
-            progress.reviewed_today
-            + " Words";
-
+        document.querySelectorAll("#today-review").forEach(el => {
+            el.textContent = (progress.reviewed_today ?? 0) + " Words";
         });
 
-
-
-
-
-
-        // -------------------------------
-        // Memory Streak
-        // -------------------------------
-
-        document
-        .querySelectorAll("#memory-streak")
-        .forEach(function(el){
-
-            el.textContent =
-            progress.streak
-            + " Days";
-
+        document.querySelectorAll("#memory-streak").forEach(el => {
+            el.textContent = (progress.streak ?? 0) + " Days";
         });
 
-
-
-
-
-
-        // Current learning path is a personal study target, not an
-        // automatically inferred CEFR level from the number of mastered words.
-        document
-        .querySelectorAll("#current-level")
-        .forEach(function(el){
+        // This is the learner's personal target, not an inferred CEFR level.
+        document.querySelectorAll("#current-level").forEach(el => {
             el.textContent = "B2 → C1";
         });
-
-
-        console.log(
-            "Progress Loaded:",
-            progress
-        );
-
-
-
+    } catch (error) {
+        console.error("Progress update failed:", error);
     }
-
-
-    catch(error){
-
-
-        console.error(
-            "Progress update failed:",
-            error
-        );
-
-
-    }
-
-
-
 }
 
-
-// =====================================
-// Cross-page progress synchronization
-// =====================================
-
 window.updateProgress = updateProgress;
-
-document.addEventListener("DOMContentLoaded", function () {
-    const needsProgress = hasProgressWidgets();
-    const needsGoals = hasLearningGoalWidgets();
-    if (!needsProgress && !needsGoals) return;
-
-    const refreshVisibleProgress = function () {
-        if (needsProgress) updateProgress();
-        if (needsGoals) updateLearningGoals();
-    };
-
-    // Realtime updates are useful only on pages that display progress widgets.
-    if (window.supabaseClient) {
-        window.supabaseClient
-            .channel("lexique-user-progress")
-            .on(
-                "postgres_changes",
-                { event: "*", schema: "public", table: "user_progress" },
-                refreshVisibleProgress
-            )
-            .subscribe();
-    }
-
-    // Keep the existing fallback refresh, but never query widgets absent from this page.
-    window.setInterval(function () {
-        if (document.visibilityState === "visible") refreshVisibleProgress();
-    }, 30000);
-
-    document.addEventListener("visibilitychange", function () {
-        if (document.visibilityState === "visible") refreshVisibleProgress();
-    });
-});
-
 
 // =====================================
 // Daily / weekly / monthly goal progress
 // Counts distinct vocabulary items reviewed in each period.
 // =====================================
 
-async function updateLearningGoals() {
-    // Goal statistics are only needed on pages that display goal widgets.
-    if (typeof hasLearningGoalWidgets === "function" && !hasLearningGoalWidgets()) return;
+async function updateLearningGoals(progressSnapshot) {
+    if (!hasLearningGoalWidgets()) return;
 
     const targets = { daily: 20, weekly: 140, monthly: 600 };
     const today = new Date();
@@ -225,7 +86,7 @@ async function updateLearningGoals() {
     let monthlyCount = 0;
 
     try {
-        const progress = await getUserProgress();
+        const progress = arguments.length ? progressSnapshot : await getUserProgress();
         dailyCount = Number(progress?.reviewed_today || 0);
 
         const userId = typeof getCurrentUserId === "function" ? await getCurrentUserId() : null;
@@ -264,3 +125,51 @@ async function updateLearningGoals() {
 }
 
 window.updateLearningGoals = updateLearningGoals;
+
+// =====================================
+// Cross-page progress synchronization
+// =====================================
+
+document.addEventListener("DOMContentLoaded", function () {
+    const needsProgress = hasProgressWidgets();
+    const needsGoals = hasLearningGoalWidgets();
+    if (!needsProgress && !needsGoals) return;
+
+    // A single refresh reads user_progress once and shares that snapshot with
+    // both renderers. The lock also prevents overlapping realtime/visibility/
+    // interval refreshes from issuing duplicate requests.
+    let refreshInProgress = false;
+    const refreshVisibleProgress = async function () {
+        if (refreshInProgress || document.visibilityState !== "visible") return;
+        refreshInProgress = true;
+
+        try {
+            const progress = await getUserProgress();
+            await Promise.all([
+                needsProgress ? updateProgress(progress) : Promise.resolve(),
+                needsGoals ? updateLearningGoals(progress) : Promise.resolve()
+            ]);
+        } catch (error) {
+            console.error("Visible progress refresh failed:", error);
+        } finally {
+            refreshInProgress = false;
+        }
+    };
+
+    if (window.supabaseClient) {
+        window.supabaseClient
+            .channel("lexique-user-progress")
+            .on(
+                "postgres_changes",
+                { event: "*", schema: "public", table: "user_progress" },
+                refreshVisibleProgress
+            )
+            .subscribe();
+    }
+
+    // Retain the fallback refresh for clients where realtime delivery is missed.
+    window.setInterval(refreshVisibleProgress, 30000);
+    document.addEventListener("visibilitychange", refreshVisibleProgress);
+
+    refreshVisibleProgress();
+});
