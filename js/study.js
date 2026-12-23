@@ -1255,6 +1255,12 @@
     async function exitSession() {
         stopListeningAudio();
         await reviewSaveQueue;
+        if (reviewSaveFailed) {
+            const leave = window.confirm(
+                "部分复习记录未能保存。留在此页面可以保留当前训练状态；如果继续离开，未保存的记录将丢失。仍要离开吗？"
+            );
+            if (!leave) return;
+        }
         session.hidden = true;
         complete.hidden = true;
         window.location.href = sessionConfig?.collectionId ? "library.html?tab=books" : "study.html";
