@@ -1,187 +1,314 @@
-/* LEXIQUE — Unified learning workspace for every question type.
-   All four modes share one desktop composition: learning content on the left,
-   SM-2 memory rating on the right. Mobile/tablet remains stacked. */
+/* LEXIQUE — Centered, first-screen study workspace.
+   The active question and its memory rating form one vertical visual unit.
+   Keep the rating directly beneath the question; never reserve a side column. */
 
-@media (min-width: 900px) {
+@media (min-width: 761px) {
+  body[data-study-page="session"] .study-immersive-shell {
+    width: min(calc(100% - 48px), 1120px);
+    padding: 10px 0 20px;
+  }
+
+  body[data-study-page="session"] .immersive-topbar {
+    min-height: 44px;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+  }
+
   body[data-study-page="session"] #study-session {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(250px, 300px);
-    grid-template-rows: auto auto auto minmax(480px, 1fr);
-    column-gap: clamp(28px, 4vw, 64px);
-    row-gap: 0;
-    align-items: stretch;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: none;
+    gap: 0;
   }
 
   body[data-study-page="session"] #study-session > .study-session-top,
   body[data-study-page="session"] #study-session > .study-progress-line,
   body[data-study-page="session"] #study-session > .study-word-meta {
-    grid-column: 1 / -1;
+    width: min(100%, 920px);
   }
 
   body[data-study-page="session"] #study-session > .study-session-top {
-    grid-row: 1;
+    margin-bottom: 6px !important;
   }
 
   body[data-study-page="session"] #study-session > .study-progress-line {
-    grid-row: 2;
+    margin-bottom: 8px;
+    gap: 12px;
   }
 
   body[data-study-page="session"] #study-session > .study-word-meta {
-    grid-row: 3;
+    margin: 0 auto 6px;
   }
 
   body[data-study-page="session"] #study-session > .mode-panel {
-    grid-column: 1;
-    grid-row: 4;
+    display: flex;
     box-sizing: border-box;
-    width: 100%;
-    max-width: none;
-    min-width: 0;
-    min-height: clamp(480px, calc(100svh - 300px), 760px);
-    margin: 0;
-    padding: clamp(32px, 4vw, 68px);
-    align-self: stretch;
+    align-items: center;
     justify-content: center;
-    gap: 16px;
+    width: min(100%, 920px);
+    max-width: 920px;
+    min-width: 0;
+    min-height: 0 !important;
+    height: auto;
+    margin: 0 auto;
+    padding: 12px 24px;
+    gap: 8px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
     text-align: center;
   }
 
-  body[data-study-page="session"] #study-session > #study-rating {
-    grid-column: 2;
-    grid-row: 4;
-    align-self: center;
-    justify-self: stretch;
-    box-sizing: border-box;
-    width: 100%;
-    max-width: none;
-    margin: 0;
-    padding: 28px 20px;
-    border: 1px solid var(--lexique-border, #dce5df);
-    border-radius: 18px;
-    background: var(--lexique-surface, #fff);
-    text-align: center;
-  }
-
-  /* Flashcards: keep the prompt and revealed meaning centered in the same
-     content workspace, without changing the reveal interaction. */
-  body[data-study-page="session"] #study-session .mode-flashcards .flashcard-face {
-    width: 100%;
-    max-width: 100%;
+  body[data-study-page="session"] #study-session .mode-panel h1 {
+    margin-top: 0;
+    margin-bottom: 10px;
   }
 
   body[data-study-page="session"] #study-session .mode-flashcards .flashcard-question {
-    min-height: 300px;
-    justify-content: center;
+    min-height: 0;
+    padding: 8px 0;
   }
 
-  body[data-study-page="session"] #study-session .mode-flashcards .study-meaning {
-    max-width: 100%;
+  body[data-study-page="session"] #study-session .mode-flashcards .flashcard-question h1 {
+    margin-bottom: 8px;
+    font-size: clamp(42px, 5vw, 64px);
   }
 
-  /* Multiple choice: options occupy the full content column. */
-  body[data-study-page="session"] #study-session .mode-choice .choice-instruction,
-  body[data-study-page="session"] #study-session .mode-choice .choice-feedback {
-    max-width: 100%;
+  body[data-study-page="session"] #study-session .flashcard-instruction {
+    margin-bottom: 12px;
   }
 
-  body[data-study-page="session"] #study-session .mode-choice .choice-meaning-options {
-    width: 100%;
-    max-width: 100%;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-self: stretch;
+  body[data-study-page="session"] #study-session .mode-flashcards .flashcard-answer {
+    margin-top: 8px;
+    padding: 12px 8px 4px;
   }
 
-  /* Active recall: prompt, input, and feedback share the same left column. */
-  body[data-study-page="session"] #study-session .mode-recall .mode-meaning-prompt,
-  body[data-study-page="session"] #study-session .mode-recall .recall-instruction,
-  body[data-study-page="session"] #study-session .mode-recall .recall-feedback,
-  body[data-study-page="session"] #study-session .mode-recall .mode-answer-reveal {
-    max-width: 100%;
+  body[data-study-page="session"] #study-session .mode-choice .mode-target-word {
+    margin-bottom: 4px;
+  }
+
+  body[data-study-page="session"] #study-session .mode-choice .choice-instruction {
+    margin-bottom: 0;
+  }
+
+  body[data-study-page="session"] #study-session .mode-choice .choice-meaning-options,
+  body[data-study-page="session"] #study-session .mode-listening .listening-word-options {
+    width: min(100%, 760px);
+    max-width: 760px;
+    margin: 10px auto 0;
+    gap: 9px;
+  }
+
+  body[data-study-page="session"] #study-session .mode-choice .choice-meaning-options .study-choice-option {
+    min-height: 58px;
+    padding: 11px 14px;
+  }
+
+  body[data-study-page="session"] #study-session .mode-recall .mode-meaning-prompt {
+    margin-bottom: 6px;
+  }
+
+  body[data-study-page="session"] #study-session .mode-recall .recall-instruction {
+    margin-bottom: 12px;
   }
 
   body[data-study-page="session"] #study-session .mode-recall .recall-answer-form {
-    width: 100%;
-    max-width: 100%;
+    width: min(100%, 660px);
+    max-width: 660px;
   }
 
-  /* Listening: audio and answer options use the same content-column width. */
+  body[data-study-page="session"] #study-session .mode-recall .recall-answer-form input,
+  body[data-study-page="session"] #study-session .mode-recall .recall-answer-form button {
+    min-height: 50px;
+  }
+
+  body[data-study-page="session"] #study-session .mode-recall .recall-feedback,
+  body[data-study-page="session"] #study-session .mode-listening .listening-feedback {
+    min-height: 0;
+    margin-top: 8px;
+  }
+
   body[data-study-page="session"] #study-session .mode-listening .listening-audio-orb {
-    width: min(100%, 620px);
-    max-width: 100%;
+    width: min(100%, 560px);
+    max-width: 560px;
+    min-height: 0;
+    margin: 0 auto 10px;
+    padding: 12px 18px;
+    gap: 4px;
   }
 
-  body[data-study-page="session"] #study-session .mode-listening .listening-word-options {
-    width: 100%;
-    max-width: 100%;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-self: stretch;
+  body[data-study-page="session"] #study-session .mode-listening .listening-sound-icon {
+    margin-bottom: 4px;
+    font-size: 30px;
   }
 
-  body[data-study-page="session"] #study-session .mode-listening .listening-feedback,
-  body[data-study-page="session"] #study-session .mode-listening .listening-answer-reveal {
-    max-width: 100%;
+  body[data-study-page="session"] #study-session .mode-listening .listening-audio-orb > p {
+    margin-top: 5px;
   }
 
-  /* The four memory ratings are consistently stacked in the side panel. */
+  body[data-study-page="session"] #study-session .mode-listening .listening-word-options .study-choice-option {
+    min-height: 52px;
+    padding: 10px 14px;
+  }
+
+  /* Memory rating is centered immediately after the active question. */
+  body[data-study-page="session"] #study-session > #study-rating {
+    display: block;
+    box-sizing: border-box;
+    width: min(100%, 920px);
+    max-width: 920px;
+    margin: 8px auto 0;
+    padding: 8px 12px 4px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    text-align: center;
+  }
+
+  body[data-study-page="session"] #study-session > #study-rating[hidden] {
+    display: none !important;
+  }
+
   body[data-study-page="session"] #study-session .study-rating-buttons {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    width: 100%;
-    max-width: none;
-    margin-inline: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    width: min(100%, 760px);
+    max-width: 760px;
+    margin: 8px auto 4px;
   }
 
   body[data-study-page="session"] #study-session .study-rating-buttons button {
     width: 100%;
-    min-height: 54px;
+    min-height: 46px;
   }
 }
 
-/* Tablet and mobile: retain one-column reading order, with ratings below
-   the active question instead of squeezing either column. */
-@media (max-width: 899px) {
+/* Tablet and mobile: preserve the same centered order, with compact spacing. */
+@media (max-width: 760px) {
+  body[data-study-page="session"] .study-immersive-shell {
+    width: calc(100% - 28px);
+    padding: 10px 0 22px;
+  }
+
+  body[data-study-page="session"] .immersive-topbar {
+    min-height: 44px;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+  }
+
   body[data-study-page="session"] #study-session {
-    display: block;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+
+  body[data-study-page="session"] #study-session > .study-session-top,
+  body[data-study-page="session"] #study-session > .study-progress-line,
+  body[data-study-page="session"] #study-session > .study-word-meta {
+    width: 100%;
+  }
+
+  body[data-study-page="session"] #study-session > .study-session-top {
+    margin-bottom: 6px !important;
+  }
+
+  body[data-study-page="session"] #study-session > .study-progress-line {
+    margin-bottom: 8px;
+  }
+
+  body[data-study-page="session"] #study-session > .study-word-meta {
+    margin: 0 0 6px;
   }
 
   body[data-study-page="session"] #study-session > .mode-panel {
+    box-sizing: border-box;
     width: 100%;
-    max-width: none;
-    min-height: 440px;
-    margin-inline: 0;
-    padding: clamp(24px, 4vw, 40px);
+    max-width: 100%;
+    min-height: 0 !important;
+    height: auto;
+    margin: 0;
+    padding: 12px 0;
+    gap: 8px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  body[data-study-page="session"] #study-session .mode-flashcards .flashcard-question {
+    min-height: 0;
+    padding: 8px 0;
+  }
+
+  body[data-study-page="session"] #study-session .mode-choice .choice-meaning-options,
+  body[data-study-page="session"] #study-session .mode-listening .listening-word-options {
+    width: 100%;
+    max-width: 100%;
+    margin-top: 10px;
+  }
+
+  body[data-study-page="session"] #study-session .mode-choice .choice-meaning-options .study-choice-option {
+    min-height: 58px;
+    padding: 11px 14px;
+  }
+
+  body[data-study-page="session"] #study-session .mode-listening .listening-audio-orb {
+    min-height: 0;
+    margin-bottom: 10px;
+    padding: 16px;
   }
 
   body[data-study-page="session"] #study-session > #study-rating {
     width: 100%;
-    max-width: none;
-    margin-top: 18px;
+    max-width: 100%;
+    margin: 8px 0 0;
+    padding: 8px 0 4px;
+    border: 0;
+    background: transparent;
+    text-align: center;
+  }
+
+  body[data-study-page="session"] #study-session > #study-rating[hidden] {
+    display: none !important;
   }
 
   body[data-study-page="session"] #study-session .study-rating-buttons {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    gap: 9px;
     width: 100%;
-    max-width: none;
+    max-width: 100%;
+    margin: 8px auto 4px;
   }
 
   body[data-study-page="session"] #study-session .study-rating-buttons button {
-    width: 100%;
-    min-height: 48px;
+    min-height: 46px;
   }
 }
 
-@media (max-width: 600px) {
-  body[data-study-page="session"] #study-session > .mode-panel {
-    min-height: 420px;
-    padding: 24px 0;
+@media (max-width: 480px) {
+  body[data-study-page="session"] .study-immersive-shell {
+    width: calc(100% - 24px);
   }
 
-  body[data-study-page="session"] #study-session .mode-choice .choice-meaning-options,
+  body[data-study-page="session"] #study-session .mode-panel h1 {
+    font-size: clamp(30px, 9vw, 42px);
+  }
+
+  body[data-study-page="session"] #study-session .mode-choice .choice-meaning-options {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
   body[data-study-page="session"] #study-session .mode-listening .listening-word-options {
     grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
   }
 
   body[data-study-page="session"] #study-session .mode-recall .recall-answer-form {
@@ -191,5 +318,12 @@
   body[data-study-page="session"] #study-session .mode-recall .recall-answer-form input,
   body[data-study-page="session"] #study-session .mode-recall .recall-answer-form button {
     width: 100%;
+    min-height: 48px;
   }
+}
+
+/* Keep native hidden state authoritative for dynamically switched modes. */
+body[data-study-page="session"] .mode-panel[hidden],
+body[data-study-page="session"] #study-rating[hidden] {
+  display: none !important;
 }
