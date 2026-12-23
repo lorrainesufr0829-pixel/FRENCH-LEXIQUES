@@ -2293,11 +2293,11 @@
       if (language === "fr") return `Groupe ${match[1]}`;
     }
 
-    if ((match = value.match(/^Removed (\d+) duplicate word entr(?:y|ies)\\.$/))) {
+    if ((match = value.match(/^Removed (\d+) duplicate word entr(?:y|ies)\.$/))) {
       if (language === "zh") return `已移除 ${match[1]} 个重复单词。`;
       if (language === "fr") return `${match[1]} doublon(s) supprimé(s).`;
     }
-    if ((match = value.match(/^Created a new version\\. Existing learners remain on the previous version, which is now unpublished\\.(.*)$/))) {
+    if ((match = value.match(/^Created a new version\. Existing learners remain on the previous version, which is now unpublished\.(.*)$/))) {
       if (language === "zh") return `已创建新版本。现有学习者仍使用旧版本，旧版本现已下架。${match[1]}`;
       if (language === "fr") return `Une nouvelle version a été créée. Les apprenants actuels restent sur l’ancienne version, désormais dépubliée.${match[1]}`;
     }
