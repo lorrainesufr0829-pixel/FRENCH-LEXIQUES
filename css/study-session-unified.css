@@ -534,3 +534,17 @@ body[data-study-page="session"] #study-session .mode-listening .listening-answer
     font-size: 11px;
   }
 }
+
+/* LEXIQUE — immersive typography scale
+   Session page loads this file after responsive.css; keep its own
+   compact controls while aligning readable content with site tokens. */
+body[data-study-page="session"]{font-family:var(--lx-font-ui,Inter,"Noto Sans SC","Microsoft YaHei",sans-serif);font-size:16px}
+body[data-study-page="session"] :is(.study-session-top h3,#study-complete h3){font-size:var(--lx-type-h2,25px)}
+body[data-study-page="session"] :is(.study-word,.flashcard-question h1,.mode-target-word){font-family:var(--lx-font-fr,"EB Garamond",Georgia,serif);font-size:var(--lx-type-word,27px);line-height:1.25}
+body[data-study-page="session"] :is(.study-rating>p,#study-complete>p:not(.study-eyebrow)){font-size:16px;line-height:1.7}
+body[data-study-page="session"] :is(.study-eyebrow,.immersive-session-label,.study-word-meta,.study-rating-note,.study-result-grid span){font-size:14px}
+body[data-study-page="session"] :is(button,.study-text-button,#study-again-btn){font-size:16px}
+@media(max-width:640px){
+ body[data-study-page="session"] :is(.study-word,.flashcard-question h1,.mode-target-word){font-size:24px}
+ body[data-study-page="session"] :is(.study-rating>p,#study-complete>p:not(.study-eyebrow)){font-size:16px}
+}
