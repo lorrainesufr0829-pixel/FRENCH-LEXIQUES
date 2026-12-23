@@ -1956,7 +1956,7 @@
     }
     if ((match = value.match(/^Vocabulary import stopped after (\d+) of (\d+) entries \(batch (\d+)\): (.+)\. You can retry safely; existing entries are matched by collection and word\.$/))) {
       if (language === "zh") return `词汇导入在第 ${match[3]} 批后中止：已处理 ${match[1]} / ${match[2]} 条。错误：${match[4]}。可以安全重试；已有条目会按词书和单词匹配。`;
-      if (language === "fr") return `Importation interrompue après ${match[1]} entrées sur ${match[2]} (lot ${match[3]}. Erreur : ${match[4]}. Vous pouvez réessayer ; les entrées existantes sont rapprochées par recueil et mot.`;
+      if (language === "fr") return `Importation interrompue après ${match[1]} entrées sur ${match[2]} (lot ${match[3]}). Erreur : ${match[4]}. Vous pouvez réessayer ; les entrées existantes sont rapprochées par recueil et mot.`;
     }
     if ((match = value.match(/^Vocabulary was submitted \((\d+) entries\), but final count verification failed: (.+)$/))) {
       if (language === "zh") return `已提交 ${match[1]} 条词汇，但最终数量核验失败：${match[2]}`;
