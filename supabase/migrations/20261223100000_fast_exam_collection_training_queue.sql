@@ -90,8 +90,7 @@ begin
             r.lapses,
             r.last_rating,
             r.last_reviewed_at,
-            0 as sort_bucket,
-            null::bigint as rn
+            0 as sort_bucket
         from ranked_words w
         join public.exam_collection_review_state r
           on r.user_id = v_user_id
@@ -109,8 +108,7 @@ begin
             null::integer as lapses,
             null::text as last_rating,
             null::timestamptz as last_reviewed_at,
-            1 as sort_bucket,
-            w.rn
+            1 as sort_bucket
         from ranked_words w
         left join public.exam_collection_review_state r
           on r.user_id = v_user_id
