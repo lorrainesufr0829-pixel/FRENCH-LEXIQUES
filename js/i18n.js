@@ -2024,7 +2024,7 @@
 
   Object.assign(dictionaries.en, {"Une phrase qui contient ce mot…":"A sentence containing this word…"});
   Object.assign(dictionaries.zh, {"Une phrase qui contient ce mot…":"填写一个包含该单词的例句…"});
-  const current = () => localStorage.getItem(storageKey) || "en";
+  const current = () => localStorage.getItem(storageKey) || "zh";
   const originalText = new WeakMap();
   const originalAttributes = new WeakMap();
   const lastTranslatedAttributes = new WeakMap();
