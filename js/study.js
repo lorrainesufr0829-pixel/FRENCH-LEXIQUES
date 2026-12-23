@@ -234,7 +234,7 @@
         // Keep compatibility during rollout: if the database migration has not
         // been applied yet, retain the previous complete-book loading path.
         const missingRpc = error.code === "PGRST202" || error.code === "42883"
-            || /get_exam_collection_training_queue.*(not found|schema cache)|function .* does not exist/i.test(error.message || "");
+            || /get_exam_collection_(?:scoped_)?training_queue.*(not found|schema cache)|function .* does not exist/i.test(error.message || "");
         if (!missingRpc) throw error;
         console.warn("Fast exam collection queue RPC is not available yet; using the compatibility loader.", error);
         const [words, reviews] = await Promise.all([
