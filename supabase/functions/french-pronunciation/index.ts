@@ -165,7 +165,7 @@ Deno.serve(async(req)=>{
       }
     } catch(error) {
       humanRecordingError=error;
-      console.warn("Wiktionnaire/Wikimedia lookup failed; trying configured fallback.",error);
+      console.warn("Wiktionnaire/Wikimedia lookup failed; continuing human-recording lookup.",error);
     }
 
     // Exact phrase lookup has already been attempted. If no phrase recording exists,
@@ -177,7 +177,7 @@ Deno.serve(async(req)=>{
         try { return await resolveHumanWordAudio(token,supabaseUrl,serviceKey); }
         catch(error) { console.warn("Human recording lookup failed for phrase token:",token,error); return null; }
       }));
-      const available=resolved.filter((item):item is NonNullable<typeof item>=>Boolean(item));
+      const available=resolved.filter(Boolean) as Array<NonNullable<(typeof resolved)[number]>>;
       if(available.length) {
         const first=available[0];
         return json({
