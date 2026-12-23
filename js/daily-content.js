@@ -46,8 +46,6 @@
 
   // Daily featured word is shared by all learners.
   let featuredWord = null;
-  // Keep the personal review algorithm and its result separate from the daily feature.
-  let personalReviewWord = null;
 
   // Daily Reading is loaded from Supabase.
   let article = null;
@@ -352,44 +350,10 @@
     renderEditorial("daily-listening-entry", listening, "listening", language);
   }
 
-  async function loadPersonalizedWord() {
-    featuredWord = null;
-    if (!window.supabaseClient) { render(); return; }
-    try {
-      const { data: sessionData, error: sessionError } = await window.supabaseClient.auth.getSession();
-      const user = sessionData?.session?.user;
-      if (sessionError || !user) {
-        featuredWord = words[dateIndex()];
-        render();
-        return;
-      }
-      const [vocabularyResult, reviewResult] = await Promise.all([
-        window.supabaseClient.from("vocabulary").select("id,word,meaning,is_mastered").eq("user_id", user.id).eq("is_mastered", false),
-        window.supabaseClient.from("vocabulary_review_state").select("vocabulary_id,due_at,ease_factor,lapses").eq("user_id", user.id)
-      ]);
-      if (vocabularyResult.error) throw vocabularyResult.error;
-      if (reviewResult.error && !["42P01","PGRST205"].includes(reviewResult.error.code)) throw reviewResult.error;
-      const now = Date.now();
-      const states = new Map((reviewResult.data || []).map(state => [state.vocabulary_id, state]));
-      const weakWords = (vocabularyResult.data || []).map(word => {
-        const state = states.get(word.id);
-        if (!state) return null;
-        const dueTime = new Date(state.due_at).getTime();
-        const overdueDays = Number.isFinite(dueTime) ? Math.max(0, (now - dueTime) / 86400000) : 0;
-        const ease = Number(state.ease_factor || 2.5);
-        const lapses = Number(state.lapses || 0);
-        const due = Number.isFinite(dueTime) && dueTime <= now;
-        if (!due && lapses === 0 && ease >= 2.3) return null;
-        return { word, score: (due ? 5 : 0) + Math.min(overdueDays, 30) * 0.15 + lapses * 2 + Math.max(0, 2.5 - ease) * 3 };
-      }).filter(Boolean).sort((a,b) => b.score - a.score);
-      // Preserve the existing personal review calculation, but keep it out of the shared daily feature.
-      // This result remains available for a future dedicated personal-review module.
-      personalReviewWord = weakWords.length && dateIndex() % 3 !== 0 ? weakWords[0].word : null;
-      featuredWord = words[dateIndex()];
-    } catch (error) {
-      console.error("Personalized daily word selection failed; using editorial pool:", error);
-      featuredWord = null;
-    }
+  // The featured word is editorial and shared by every learner.
+  // Personal review data is not displayed on the homepage, so do not query it here.
+  function loadFeaturedWord() {
+    featuredWord = words[dateIndex()];
     render();
   }
   async function loadDailyReading() {
@@ -400,12 +364,7 @@
     else article=null;
     render();
   }
-  document.addEventListener("DOMContentLoaded", () => { loadPersonalizedWord(); loadDailyReading(); });
-  if (window.supabaseClient?.auth?.onAuthStateChange) {
-    window.supabaseClient.auth.onAuthStateChange((event) => {
-      if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "TOKEN_REFRESHED") loadPersonalizedWord();
-    });
-  }
+  document.addEventListener("DOMContentLoaded", () => { loadFeaturedWord(); loadDailyReading(); });
   document.addEventListener("change", event => {
     if (event.target?.id === "language-select") setTimeout(render, 0);
   });
