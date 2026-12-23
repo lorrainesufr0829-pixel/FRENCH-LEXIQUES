@@ -82,7 +82,7 @@ async function resolveHumanWordAudio(word:string,supabaseUrl:string,serviceKey:s
   const bytes=new Uint8Array(await media.arrayBuffer());
   const responseMime=(media.headers.get("content-type")||"").split(";")[0].trim().toLowerCase();
   const declaredMime=(recording.mime||"").split(";")[0].trim().toLowerCase();
-  const candidates=[responseMime,declaredMime],isOgg=/\\.ogg$/i.test(new URL(recording.url).pathname);
+  const candidates=[responseMime,declaredMime],isOgg=/\.ogg$/i.test(new URL(recording.url).pathname);
   const mime=candidates.find(type=>type.startsWith("audio/"))||(isOgg&&candidates.includes("application/ogg")?"audio/ogg":candidates.find(Boolean)||"application/octet-stream");
   if(!mime.startsWith("audio/"))throw new Error("Wikimedia returned a file that is not recognized as audio.");
   const audioPath=base+"."+audioExtension(mime);
@@ -160,7 +160,7 @@ Deno.serve(async(req)=>{
           return json({audioUrl:publicBase+audioPath,cached:false,...metadata});
         } catch(error) {
           humanRecordingError=error;
-          console.warn("Human French recording was found but could not be stored; trying configured fallback.",error);
+          console.warn("Human French recording was found but could not be stored; continuing human-recording lookup.",error);
         }
       }
     } catch(error) {
