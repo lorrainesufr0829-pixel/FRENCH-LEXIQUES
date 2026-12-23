@@ -297,20 +297,20 @@
         if (playback && typeof playback.catch === "function") {
           playback.catch(error => {
             console.warn("Daily word audio playback was blocked:", error);
-            dailyAudioReady = false;
+            dailyAudioReady = true;
             speak.disabled = false;
-            speak.textContent = language === "zh" ? "重试发音" : language === "fr" ? "Réessayer" : "Retry pronunciation";
+            speak.textContent = t.play;
             addStatus.textContent = language === "zh"
-              ? "浏览器阻止了音频播放，请检查网站声音权限后重试。"
-              : "The browser blocked audio playback. Check site sound permissions and tap to retry.";
+              ? "浏览器阻止了自动播放，请检查网站声音权限后再次点击播放。"
+              : "Automatic playback was blocked. Check site sound permissions and tap Play again.";
           });
         }
       } catch (error) {
         console.warn("Daily word audio could not start:", error);
-        dailyAudioReady = false;
+        dailyAudioReady = true;
         speak.disabled = false;
-        speak.textContent = language === "zh" ? "重试发音" : language === "fr" ? "Réessayer" : "Retry pronunciation";
-        addStatus.textContent = language === "zh" ? "无法启动音频播放，请重试。" : "Audio playback could not start. Please retry.";
+        speak.textContent = t.play;
+        addStatus.textContent = language === "zh" ? "无法自动启动播放，请检查声音权限后再次点击。" : "Playback could not start automatically. Check sound permissions and tap Play again.";
       }
     });
 
