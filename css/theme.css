@@ -2870,3 +2870,121 @@ body[data-interface-language="zh"] { font-family: var(--lexique-font-zh) !import
 [data-content-language="fr"] { font-family: var(--lexique-font-fr) !important; }
 .word-info p, #study-meaning, .study-meaning, .word-meaning,
 [data-content-language="zh"] { font-family: var(--lexique-font-zh) !important; }
+
+
+/* Immersive study page: opt out of the legacy comic training-room theme.
+   The page's visual owner is css/study-session-unified.css. Keep this scope
+   narrow so the Study setup page and other site cards retain their theme. */
+body[data-study-page="session"] .study-session,
+body[data-study-page="session"] .study-session-top,
+body[data-study-page="session"] .study-progress-line,
+body[data-study-page="session"] .study-progress-track,
+body[data-study-page="session"] .study-rating,
+body[data-study-page="session"] #study-complete {
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+body[data-study-page="session"] .study-session {
+    max-width: none !important;
+    margin: 0 !important;
+}
+body[data-study-page="session"] .study-session-top {
+    padding: 0 0 12px !important;
+    background: transparent !important;
+}
+body[data-study-page="session"] .study-session-top .study-eyebrow {
+    color: var(--lexique-muted, #6d7770) !important;
+    font-weight: 800 !important;
+}
+body[data-study-page="session"] .study-session-top h3 {
+    color: var(--lexique-text, #202923) !important;
+    font-size: clamp(20px, 3vw, 28px) !important;
+    font-weight: 800 !important;
+    text-shadow: none !important;
+}
+body[data-study-page="session"] .study-text-button {
+    border: 0 !important;
+    box-shadow: none !important;
+}
+body[data-study-page="session"] .study-progress-line {
+    gap: 16px !important;
+    margin: 0 auto 12px !important;
+}
+body[data-study-page="session"] .study-progress-track {
+    height: 6px !important;
+    background: var(--lexique-border, #e2e8e3) !important;
+}
+body[data-study-page="session"] #study-progress-fill {
+    background: var(--lexique-accent, #1d8f5a) !important;
+}
+body[data-study-page="session"] #study-progress-label {
+    color: var(--lexique-muted, #6d7770) !important;
+    font-weight: 750 !important;
+}
+body[data-study-page="session"] .study-rating {
+    padding: 12px 0 4px !important;
+    background: transparent !important;
+}
+body[data-study-page="session"] .study-rating > p {
+    color: var(--lexique-muted, #6d7770) !important;
+    font-size: 13px !important;
+    font-weight: 650 !important;
+}
+body[data-study-page="session"] .study-rating-buttons button {
+    min-height: 48px !important;
+    border: 0 !important;
+    border-radius: 12px !important;
+    color: #fff !important;
+    font-weight: 750 !important;
+    box-shadow: none !important;
+}
+body[data-study-page="session"] .study-rating-buttons button:hover:not(:disabled) {
+    border: 0 !important;
+    color: #fff !important;
+    box-shadow: none !important;
+}
+body[data-study-page="session"] button:not(:disabled):active {
+    transform: none !important;
+    box-shadow: none !important;
+}
+body[data-study-page="session"] #study-complete {
+    max-width: none !important;
+    padding: 0 !important;
+    background: transparent !important;
+}
+body[data-study-page="session"] #study-complete .study-eyebrow {
+    display: block !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: var(--lexique-accent, #1d8f5a) !important;
+    font-weight: 850 !important;
+    transform: none !important;
+}
+body[data-study-page="session"] #study-complete h3 {
+    margin: 0 !important;
+    color: var(--lexique-text, #202923) !important;
+    font-size: clamp(38px, 5.5vw, 66px) !important;
+    font-weight: 800 !important;
+    text-shadow: none !important;
+}
+body[data-study-page="session"] #study-complete > p:not(.study-eyebrow) {
+    color: var(--lexique-muted, #6d7770) !important;
+}
+body[data-study-page="session"] #study-complete .study-result-grid > div {
+    border: 0 !important;
+    box-shadow: none !important;
+}
+body[data-study-page="session"] #study-complete #study-again-btn {
+    min-height: 54px !important;
+    border: 0 !important;
+    border-radius: 999px !important;
+    background: var(--lexique-accent, #1d8f5a) !important;
+    color: #fff !important;
+    box-shadow: none !important;
+}
+body[data-theme="dark"][data-study-page="session"] #study-complete {
+    background: transparent !important;
+}
