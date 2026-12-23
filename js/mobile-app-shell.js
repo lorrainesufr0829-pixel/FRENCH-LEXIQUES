@@ -1,15 +1,14 @@
 /* LEXIQUE mobile app shell — Android and HarmonyOS PWA support. */
 (() => {
   "use strict";
-
   let deferredInstallPrompt = null;
+  let installBanner = null;
+  let appInstalled = false;
 
   const registerServiceWorker = () => {
     if (!("serviceWorker" in navigator) || !window.isSecureContext) return;
-    const register = () => {
-      navigator.serviceWorker.register("./service-worker.js", { scope: "./" })
-        .catch(error => console.warn("[LEXIQUE] PWA offline shell registration failed:", error));
-    };
+    const register = () => navigator.serviceWorker.register("./service-worker.js", { scope: "./" })
+      .catch(error => console.warn("[LEXIQUE] PWA offline shell registration failed:", error));
     if (document.readyState === "complete") register();
     else window.addEventListener("load", register, { once: true });
   };
@@ -19,64 +18,130 @@
     window.matchMedia("(display-mode: fullscreen)").matches ||
     window.navigator.standalone === true;
 
-  const showInstallHelp = banner => {
-    const message = banner.querySelector(".lx-pwa-install-message");
-    if (!message) return;
-    message.textContent = "在浏览器菜单中选择“添加到主屏幕”或“安装应用”，即可从桌面独立启动 LEXIQUE。";
+  const getInstallHelp = () => {
+    const ua = navigator.userAgent || "";
+    if (/HarmonyOS|OpenHarmony|HuaweiBrowser|HMSCore/i.test(ua)) {
+      return "鸿蒙浏览器安装步骤：\n1. 点击浏览器菜单。\n2. 查找“添加到桌面”“添加到主屏幕”或“安装应用”。\n3. 按提示确认，完成后从手机桌面打开 LEXIQUE。";
+    }
+    if (/Android/i.test(ua)) {
+      return "Android 安装步骤：\n1. 点击浏览器右上角“⋮”菜单。\n2. 选择“安装应用”或“添加到主屏幕”。\n3. 按提示确认，完成后从手机桌面打开 LEXIQUE。";
+    }
+    return "安装步骤：打开浏览器菜单，选择“安装应用”或“添加到主屏幕”，再按提示完成操作。";
+  };
+
+  const showInstallHelp = () => {
+    if (!installBanner) return;
+    const message = installBanner.querySelector(".lx-pwa-install-message");
+    const action = installBanner.querySelector(".lx-pwa-install-action");
+    if (!message || !action) return;
+    message.textContent = getInstallHelp();
     message.classList.add("is-visible");
+    installBanner.classList.add("is-expanded");
+    action.textContent = "收起指南";
+    action.setAttribute("aria-expanded", "true");
+  };
+
+  const hideInstallHelp = () => {
+    if (!installBanner) return;
+    const message = installBanner.querySelector(".lx-pwa-install-message");
+    const action = installBanner.querySelector(".lx-pwa-install-action");
+    if (!message || !action) return;
+    message.textContent = "像 APP 一样独立启动，学习入口更方便。";
+    message.classList.remove("is-visible");
+    installBanner.classList.remove("is-expanded");
+    action.textContent = deferredInstallPrompt ? "安装" : "安装指南";
+    action.setAttribute("aria-expanded", "false");
+  };
+
+  const updateInstallButton = () => {
+    if (!installBanner) return;
+    const action = installBanner.querySelector(".lx-pwa-install-action");
+    if (action && !installBanner.classList.contains("is-expanded")) {
+      action.textContent = deferredInstallPrompt ? "安装" : "安装指南";
+    }
   };
 
   const setupInstallPrompt = () => {
-    if (isStandalone() || document.querySelector(".lx-pwa-install-banner")) return;
-
+    if (isStandalone() || appInstalled || document.querySelector(".lx-pwa-install-banner")) return;
     const banner = document.createElement("section");
     banner.className = "lx-pwa-install-banner";
     banner.setAttribute("aria-label", "安装 LEXIQUE");
     banner.innerHTML =
-      '<div class="lx-pwa-install-copy">' +
-        '<strong>把 LEXIQUE 安装到桌面</strong>' +
-        '<span class="lx-pwa-install-message">像 APP 一样独立启动，学习入口更方便。</span>' +
-      '</div>' +
-      '<button class="lx-pwa-install-action" type="button">安装</button>' +
+      '<div class="lx-pwa-install-copy"><strong>把 LEXIQUE 安装到桌面</strong>' +
+      '<span class="lx-pwa-install-message" aria-live="polite">像 APP 一样独立启动，学习入口更方便。</span></div>' +
+      '<button class="lx-pwa-install-action" type="button" aria-expanded="false">安装指南</button>' +
       '<button class="lx-pwa-install-dismiss" type="button" aria-label="关闭安装提示">×</button>';
 
+    installBanner = banner;
     const action = banner.querySelector(".lx-pwa-install-action");
     const dismiss = banner.querySelector(".lx-pwa-install-dismiss");
 
     action.addEventListener("click", async () => {
-      if (!deferredInstallPrompt) {
-        showInstallHelp(banner);
+      if (banner.classList.contains("is-expanded")) {
+        hideInstallHelp();
         return;
       }
-      deferredInstallPrompt.prompt();
+      if (!deferredInstallPrompt) {
+        showInstallHelp();
+        return;
+      }
+
+      const promptEvent = deferredInstallPrompt;
+      deferredInstallPrompt = null;
+      action.disabled = true;
+      action.textContent = "正在打开…";
+      const message = banner.querySelector(".lx-pwa-install-message");
       try {
-        await deferredInstallPrompt.userChoice;
+        // prompt() must be called synchronously from the user's click gesture.
+        const promptResult = promptEvent.prompt();
+        if (promptResult && typeof promptResult.then === "function") await promptResult;
+        const choice = await promptEvent.userChoice;
+        if (choice && choice.outcome === "accepted") {
+          message.textContent = "已接受安装请求，请按系统提示完成安装。";
+          message.classList.add("is-visible");
+          action.textContent = "等待安装";
+        } else {
+          message.textContent = "你暂时取消了安装。需要时可查看手动安装步骤。";
+          message.classList.add("is-visible");
+          action.textContent = "安装指南";
+        }
+      } catch (error) {
+        console.warn("[LEXIQUE] PWA install prompt failed:", error);
+        showInstallHelp();
       } finally {
-        deferredInstallPrompt = null;
-        action.textContent = "安装指南";
+        action.disabled = false;
+        updateInstallButton();
       }
     });
 
-    dismiss.addEventListener("click", () => banner.remove());
-    document.body.appendChild(banner);
-
-    window.addEventListener("beforeinstallprompt", event => {
-      event.preventDefault();
-      deferredInstallPrompt = event;
-      action.textContent = "安装";
-      banner.classList.add("is-installable");
-    });
-
-    window.addEventListener("appinstalled", () => {
-      deferredInstallPrompt = null;
+    dismiss.addEventListener("click", () => {
       banner.remove();
+      if (installBanner === banner) installBanner = null;
     });
+    document.body.appendChild(banner);
+    updateInstallButton();
   };
+
+  // Listen before DOM initialization so a browser event cannot be missed.
+  window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    if (installBanner) {
+      installBanner.classList.add("is-installable");
+      updateInstallButton();
+    }
+  });
+
+  window.addEventListener("appinstalled", () => {
+    appInstalled = true;
+    deferredInstallPrompt = null;
+    if (installBanner) installBanner.remove();
+    installBanner = null;
+  });
 
   const init = () => {
     if (!document.querySelector(".lx-mobile-bottom-nav")) {
       document.body.classList.add("lx-mobile-app");
-
       const links = [
         { href: "index.html", label: "首页", key: "index", icon: '<path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M9 20v-6h6v6"/>' },
         { href: "library.html", label: "词库", key: "library", icon: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/>' },
@@ -91,26 +156,20 @@
         file.startsWith("statistics") ? "statistics" :
         file.startsWith("settings") || file.startsWith("import") ? "settings" :
         file.startsWith("reading") ? "index" : "";
-
       const nav = document.createElement("nav");
       nav.className = "lx-mobile-bottom-nav";
       nav.setAttribute("aria-label", "主导航");
       nav.innerHTML = links.map(item => {
         const current = item.key === active ? ' aria-current="page"' : "";
-        return '<a href="' + item.href + '"' + current + '>' +
-          '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + item.icon + '</svg>' +
-          '<span>' + item.label + '</span></a>';
+        return '<a href="' + item.href + '"' + current + '><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+          item.icon + '</svg><span>' + item.label + '</span></a>';
       }).join("");
       document.body.appendChild(nav);
     }
-
     if (window.matchMedia("(max-width: 768px)").matches) setupInstallPrompt();
     registerServiceWorker();
   };
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init, { once: true });
-  } else {
-    init();
-  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init, { once: true });
+  else init();
 })();
