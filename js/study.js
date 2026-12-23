@@ -250,6 +250,29 @@
         return { vocabulary: words, reviewStates: reviews, prepared: null };
     }
 
+    async function loadPersonalSetupReviewStates() {
+        const { data: authData, error: authError } = await supabaseClient.auth.getSession();
+        const userId = authData?.session?.user?.id;
+        if (authError || !userId) throw authError || new Error("Your session has expired.");
+
+        const pageSize = 1000;
+        const rows = [];
+        for (let offset = 0; ; offset += pageSize) {
+            const { data, error } = await supabaseClient
+                .from("vocabulary_review_state")
+                .select("vocabulary_id,due_at,interval_days,ease_factor,repetitions,lapses,last_rating,last_reviewed_at")
+                .eq("user_id", userId)
+                .range(offset, offset + pageSize - 1);
+            if (error) {
+                if (error.code === "42P01" || error.code === "PGRST205") throw new Error("STUDY_REVIEW_TABLE_MISSING");
+                throw error;
+            }
+            const page = data || [];
+            rows.push(...page);
+            if (page.length < pageSize) break;
+        }
+        return Object.fromEntries(rows.map(row => [row.vocabulary_id, row]));
+    }
     async function loadCollectionSetupReviewData() {
         const { data: authData, error: authError } = await supabaseClient.auth.getSession();
         const userId = authData?.session?.user?.id;
@@ -271,30 +294,33 @@
             if (page.length < pageSize) break;
         }
 
-        const [reviewResult, progressResult] = await Promise.all([
-            supabaseClient
+        const progressPromise = supabaseClient
+            .from("user_exam_collections")
+            .select("group_size")
+            .eq("user_id", userId)
+            .eq("collection_id", sessionConfig.collectionId)
+            .maybeSingle();
+        const reviewRows = [];
+        for (let offset = 0; ; offset += pageSize) {
+            const { data, error } = await supabaseClient
                 .from("exam_collection_review_state")
                 .select("collection_word_id,due_at,interval_days,ease_factor,repetitions,lapses,last_rating,last_reviewed_at")
                 .eq("user_id", userId)
-                .eq("collection_id", sessionConfig.collectionId),
-            supabaseClient
-                .from("user_exam_collections")
-                .select("group_size")
-                .eq("user_id", userId)
                 .eq("collection_id", sessionConfig.collectionId)
-                .maybeSingle()
-        ]);
-        if (reviewResult.error) {
-            if (reviewResult.error.code === "42P01" || reviewResult.error.code === "PGRST205") {
-                throw new Error("BOOK_REVIEW_TABLE_MISSING");
+                .range(offset, offset + pageSize - 1);
+            if (error) {
+                if (error.code === "42P01" || error.code === "PGRST205") throw new Error("BOOK_REVIEW_TABLE_MISSING");
+                throw error;
             }
-            throw reviewResult.error;
+            const page = data || [];
+            reviewRows.push(...page);
+            if (page.length < pageSize) break;
         }
+        const progressResult = await progressPromise;
         if (progressResult.error) throw progressResult.error;
         if (!progressResult.data) throw new Error("This book is not in your personal library.");
 
-        const states = Object.fromEntries((reviewResult.data || [])
-            .map(row => [row.collection_word_id, row]));
+        const states = Object.fromEntries(reviewRows.map(row => [row.collection_word_id, row]));
         const groupSize = Math.max(1, Math.min(20, Number(progressResult.data.group_size || 20)));
         const firstUnlearnedIndex = words.findIndex(word => !states[word.id]);
         const groupNumber = firstUnlearnedIndex < 0
@@ -383,7 +409,7 @@
             const setupReviewPromise = !isSessionPage
                 ? (collectionMode
                     ? loadCollectionSetupReviewData().then(data => ({ data })).catch(error => ({ error }))
-                    : getStudyReviewStates().then(data => ({ data })).catch(error => ({ error })))
+                    : loadPersonalSetupReviewStates().then(data => ({ data })).catch(error => ({ error })))
                 : Promise.resolve(null);
             const vocabularyPromise = collectionMode
                 ? (isSessionPage ? collectionDataPromise.then(result => result.vocabulary) : Promise.resolve([]))
