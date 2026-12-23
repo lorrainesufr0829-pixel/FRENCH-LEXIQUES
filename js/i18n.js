@@ -1701,6 +1701,40 @@
     "无法创建或读取词库分类，请检查分类表权限。":"Impossible de créer ou de récupérer les catégories de la bibliothèque. Vérifiez les autorisations de la table."
   });
 
+
+  // Navigation, page titles and mixed-language shell labels.
+  Object.assign(dictionaries.en, {
+    "ADMINISTRATOR PLATFORM · 管理员工作台":"ADMINISTRATOR PLATFORM · ADMIN WORKSPACE",
+    "LEXIQUE — Apprendre le français, un mot à la fois":"LEXIQUE — Learn French, one word at a time",
+    "ADMIN PLATFORM":"ADMIN PLATFORM","HOME":"HOME","SETTINGS":"SETTINGS","ADMIN ONLY":"ADMIN ONLY",
+    "LE FRANÇAIS, À VOTRE RYTHME":"French, at your own pace",
+    "Publisher or original editorial source":"Publisher or original editorial source",
+    "e.g. Vocabulaire progressif du français – Avancé":"e.g. Vocabulaire progressif du français – Avancé",
+    "e.g. Niveau C1":"e.g. Niveau C1",
+    "Describe the learning objectives, vocabulary scope and intended learner.":"Describe the learning objectives, vocabulary scope and intended learner.",
+    "Previous":"Previous","Next":"Next","MANAGE MODE":"MANAGE MODE","EDIT MODE":"EDIT MODE","CREATE MODE":"CREATE MODE"
+  });
+  Object.assign(dictionaries.zh, {
+    "ADMINISTRATOR PLATFORM · ADMIN WORKSPACE":"管理员平台 · 管理员工作台",
+    "LEXIQUE — Learn French, one word at a time":"LEXIQUE — 一次一个词，学习法语",
+    "ADMIN PLATFORM":"管理员平台","HOME":"首页","SETTINGS":"设置","ADMIN ONLY":"仅限管理员",
+    "Publisher or original editorial source":"出版方或原创编辑来源",
+    "e.g. Vocabulaire progressif du français – Avancé":"例如：Vocabulaire progressif du français – Avancé",
+    "e.g. Niveau C1":"例如：Niveau C1",
+    "Describe the learning objectives, vocabulary scope and intended learner.":"说明学习目标、词汇范围和适用学习者。",
+    "Previous":"上一页","Next":"下一页","MANAGE MODE":"管理模式","EDIT MODE":"编辑模式","CREATE MODE":"创建模式"
+  });
+  Object.assign(dictionaries.fr, {
+    "ADMINISTRATOR PLATFORM · 管理员工作台":"PLATEFORME D’ADMINISTRATION · ESPACE ADMINISTRATEUR",
+    "LEXIQUE — Apprendre le français, un mot à la fois":"LEXIQUE — Apprendre le français, un mot à la fois",
+    "ADMIN PLATFORM":"PLATEFORME D’ADMINISTRATION","HOME":"ACCUEIL","SETTINGS":"PARAMÈTRES","ADMIN ONLY":"ADMINISTRATEUR UNIQUEMENT",
+    "Publisher or original editorial source":"Éditeur ou source éditoriale originale",
+    "e.g. Vocabulaire progressif du français – Avancé":"ex. : Vocabulaire progressif du français – Avancé",
+    "e.g. Niveau C1":"ex. : Niveau C1",
+    "Describe the learning objectives, vocabulary scope and intended learner.":"Décrivez les objectifs pédagogiques, le champ lexical et le public visé.",
+    "Previous":"Précédent","Next":"Suivant","MANAGE MODE":"MODE GESTION","EDIT MODE":"MODE MODIFICATION","CREATE MODE":"MODE CRÉATION"
+  });
+
   const current = () => localStorage.getItem(storageKey) || "en";
   const originalText = new WeakMap();
   const originalAttributes = new WeakMap();
