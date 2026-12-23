@@ -363,8 +363,8 @@
                 const start = (setupCollectionGroup - 1) * setupCollectionGroupSize;
                 const end = setupCollectionGroup * setupCollectionGroupSize;
                 const groupWords = setupCollectionWords.slice(start, end);
-                count = groupWords.filter(word => selectedTopic === "all"
-                    || String(word.topic || "").toLowerCase() === selectedTopic.toLowerCase()).length;
+                count = groupWords.filter(word => isNew(word) && (selectedTopic === "all"
+                    || String(word.topic || "").toLowerCase() === selectedTopic.toLowerCase())).length;
             }
         } else {
             const selectedCategory = categorySelect?.value || "all";
