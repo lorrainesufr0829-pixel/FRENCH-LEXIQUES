@@ -549,6 +549,81 @@ body[data-study-page="session"] :is(button,.study-text-button,#study-again-btn){
  body[data-study-page="session"] :is(.study-rating>p,#study-complete>p:not(.study-eyebrow)){font-size:16px}
 }
 
+/* Mobile study session: restore document scrolling and keep rating controls reachable.
+   Desktop's viewport-bounded workspace remains unchanged. */
+@media (max-width: 760px) {
+    html:has(body[data-study-page="session"]) {
+        height: auto !important;
+        min-height: 100%;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+    }
+
+    html body[data-study-page="session"] {
+        height: auto !important;
+        min-height: 100svh !important;
+        min-height: 100dvh !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+    }
+
+    body[data-study-page="session"] .study-immersive-shell {
+        height: auto !important;
+        min-height: 100svh !important;
+        min-height: 100dvh !important;
+        overflow: visible !important;
+        padding-bottom: max(24px, env(safe-area-inset-bottom));
+    }
+
+    body[data-study-page="session"] .study-session {
+        flex: 0 0 auto !important;
+        height: auto !important;
+        min-height: 0 !important;
+        overflow: visible !important;
+    }
+
+    body[data-study-page="session"] .mode-panel {
+        flex: 0 0 auto !important;
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
+        overflow: visible !important;
+        overscroll-behavior: auto !important;
+    }
+
+    body[data-study-page="session"] .study-rating {
+        position: relative;
+        z-index: 2;
+        display: block;
+        width: 100%;
+        margin: 16px auto 24px !important;
+        padding-bottom: 8px !important;
+    }
+
+    body[data-study-page="session"] .study-rating[hidden] {
+        display: none !important;
+    }
+
+    body[data-study-page="session"] .study-rating-buttons {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+    }
+
+    body[data-study-page="session"] .study-rating-buttons button {
+        width: 100%;
+        min-height: 48px !important;
+        touch-action: manipulation;
+    }
+
+    body[data-study-page="session"] #study-complete.study-complete:not([hidden]) {
+        flex: 0 0 auto !important;
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+        margin-bottom: 24px;
+    }
+}
 
 /* Full-screen session safe-area handling for Android and HarmonyOS browsers. */
 html body[data-study-page="session"] .study-immersive-shell{
