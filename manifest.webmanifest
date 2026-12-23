@@ -1,0 +1,34 @@
+{
+  "id": "./",
+  "name": "LEXIQUE｜法语词汇学习",
+  "short_name": "LEXIQUE",
+  "description": "法语词汇学习、复习与阅读训练",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#f7f6ef",
+  "theme_color": "#245b48",
+  "categories": ["education", "productivity"],
+  "icons": [
+    {
+      "src": "./assets/pwa-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/mascot-default.webp",
+      "sizes": "any",
+      "type": "image/webp",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    { "name": "开始学习", "short_name": "学习", "url": "./study.html", "icons": [{ "src": "./assets/pwa-icon.svg", "sizes": "any", "type": "image/svg+xml" }] },
+    { "name": "我的词库", "short_name": "词库", "url": "./library.html", "icons": [{ "src": "./assets/pwa-icon.svg", "sizes": "any", "type": "image/svg+xml" }] }
+  ]
+}
