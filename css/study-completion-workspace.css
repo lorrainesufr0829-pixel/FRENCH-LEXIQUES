@@ -138,3 +138,67 @@ body[data-study-page="session"] #study-complete #study-again-btn {
     scroll-behavior: auto;
   }
 }
+
+
+/* 2026-12-23 — Let the completion state use the full available viewport. */
+body[data-study-page="session"]:has(#study-complete:not([hidden])) .study-immersive-shell {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: calc(100% - 48px);
+  max-width: none;
+  min-height: 100vh;
+  min-height: 100svh;
+  margin-inline: auto;
+  padding: 10px 0 20px;
+}
+
+body[data-study-page="session"]:has(#study-complete:not([hidden])) .immersive-topbar {
+  flex: 0 0 auto;
+  width: 100%;
+  margin-bottom: 12px;
+}
+
+body[data-study-page="session"] #study-complete.study-complete:not([hidden]) {
+  flex: 1 0 auto;
+  align-content: space-evenly;
+  width: 100%;
+  min-height: 0;
+  padding: clamp(24px, 4vh, 56px) 0;
+}
+
+body[data-study-page="session"] #study-complete .study-result-grid {
+  width: 100%;
+  max-width: none;
+  gap: clamp(14px, 2vw, 28px);
+  margin: clamp(12px, 2vh, 24px) 0;
+}
+
+body[data-study-page="session"] #study-complete .study-result-grid > div {
+  min-height: clamp(160px, 23vh, 280px);
+}
+
+@media (max-width: 640px) {
+  body[data-study-page="session"]:has(#study-complete:not([hidden])) .study-immersive-shell {
+    width: calc(100% - 24px);
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: 10px 0 18px;
+  }
+
+  body[data-study-page="session"] #study-complete.study-complete:not([hidden]) {
+    flex: 1 0 auto;
+    min-height: 0;
+    padding: 20px 0 24px;
+    align-content: space-evenly;
+  }
+
+  body[data-study-page="session"] #study-complete .study-result-grid {
+    width: 100%;
+    gap: 10px;
+  }
+
+  body[data-study-page="session"] #study-complete .study-result-grid > div {
+    min-height: 76px;
+  }
+}
