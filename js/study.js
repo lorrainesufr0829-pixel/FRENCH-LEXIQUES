@@ -8,6 +8,8 @@
     if (!setup && !isSessionPage) return;
 
     const categorySelect = $("study-category");
+    const topicSelect = $("study-topic");
+    const topicField = $("study-topic-field");
     const countSelect = $("study-count");
     const modeSelect = $("study-mode");
     const focusSelect = $("study-focus");
@@ -49,6 +51,40 @@
             console.warn("Collection title lookup failed:", error);
         }
     }
+
+    async function loadExamCollectionTopics() {
+        if (!sessionConfig?.collectionId) return [];
+        const { data, error } = await supabaseClient
+            .from("exam_collection_words")
+            .select("topic")
+            .eq("collection_id", sessionConfig.collectionId)
+            .not("topic", "is", null)
+            .order("topic", { ascending: true });
+        if (error) throw error;
+        return [...new Set((data || [])
+            .map(item => String(item.topic || "").trim())
+            .filter(Boolean))].sort((a, b) => a.localeCompare(b));
+    }
+
+    function populateExamCollectionTopics(topics) {
+        if (!topicSelect || !topicField) return;
+        topicField.hidden = !sessionConfig?.collectionId;
+        topicSelect.replaceChildren();
+        const allOption = document.createElement("option");
+        allOption.value = "all";
+        allOption.textContent = "全部分类";
+        topicSelect.appendChild(allOption);
+        (topics || []).forEach(topic => {
+            const option = document.createElement("option");
+            option.value = topic;
+            option.textContent = topic;
+            topicSelect.appendChild(option);
+        });
+        const selected = sessionConfig?.topic || "all";
+        topicSelect.value = [...topicSelect.options].some(option => option.value === selected)
+            ? selected
+            : "all";
+    }
     const session = $("study-session");
     const complete = $("study-complete");
     const ratingPanel = $("study-rating");
@@ -69,6 +105,8 @@
     // A slow review write must never lock the next listening question.
     let ratingLocked = false;
     let reviewSaveQueue = Promise.resolve();
+    let reviewSaveFailed = false;
+    let sessionFinishing = false;
     let answerLocked = false;
     let scheduleReady = false;
     let preparedCollectionSession = null;
@@ -99,8 +137,18 @@
     }
     function isDue(word) {
         const state = getSchedule(word);
-        if (!state) return true;
-        return new Date(state.due_at).getTime() <= Date.now();
+        if (state) {
+            const dueAt = new Date(state.due_at).getTime();
+            return Number.isFinite(dueAt) && dueAt <= Date.now();
+        }
+        // Legacy reviewed words become due on the following local day.
+        // Never-studied words must remain new, not enter the review queue.
+        if (!word?.last_reviewed_date) return false;
+        const now = new Date();
+        const today = now.getFullYear() + "-" +
+            String(now.getMonth() + 1).padStart(2, "0") + "-" +
+            String(now.getDate()).padStart(2, "0");
+        return String(word.last_reviewed_date).slice(0, 10) < today;
     }
     function isNew(word) {
         return !getSchedule(word) && !word.last_reviewed_date;
@@ -129,8 +177,8 @@
                 ...item,
                 meaning: [item.meaning_zh, item.meaning_en].filter(Boolean).join(" / ") || item.meaning_fr || item.word,
                 level: sessionConfig.collectionLevel || "",
-                category: sessionConfig.collectionTitle || "Exam Collection",
-                category_names: [sessionConfig.collectionTitle || "Exam Collection"]
+                category: item.topic || sessionConfig.collectionTitle || "Exam Collection",
+                category_names: [item.topic || sessionConfig.collectionTitle || "Exam Collection"]
             })));
             if (page.length < pageSize) return allWords;
         }
@@ -141,8 +189,8 @@
             ...item,
             meaning: item.meaning || [item.meaning_zh, item.meaning_en].filter(Boolean).join(" / ") || item.meaning_fr || item.word,
             level: sessionConfig.collectionLevel || "",
-            category: sessionConfig.collectionTitle || "Exam Collection",
-            category_names: [sessionConfig.collectionTitle || "Exam Collection"]
+            category: item.topic || sessionConfig.collectionTitle || "Exam Collection",
+            category_names: [item.topic || sessionConfig.collectionTitle || "Exam Collection"]
         };
     }
 
@@ -150,10 +198,12 @@
         const requestedGroupSize = [10,  20].includes(Number(sessionConfig.count))
             ? Number(sessionConfig.count)
             : null;
-        const { data, error } = await supabaseClient.rpc("get_exam_collection_training_queue", {
+        const { data, error } = await supabaseClient.rpc("get_exam_collection_scoped_training_queue", {
             p_collection_id: sessionConfig.collectionId,
             p_requested_group_size: requestedGroupSize,
-            p_include_choice_pool: ["choice", "listening"].includes(getMode())
+            p_include_choice_pool: ["choice", "listening"].includes(getMode()),
+            p_focus: ["due", "new", "weak"].includes(sessionConfig.focus) ? sessionConfig.focus : "all",
+            p_topic: sessionConfig.topic && sessionConfig.topic !== "all" ? sessionConfig.topic : null
         });
 
         if (!error) {
@@ -184,7 +234,7 @@
         // Keep compatibility during rollout: if the database migration has not
         // been applied yet, retain the previous complete-book loading path.
         const missingRpc = error.code === "PGRST202" || error.code === "42883"
-            || /get_exam_collection_training_queue.*(not found|schema cache)|function .* does not exist/i.test(error.message || "");
+            || /get_exam_collection_(?:scoped_)?training_queue.*(not found|schema cache)|function .* does not exist/i.test(error.message || "");
         if (!missingRpc) throw error;
         console.warn("Fast exam collection queue RPC is not available yet; using the compatibility loader.", error);
         const [words, reviews] = await Promise.all([
@@ -206,6 +256,12 @@
             // page, instead of fetching the same schedule before and after navigation.
             const collectionMode = Boolean(sessionConfig?.collectionId);
             const titlePromise = resolveCollectionTitle();
+            const topicsPromise = collectionMode && !isSessionPage
+                ? loadExamCollectionTopics().catch(error => {
+                    console.warn("Exam collection categories could not be loaded:", error);
+                    return [];
+                })
+                : Promise.resolve([]);
             const collectionDataPromise = collectionMode && isSessionPage
                 ? loadExamCollectionTrainingData()
                 : null;
@@ -221,10 +277,11 @@
                     : getStudyReviewStates().then(data => ({ data })).catch(error => ({ error })))
                 : Promise.resolve(null);
 
-            const [loadedVocabulary, reviewResult] = await Promise.all([
+            const [loadedVocabulary, reviewResult, , collectionTopics] = await Promise.all([
                 vocabularyPromise,
                 reviewPromise,
-                titlePromise
+                titlePromise,
+                topicsPromise
             ]);
 
             vocabulary = (loadedVocabulary || []).filter(word =>
@@ -255,25 +312,37 @@
                 populateCategories();
                 if (sessionConfig?.collectionId) {
                     renderCollectionTitle();
+                    populateExamCollectionTopics(collectionTopics);
                 } else {
                     categorySelect.disabled = false;
                     if (sessionConfig?.category) categorySelect.value = sessionConfig.category;
+                    if (topicField) topicField.hidden = true;
                 }
                 if (sessionConfig?.focus) focusSelect.value = sessionConfig.focus;
                 if (sessionConfig?.count) countSelect.value = sessionConfig.count;
             }
             if (loadMessage && isSessionPage && scheduleReady) {
+                const selectedCategory = sessionConfig?.category || "all";
+                const selectedTopic = sessionConfig?.topic || "all";
+                const scopedVocabulary = collectionMode
+                    ? vocabulary.filter(word => selectedTopic === "all"
+                        || String(word.topic || "").toLowerCase() === selectedTopic.toLowerCase())
+                    : vocabulary.filter(word => selectedCategory === "all"
+                        || wordCategories(word).some(name => name.toLowerCase() === selectedCategory.toLowerCase()));
+                const reviewLabel = sessionConfig?.focus === "weak" ? "weak words" : "due for review";
                 const due = collectionMode && preparedCollectionSession
                     ? preparedCollectionSession.due
-                    : vocabulary.filter(isDue).length;
+                    : (sessionConfig?.focus === "weak"
+                        ? scopedVocabulary.filter(isWeak).length
+                        : scopedVocabulary.filter(isDue).length);
                 const fresh = collectionMode && preparedCollectionSession
                     ? preparedCollectionSession.fresh
-                    : vocabulary.filter(isNew).length;
+                    : scopedVocabulary.filter(isNew).length;
                 loadMessage.textContent = collectionMode
                     ? (preparedCollectionSession && !preparedCollectionSession.queue.length
-                        ? "本词书目前没有到期复习词汇或待学新词。请按计划稍后回来复习。"
-                        : due + " due for review · " + fresh + " new in the current Group")
-                    : vocabulary.length + " words available · " + due + " due for review";
+                        ? "当前词书/分类范围内没有符合所选学习范围的词汇。"
+                        : due + " " + reviewLabel + " · " + fresh + " new in the current Group")
+                    : scopedVocabulary.length + " words in selected scope · " + due + " " + reviewLabel;
             } else if (loadMessage && !loadMessage.textContent.startsWith("Vocabulary loaded")) {
                 loadMessage.textContent = collectionMode && !isSessionPage
                     ? "词书已就绪，可以开始训练。"
@@ -311,6 +380,7 @@
                 mode: modeSelect.value,
                 focus: focusSelect.value,
                 category: categorySelect.value,
+                topic: topicSelect?.value || "all",
                 count: countSelect.value
             };
             sessionStorage.setItem("lexique_study_session", JSON.stringify(sessionConfig));
@@ -331,7 +401,10 @@
         }
         const category = sessionConfig.category || "all";
         const focus = sessionConfig.focus || "all";
-        let filtered = collectionMode ? [...vocabulary] : vocabulary.filter(word => category === "all" || wordCategories(word).some(name => name.toLowerCase() === category.toLowerCase()));
+        let filtered = collectionMode
+            ? vocabulary.filter(word => !sessionConfig.topic || sessionConfig.topic === "all"
+                || String(word.topic || "").toLowerCase() === String(sessionConfig.topic).toLowerCase())
+            : vocabulary.filter(word => category === "all" || wordCategories(word).some(name => name.toLowerCase() === category.toLowerCase()));
         if (!collectionMode && focus === "due") filtered = filtered.filter(isDue);
         if (!collectionMode && focus === "new") filtered = filtered.filter(isNew);
         if (!collectionMode && focus === "weak") filtered = filtered.filter(isWeak);
@@ -380,9 +453,12 @@
             }
         } else if (collectionMode) {
             // Compatibility path used only until the additive queue RPC migration is applied.
-            const dueWords = filtered.filter(word => !isNew(word) && isDue(word))
+            const dueWords = focus === "new" ? [] : filtered
+                .filter(word => focus === "weak" ? isWeak(word) : !isNew(word) && isDue(word))
                 .sort((a, b) => new Date(getSchedule(a)?.due_at || 0) - new Date(getSchedule(b)?.due_at || 0));
-            const orderedBookWords = [...filtered].sort((a, b) =>
+            // Keep Group numbering anchored to the complete book even when
+            // the learner narrows the active queue to one topic.
+            const orderedBookWords = [...vocabulary].sort((a, b) =>
                 Number(a.sort_order || 0) - Number(b.sort_order || 0) || String(a.word).localeCompare(String(b.word))
             );
             let dailyNewLimit = 20;
@@ -426,9 +502,12 @@
 
                 const groupStart = groupNumber > 0 ? (groupNumber - 1) * dailyNewLimit : 0;
                 // Resume the remaining unseen words in the current Group.
-                newWords = groupNumber > 0
-                    ? orderedBookWords.slice(groupStart, groupStart + dailyNewLimit).filter(isNew)
-                    : [];
+                newWords = focus === "due" || focus === "weak"
+                    ? []
+                    : (groupNumber > 0
+                        ? orderedBookWords.slice(groupStart, groupStart + dailyNewLimit)
+                            .filter(word => filtered.some(item => item.id === word.id) && isNew(word))
+                        : []);
             } catch (error) {
                 console.error("Load authoritative vocabulary book Group failed:", error);
                 if (loadMessage) {
@@ -437,7 +516,11 @@
                 }
                 return;
             }
-            const selected = [...dueWords, ...newWords];
+            const selected = focus === "due" || focus === "weak"
+                ? dueWords
+                : focus === "new"
+                    ? newWords
+                    : [...dueWords, ...newWords];
             if (!selected.length) {
                 if (loadMessage) {
                     loadMessage.hidden = false;
@@ -456,10 +539,15 @@
         answerCount = 0;
         correctCount = 0;
         sessionRatings = { again: 0, hard: 0, good: 0, easy: 0 };
+        reviewSaveQueue = Promise.resolve();
+        reviewSaveFailed = false;
+        sessionFinishing = false;
         startedAt = Date.now();
 
         $("session-category-label").textContent = collectionMode
-            ? String(sessionConfig.collectionTitle || "EXAM COLLECTION").toUpperCase()
+            ? [sessionConfig.collectionTitle || "EXAM COLLECTION",
+                sessionConfig.topic && sessionConfig.topic !== "all" ? sessionConfig.topic : ""]
+                .filter(Boolean).join(" · ").toUpperCase()
             : (category === "all" ? "ALL VOCABULARY" : category.toUpperCase());
         const modeNames = { flashcards: "Flashcards", choice: "Multiple choice", recall: "Active recall", listening: "Listening" };
         $("session-mode-title").textContent = (modeNames[getMode()] || "Vocabulary practice") +
@@ -931,12 +1019,8 @@
         completedCount++;
         currentWord = null;
 
-        // Release the interaction lock before rendering. Review persistence is
-        // serialized separately so slow Supabase writes cannot block the next
-        // question or its difficulty rating.
-        ratingLocked = false;
-        renderCard();
-
+        // Serialize persistence before rendering. The next question remains
+        // immediate, while finish/exit can await the complete write chain.
         reviewSaveQueue = reviewSaveQueue.then(async () => {
             if (sessionConfig?.collectionId) {
                 if (scheduleReady) {
@@ -964,32 +1048,47 @@
                 : error.message === "BOOK_REVIEW_TABLE_MISSING"
                     ? "词书复习记录暂时无法保存，请检查网络连接后重试。"
                     : "Could not save this review. Check your connection and try again.";
+            reviewSaveFailed = true;
             if (loadMessage) {
                 loadMessage.hidden = false;
                 loadMessage.textContent = message;
             }
         });
+        ratingLocked = false;
+        renderCard();
     }
 
-    function finishSession() {
+    async function finishSession() {
+        if (sessionFinishing) return;
+        sessionFinishing = true;
         session.hidden = true;
+        complete.hidden = true;
+        if (loadMessage) {
+            loadMessage.hidden = false;
+            loadMessage.textContent = "正在保存本次复习记录…";
+        }
+        await reviewSaveQueue;
         complete.hidden = false;
+        if (loadMessage) loadMessage.hidden = true;
         const total = Object.values(sessionRatings).reduce((sum, value) => sum + value, 0);
         const accuracy = answerCount ? Math.round(correctCount / answerCount * 100) : null;
         const elapsed = Math.max(1, Math.round((Date.now() - startedAt) / 60000));
         $("study-complete-summary").textContent =
             "Ratings: " + ratings.map(key => ratingLabels[key] + " " + sessionRatings[key]).join(" · ") +
-            (sessionConfig?.collectionId
-                ? ". 词书复习计划已独立保存，个人词库不受影响。"
-                : (scheduleReady ? ". Your next reviews have been scheduled." : ". Run the database migration to save review schedules."));
+            (reviewSaveFailed
+                ? ". 部分复习记录保存失败，请检查网络连接后重新训练相关词汇。"
+                : (sessionConfig?.collectionId
+                    ? ". 词书复习计划已独立保存，个人词库不受影响。"
+                    : (scheduleReady ? ". Your next reviews have been scheduled." : ". Run the database migration to save review schedules.")));
         $("study-result-accuracy").textContent = accuracy === null ? "—" : accuracy + "%";
         $("study-result-reviewed").textContent = total;
         $("study-result-time").textContent = elapsed + "m";
         $("study-progress-fill").style.width = "100%";
     }
 
-    function exitSession() {
+    async function exitSession() {
         stopListeningAudio();
+        await reviewSaveQueue;
         session.hidden = true;
         complete.hidden = true;
         window.location.href = sessionConfig?.collectionId ? "library.html?tab=books" : "study.html";
