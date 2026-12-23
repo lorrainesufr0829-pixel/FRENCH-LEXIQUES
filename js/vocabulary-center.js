@@ -36,7 +36,7 @@
     const pageSize = 1000;
     const rows = [];
     for (let offset = 0; ; offset += pageSize) {
-      let query = db.from(table).select(columns).eq("collection_id", collectionId);
+      let query = db.from(table).select(columns).eq("collection_id", collectionId).order("id", { ascending: true });
       if (userId) query = query.eq("user_id", userId);
       const { data, error } = await query.range(offset, offset + pageSize - 1);
       if (error) throw error;
