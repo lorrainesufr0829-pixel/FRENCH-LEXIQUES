@@ -1735,6 +1735,60 @@
     "Previous":"Précédent","Next":"Suivant","MANAGE MODE":"MODE GESTION","EDIT MODE":"MODE MODIFICATION","CREATE MODE":"MODE CRÉATION"
   });
 
+
+  // Release-note editorial guidance and publication workflow labels.
+  Object.assign(dictionaries.en, {
+    "正在加载……":"Loading…","MAJOR":"MAJOR","MINOR":"MINOR","PATCH":"PATCH",
+    "重大架构或不兼容变更，例如 1.2.3 → 2.0.0。":"Major architectural or incompatible changes, e.g. 1.2.3 → 2.0.0.",
+    "新增用户可感知功能，例如 0.9.0 → 0.10.0。":"New user-facing features, e.g. 0.9.0 → 0.10.0.",
+    "问题修复或细节优化，例如 0.9.0 → 0.9.1。":"Bug fixes or minor improvements, e.g. 0.9.0 → 0.9.1.",
+    "LEXIQUE 当前建议从 0.9.0 Beta 起步；不必为每次 Git 提交单独增加版本号。一个正式版本可以包含多个提交。":"LEXIQUE currently recommends starting at 0.9.0 Beta. A new version is not required for every Git commit; one release may include multiple commits.",
+    "标题写用户能理解的变化，不写文件名或技术操作。":"Write titles about changes users can understand, not file names or technical operations.",
+    "摘要用一至两句话说明变化及其用户价值。":"Summarize the change and its value to users in one or two sentences.",
+    "详情每行写一项，采用“做了什么 + 影响模块 + 用户收益”。":"Write one detail per line using “what changed + affected area + user benefit”.",
+    "不得夸大未完成或未经测试的功能，不得公开密钥、用户信息或内部配置。":"Do not exaggerate unfinished or untested features, or disclose keys, user information or internal configuration.",
+    "纯文档、注释或内部维护变更通常不需要公开发布。":"Documentation-only, comment-only or internal maintenance changes usually do not need a public release.",
+    "发布日期会在正式发布时自动记录。":"The publication date is recorded automatically when a release is published.",
+    "新增功能":"New feature","功能优化":"Improvement","问题修复":"Bug fix","安全更新":"Security update","维护更新":"Maintenance update",
+    "草稿创建：":"Draft created: ","变更":"Change","确认永久删除「":"Permanently delete “","」吗？删除后无法恢复，也不会再出现在审核或公开更新日志中。":"”? This cannot be undone and the entry will no longer appear in review or public release notes.",
+    "确认发布 ":"Confirm publication of ","？发布后所有用户都能在设置页面查看。":"? All users will be able to view it in Settings after publication.",
+    "确认撤回这条更新日志？":"Confirm withdrawal of this release note?","正在删除……":"Deleting…",
+    "Collection unpublished.":"Collection unpublished.","Collection published.":"Collection published.",
+    "Permanently delete":"Permanently delete","? This cannot be undone. Books with learners, review history, or a newer version cannot be deleted. You can still unpublish those books.":"? This cannot be undone. Books with learners, review history or a newer version cannot be deleted. You can still unpublish those books."
+  });
+  Object.assign(dictionaries.zh, {
+    "Loading…":"正在加载……","Major architectural or incompatible changes, e.g. 1.2.3 → 2.0.0.":"重大架构或不兼容变更，例如 1.2.3 → 2.0.0。",
+    "New user-facing features, e.g. 0.9.0 → 0.10.0.":"新增用户可感知功能，例如 0.9.0 → 0.10.0。",
+    "Bug fixes or minor improvements, e.g. 0.9.0 → 0.9.1.":"问题修复或细节优化，例如 0.9.0 → 0.9.1。",
+    "LEXIQUE currently recommends starting at 0.9.0 Beta. A new version is not required for every Git commit; one release may include multiple commits.":"LEXIQUE 当前建议从 0.9.0 Beta 起步；不必为每次 Git 提交单独增加版本号。一个正式版本可以包含多个提交。",
+    "Write titles about changes users can understand, not file names or technical operations.":"标题写用户能理解的变化，不写文件名或技术操作。",
+    "Summarize the change and its value to users in one or two sentences.":"摘要用一至两句话说明变化及其用户价值。",
+    "Write one detail per line using “what changed + affected area + user benefit”.":"详情每行写一项，采用“做了什么 + 影响模块 + 用户收益”。",
+    "Do not exaggerate unfinished or untested features, or disclose keys, user information or internal configuration.":"不得夸大未完成或未经测试的功能，不得公开密钥、用户信息或内部配置。",
+    "Documentation-only, comment-only or internal maintenance changes usually do not need a public release.":"纯文档、注释或内部维护变更通常不需要公开发布。",
+    "The publication date is recorded automatically when a release is published.":"发布日期会在正式发布时自动记录。",
+    "New feature":"新增功能","Improvement":"功能优化","Bug fix":"问题修复","Security update":"安全更新","Maintenance update":"维护更新",
+    "Draft created: ":"草稿创建：","Change":"变更","Confirm publication of ":"确认发布 ","? All users will be able to view it in Settings after publication.":"？发布后所有用户都能在设置页面查看。",
+    "Confirm withdrawal of this release note?":"确认撤回这条更新日志？","Collection unpublished.":"词书已下架。","Collection published.":"词书已发布。"
+  });
+  Object.assign(dictionaries.fr, {
+    "正在加载……":"Chargement…","MAJOR":"MAJEUR","MINOR":"MINEUR","PATCH":"CORRECTIF",
+    "重大架构或不兼容变更，例如 1.2.3 → 2.0.0。":"Changements architecturaux majeurs ou incompatibles, par ex. 1.2.3 → 2.0.0.",
+    "新增用户可感知功能，例如 0.9.0 → 0.10.0。":"Nouvelles fonctionnalités visibles par les utilisateurs, par ex. 0.9.0 → 0.10.0.",
+    "问题修复或细节优化，例如 0.9.0 → 0.9.1。":"Corrections de bugs ou améliorations mineures, par ex. 0.9.0 → 0.9.1.",
+    "LEXIQUE 当前建议从 0.9.0 Beta 起步；不必为每次 Git 提交单独增加版本号。一个正式版本可以包含多个提交。":"LEXIQUE recommande actuellement de commencer par la version bêta 0.9.0. Il n’est pas nécessaire de créer une version pour chaque commit Git ; une version officielle peut regrouper plusieurs commits.",
+    "标题写用户能理解的变化，不写文件名或技术操作。":"Le titre doit présenter un changement compréhensible pour les utilisateurs, et non un nom de fichier ou une opération technique.",
+    "摘要用一至两句话说明变化及其用户价值。":"Résumez le changement et son intérêt pour les utilisateurs en une ou deux phrases.",
+    "详情每行写一项，采用“做了什么 + 影响模块 + 用户收益”。":"Indiquez un élément par ligne selon le modèle « changement + module concerné + bénéfice utilisateur ».",
+    "不得夸大未完成或未经测试的功能，不得公开密钥、用户信息或内部配置。":"N’exagérez pas les fonctionnalités inachevées ou non testées et ne divulguez aucune clé, donnée utilisateur ou configuration interne.",
+    "纯文档、注释或内部维护变更通常不需要公开发布。":"Les changements limités à la documentation, aux commentaires ou à la maintenance interne ne nécessitent généralement pas de publication publique.",
+    "发布日期会在正式发布时自动记录。":"La date de publication est enregistrée automatiquement lors de la publication.",
+    "新增功能":"Nouvelle fonctionnalité","功能优化":"Amélioration","问题修复":"Correction de bug","安全更新":"Mise à jour de sécurité","维护更新":"Maintenance",
+    "草稿创建：":"Brouillon créé : ","变更":"Modification","确认永久删除「":"Supprimer définitivement « ","」吗？删除后无法恢复，也不会再出现在审核或公开更新日志中。":" » ? Cette action est irréversible et l’entrée n’apparaîtra plus dans les validations ni dans les notes publiques.",
+    "确认发布 ":"Confirmer la publication de ","？发布后所有用户都能在设置页面查看。":" ? Tous les utilisateurs pourront consulter cette note dans les paramètres après publication.",
+    "确认撤回这条更新日志？":"Confirmer le retrait de cette note de version ?","Collection unpublished.":"Recueil dépublié.","Collection published.":"Recueil publié."
+  });
+
   const current = () => localStorage.getItem(storageKey) || "en";
   const originalText = new WeakMap();
   const originalAttributes = new WeakMap();
