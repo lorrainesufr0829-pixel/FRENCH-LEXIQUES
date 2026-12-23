@@ -490,81 +490,63 @@ body[data-theme="dark"] .library-sidebar h2{color:#d9e9dc}body[data-theme="dark"
     max-width: none;
   }
 }/* =========================================================
-   LEXIQUE GLOBAL TYPOGRAPHY — readability pass (desktop + mobile)
-   Keep all functional layouts intact; improve legibility at every breakpoint.
+   LEXIQUE — Global typography tokens
+   Single source of truth for the shared application shell.
+   Page-specific display typography may remain expressive.
    ========================================================= */
 :root{
-  --lx-type-body:clamp(16px,1.05vw,17px);
-  --lx-type-small:15px;
+  --lx-font-ui:Inter,"Noto Sans SC","Microsoft YaHei","Segoe UI",Arial,sans-serif;
+  --lx-font-fr:"EB Garamond","Cormorant Garamond",Georgia,serif;
+  --lx-font-zh:"Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif;
+  --lx-type-h1:32px;
+  --lx-type-h2:25px;
+  --lx-type-h3:21px;
+  --lx-type-body:17px;
+  --lx-type-word:27px;
+  --lx-type-meaning:17px;
   --lx-type-label:15px;
+  --lx-type-small:15px;
   --lx-type-nav:15px;
+  --lx-type-control:16px;
   --lx-type-line:1.7;
-}html{font-size:16px;-webkit-text-size-adjust:100%;text-size-adjust:100%}body{font-size:var(--lx-type-body);line-height:var(--lx-type-line)}p,
-li,
-dd,
-dt,
-blockquote{font-size:inherit;line-height:1.75}label,
-legend,
-summary{font-size:var(--lx-type-label)}small,
-.small,
-.helper-text,
-.form-hint,
-.muted-text,
-.eyebrow,
-.daily-content-source,
-.daily-content-eyebrow{font-size:var(--lx-type-small)}button,
-.primary-button,
-.secondary-button,
-.study-primary-button,
-.settings-tab{font-size:var(--lx-type-nav)}input,
-select,
-textarea{font-size:16px;line-height:1.5}input::placeholder,
-textarea::placeholder{font-size:15px}h1{font-size:clamp(30px,3vw,38px);line-height:1.2}h2{font-size:clamp(24px,2.4vw,30px);line-height:1.25}h3{font-size:clamp(20px,1.8vw,24px);line-height:1.3}h4{font-size:18px;line-height:1.35}.progress-item span{font-size:13px;letter-spacing:.04em}.progress-item strong{font-size:clamp(21px,2vw,26px)}.featured-word .word-card p{font-size:16px;line-height:1.75}.featured-word .word-card p:last-child{font-size:13px}.daily-content-heading>p:last-child{font-size:16px;line-height:1.7}.daily-content-source,
-.daily-content-eyebrow{font-size:13px;letter-spacing:.12em}.daily-content-entry .daily-content-status{font-size:14px}.study-eyebrow,
-.study-card-hint,
-.study-heading .study-eyebrow{font-size:13px;letter-spacing:.1em}.study-heading>p:not(.study-eyebrow){font-size:16px;line-height:1.7}.study-heading-meta,
-.study-setup-kicker,
-.study-setup-tag{font-size:13px}.study-setup-copy p,
-.study-field label,
-.study-setup-controls label{font-size:15px;line-height:1.65}.study-message,
-.study-text-button,
-#study-progress-label{font-size:15px}.library-sidebar li button,
-.word-tag span,
-.word-meta span{font-size:14px}.word-info p,
-.library-header span{font-size:16px;line-height:1.65}.settings-tab,
-.setting-item label,
-.setting-checkbox label{font-size:15px}
-@media(max-width:900px){:root{--lx-type-body:16px;--lx-type-small:14px;--lx-type-label:15px;--lx-type-nav:15px}.progress-item span{font-size:13px}.settings-page .settings-tab{font-size:14px}
 }
-@media(max-width:640px){body{font-size:16px;line-height:1.72}p,
-li,
-dd,
-dt,
-blockquote{line-height:1.75}h1{font-size:clamp(27px,7vw,32px)}h2{font-size:clamp(22px,5.6vw,26px)}h3{font-size:19px}h4{font-size:17px}small,
-.small,
-.helper-text,
-.form-hint,
-.muted-text{font-size:14px}button,
-.primary-button,
-.secondary-button,
-.study-primary-button{font-size:16px;min-height:46px}input,
-select,
-textarea{font-size:16px;min-height:46px}input::placeholder,
-textarea::placeholder{font-size:14px}.progress-item span{font-size:13px}.progress-item strong{font-size:21px}.daily-content-heading>p:last-child,
-.featured-word .word-card p{font-size:15px}.featured-word .word-card p:last-child{font-size:12px}.daily-content-source,
-.daily-content-eyebrow{font-size:12px}.daily-content-entry .daily-content-status{font-size:14px}.study-field label,
-.study-setup-controls label,
-.study-setup-copy p{font-size:15px}.study-message,
-.study-text-button,
-#study-progress-label{font-size:14px}.library-sidebar li button,
-.word-tag span,
-.word-meta span{font-size:14px}.word-info p,
-.library-header span{font-size:15px}.settings-tab,
-.setting-item label,
-.setting-checkbox label{font-size:15px}
+html{
+  font-size:16px;
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
 }
-@media(max-width:380px){.settings-page .settings-tab{font-size:14px}
-}/* Chinese typography: restore comfortable spacing in page headings and descriptions. */
+body{
+  font-family:var(--lx-font-ui);
+  font-size:var(--lx-type-body);
+  line-height:var(--lx-type-line);
+}
+body[data-interface-language="fr"]{font-family:var(--lx-font-fr)}
+body[data-interface-language="zh"]{font-family:var(--lx-font-zh)}
+body :is(p,li,dd,dt,blockquote){font-size:var(--lx-type-body);line-height:1.75}
+body :is(label,legend,summary){font-size:var(--lx-type-label);line-height:1.5}
+body :is(small,.small,.helper-text,.form-hint,.muted-text,.eyebrow,.daily-content-source,.daily-content-eyebrow){font-size:var(--lx-type-small);line-height:1.5}
+body :is(button,.primary-button,.secondary-button,.study-primary-button,.study-reveal-button,.settings-tab){font-size:var(--lx-type-control);line-height:1.4}
+body :is(input,select,textarea){font-family:inherit;font-size:17px;line-height:1.5}
+body :is(input,select,textarea)::placeholder{font-size:15px}
+body h1{font-size:var(--lx-type-h1);line-height:1.2}
+body h2{font-size:var(--lx-type-h2);line-height:1.3}
+body h3{font-size:var(--lx-type-h3);line-height:1.35}
+body h4{font-size:19px;line-height:1.4}
+body :is(.study-card-front h1,.flashcard-question h1,.mode-target-word,.study-word,.word-display,#study-word){font-family:var(--lx-font-fr);font-size:var(--lx-type-word);line-height:1.25}
+body :is(.study-meaning,#study-meaning,.word-meaning,[data-content-language="zh"]){font-family:var(--lx-font-zh);font-size:var(--lx-type-meaning);line-height:1.7}
+body :is(.progress-item span,.word-tag span,.word-meta span,.status-badge,.format-list div,.study-eyebrow,.study-card-hint,.study-message,.study-setup-kicker,.study-setup-tag,.study-heading-meta,.daily-content-entry .daily-content-status){font-size:14px;line-height:1.5}
+body :is(.progress-item strong){font-size:clamp(21px,2vw,26px)}
+@media(max-width:900px){
+  :root{--lx-type-body:16px;--lx-type-small:14px;--lx-type-label:15px;--lx-type-nav:15px}
+  body :is(input,select,textarea){font-size:16px}
+}
+@media(max-width:640px){
+  :root{--lx-type-h1:27px;--lx-type-h2:22px;--lx-type-h3:19px;--lx-type-body:16px;--lx-type-word:24px;--lx-type-meaning:16px;--lx-type-small:14px;--lx-type-control:16px}
+  body{font-size:16px;line-height:1.72}
+  body :is(input,select,textarea){font-size:16px;min-height:44px}
+  body :is(button,.primary-button,.secondary-button,.study-primary-button){min-height:44px}
+}
+/* Chinese typography: restore comfortable spacing in page headings and descriptions. */
 html[lang="zh-CN"] .page-title,
 html[lang="zh-CN"] .page-title h1,
 html[lang="zh-CN"] .page-title h2,
