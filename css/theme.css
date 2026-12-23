@@ -2005,9 +2005,9 @@ body[data-theme="dark"] .study-container .study-launch-panel > .study-setup{
     }
 }/* User-selectable language typography */
 :root{
-    --lexique-font-en: Inter, "Segoe UI", Arial, sans-serif;
-    --lexique-font-fr: "EB Garamond", Georgia, serif;
-    --lexique-font-zh: "Noto Sans SC", "Microsoft YaHei", sans-serif;
+    --lexique-font-en: var(--lx-font-ui, Inter, "Segoe UI", Arial, sans-serif);
+    --lexique-font-fr: var(--lx-font-fr, "EB Garamond", Georgia, serif);
+    --lexique-font-zh: var(--lx-font-zh, "Noto Sans SC", "Microsoft YaHei", sans-serif);
     --lexique-font-current: var(--lexique-font-en);
 }body{ font-family: var(--lexique-font-current) !important; }body[data-interface-language="fr"]{ font-family: var(--lexique-font-fr) !important; }body[data-interface-language="zh"]{ font-family: var(--lexique-font-zh) !important; }.word-info h3,
 #study-word,
