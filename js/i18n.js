@@ -1920,6 +1920,71 @@
     "继续训练":"Continuer l’entraînement","加入并开始":"Rejoindre et commencer"
   });
 
+
+  // Study-session feedback, audio states and collection-specific learning status.
+  Object.assign(dictionaries.en, {
+    "词书复习计划暂时无法读取，请检查网络连接后刷新页面。":"The vocabulary-book review schedule is unavailable. Check your connection and refresh the page.",
+    "无法读取这本词书的个人学习进度。请确认已加入个人词书库，并完成数据库迁移。":"Could not load your progress for this book. Confirm that it has been added to your personal library and that the database migration is complete.",
+    "本词书目前没有到期复习词汇或待学新词。请按计划稍后回来复习。":"There are no words due for review or new words to study in this book right now. Return later according to your study schedule.",
+    "Multiple Choice needs at least two vocabulary entries with different saved meanings. Add more words, then try again.":"Multiple Choice needs at least two vocabulary entries with different saved meanings. Add more words, then try again.",
+    "Listening practice needs at least two different French words in your vocabulary. Add more words, then try again.":"Listening practice needs at least two different French words in your vocabulary. Add more words, then try again.",
+    "No words match this selection. Return to Study and try another category or study focus.":"No words match this selection. Return to Study and try another category or study focus.",
+    "There are not enough distinct meanings in your vocabulary for a multiple-choice question yet.":"There are not enough distinct meanings in your vocabulary for a multiple-choice question yet.",
+    "Preparing pronunciation…":"Preparing pronunciation…","Preparing audio…":"Preparing audio…","Playing pronunciation…":"Playing pronunciation…",
+    "Audio is ready. Tap Replay pronunciation to listen.":"Audio is ready. Tap Replay pronunciation to listen.",
+    "Listen again or choose the word you heard.":"Listen again or choose the word you heard.",
+    "The audio file could not be loaded. Please check the Supabase Storage bucket.":"The audio file could not be loaded. Please check the Supabase Storage bucket.",
+    "Audio unavailable":"Audio unavailable","No French audio could be found for this word.":"No French audio could be found for this word.",
+    "Pronunciation is still loading. Please wait until it is ready.":"Pronunciation is still loading. Please wait until it is ready.",
+    "The browser blocked audio playback. Check site sound permissions and try again.":"The browser blocked audio playback. Check site sound permissions and try again.",
+    "The browser could not start audio playback. Check site sound permissions.":"The browser could not start audio playback. Check site sound permissions.",
+    "Enter your French answer first.":"Enter your French answer first.","Correct — well done.":"Correct — well done.","Correct — well heard.":"Correct — well heard.",
+    "Multiple choice":"Multiple choice","Active recall":"Active recall","Listening":"Listening","Vocabulary practice":"Vocabulary practice",
+    "Audio source":"Audio source","Replay pronunciation":"Replay pronunciation","Vocabulary loaded.":"Vocabulary loaded.",
+    "Your session has expired.":"Your session has expired.","This book is not in your personal library.":"This book is not in your personal library."
+  });
+  Object.assign(dictionaries.zh, {
+    "The vocabulary-book review schedule is unavailable. Check your connection and refresh the page.":"词书复习计划暂时无法读取，请检查网络连接后刷新页面。",
+    "Could not load your progress for this book. Confirm that it has been added to your personal library and that the database migration is complete.":"无法读取这本词书的个人学习进度。请确认已加入个人词书库，并完成数据库迁移。",
+    "There are no words due for review or new words to study in this book right now. Return later according to your study schedule.":"本词书目前没有到期复习词汇或待学新词。请按计划稍后回来复习。",
+    "Multiple choice":"选择题","Active recall":"主动回忆","Listening":"听力","Vocabulary practice":"词汇练习",
+    "Audio source":"音频来源","Replay pronunciation":"重播发音","Preparing pronunciation…":"正在准备发音…","Preparing audio…":"正在准备音频…",
+    "Playing pronunciation…":"正在播放发音…","Audio is ready. Tap Replay pronunciation to listen.":"音频已准备就绪，点击“重播发音”即可收听。",
+    "Listen again or choose the word you heard.":"请再次聆听，或选择你听到的单词。",
+    "The audio file could not be loaded. Please check the Supabase Storage bucket.":"无法加载音频文件，请检查 Supabase Storage 存储桶。",
+    "Audio unavailable":"音频不可用","No French audio could be found for this word.":"未找到该单词的法语音频。",
+    "Pronunciation is still loading. Please wait until it is ready.":"发音仍在加载，请稍候。",
+    "The browser blocked audio playback. Check site sound permissions and try again.":"浏览器阻止了音频播放，请检查网站声音权限后重试。",
+    "The browser could not start audio playback. Check site sound permissions.":"浏览器无法启动音频播放，请检查网站声音权限。",
+    "Enter your French answer first.":"请先输入法语答案。","Correct — well done.":"回答正确，做得好！","Correct — well heard.":"听力正确，做得好！",
+    "No words match this selection. Return to Study and try another category or study focus.":"没有符合当前选择的单词。请返回学习页面，尝试其他分类或学习重点。",
+    "There are not enough distinct meanings in your vocabulary for a multiple-choice question yet.":"你的词库中不同释义还不足以生成选择题。",
+    "Multiple Choice needs at least two vocabulary entries with different saved meanings. Add more words, then try again.":"选择题模式至少需要两条释义不同的词汇。请添加更多单词后重试。",
+    "Listening practice needs at least two different French words in your vocabulary. Add more words, then try again.":"听力练习至少需要两个不同的法语单词。请添加更多单词后重试。",
+    "Your session has expired.":"你的登录会话已过期。","This book is not in your personal library.":"这本词书不在你的个人词书库中。"
+  });
+  Object.assign(dictionaries.fr, {
+    "词书复习计划暂时无法读取，请检查网络连接后刷新页面。":"Le calendrier de révision du recueil est indisponible. Vérifiez votre connexion et actualisez la page.",
+    "无法读取这本词书的个人学习进度。请确认已加入个人词书库，并完成数据库迁移。":"Impossible de charger votre progression pour ce recueil. Vérifiez qu’il a été ajouté à votre bibliothèque personnelle et que la migration de la base de données est terminée.",
+    "本词书目前没有到期复习词汇或待学新词。请按计划稍后回来复习。":"Aucun mot à réviser ni nouveau mot à étudier dans ce recueil pour le moment. Revenez plus tard selon votre programme.",
+    "Multiple Choice needs at least two vocabulary entries with different saved meanings. Add more words, then try again.":"Le mode QCM nécessite au moins deux entrées de vocabulaire avec des définitions différentes. Ajoutez des mots, puis réessayez.",
+    "Listening practice needs at least two different French words in your vocabulary. Add more words, then try again.":"L’exercice d’écoute nécessite au moins deux mots français différents dans votre vocabulaire. Ajoutez des mots, puis réessayez.",
+    "No words match this selection. Return to Study and try another category or study focus.":"Aucun mot ne correspond à cette sélection. Retournez à l’apprentissage et choisissez une autre catégorie ou un autre objectif.",
+    "There are not enough distinct meanings in your vocabulary for a multiple-choice question yet.":"Votre vocabulaire ne contient pas encore assez de définitions distinctes pour créer une question à choix multiple.",
+    "Preparing pronunciation…":"Préparation de la prononciation…","Preparing audio…":"Préparation de l’audio…","Playing pronunciation…":"Lecture de la prononciation…",
+    "Audio is ready. Tap Replay pronunciation to listen.":"L’audio est prêt. Cliquez sur « Réécouter la prononciation » pour l’écouter.",
+    "Listen again or choose the word you heard.":"Réécoutez ou choisissez le mot que vous avez entendu.",
+    "The audio file could not be loaded. Please check the Supabase Storage bucket.":"Impossible de charger le fichier audio. Vérifiez le stockage Supabase Storage.",
+    "Audio unavailable":"Audio indisponible","No French audio could be found for this word.":"Aucun audio en français n’a été trouvé pour ce mot.",
+    "Pronunciation is still loading. Please wait until it is ready.":"La prononciation est en cours de chargement. Veuillez patienter.",
+    "The browser blocked audio playback. Check site sound permissions and try again.":"Le navigateur a bloqué la lecture audio. Vérifiez les autorisations sonores du site et réessayez.",
+    "The browser could not start audio playback. Check site sound permissions.":"Le navigateur n’a pas pu démarrer la lecture audio. Vérifiez les autorisations sonores du site.",
+    "Enter your French answer first.":"Saisissez d’abord votre réponse en français.","Correct — well done.":"Bonne réponse, bravo !","Correct — well heard.":"Bonne écoute, bravo !",
+    "Multiple choice":"Choix multiple","Active recall":"Rappel actif","Listening":"Écoute","Vocabulary practice":"Entraînement lexical",
+    "Audio source":"Source audio","Replay pronunciation":"Réécouter la prononciation","Your session has expired.":"Votre session a expiré.",
+    "This book is not in your personal library.":"Ce recueil ne figure pas dans votre bibliothèque personnelle."
+  });
+
   const current = () => localStorage.getItem(storageKey) || "en";
   const originalText = new WeakMap();
   const originalAttributes = new WeakMap();
@@ -2173,6 +2238,23 @@
     if ((match = value.match(/^请求失败（(\d+)）$/))) {
       if (language === "en") return `Request failed (${match[1]})`;
       if (language === "fr") return `Échec de la requête (${match[1]})`;
+    }
+
+    if ((match = value.match(/^(\d+) words in this book$/))) {
+      if (language === "zh") return `本词书共 ${match[1]} 个单词`;
+      if (language === "fr") return `${match[1]} mots dans ce recueil`;
+    }
+    if ((match = value.match(/^(\d+) due for review$/))) {
+      if (language === "zh") return `${match[1]} 个待复习`;
+      if (language === "fr") return `${match[1]} à réviser`;
+    }
+    if ((match = value.match(/^(\d+) new$/))) {
+      if (language === "zh") return `${match[1]} 个新词`;
+      if (language === "fr") return `${match[1]} nouveaux mots`;
+    }
+    if ((match = value.match(/^Group (\d+)$/))) {
+      if (language === "zh") return `第 ${match[1]} 组`;
+      if (language === "fr") return `Groupe ${match[1]}`;
     }
     return null;
   }
