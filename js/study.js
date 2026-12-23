@@ -637,13 +637,19 @@
 
     function stopListeningAudio() {
         listeningAudioRequest++;
-        if (listeningAudio) {
-            listeningAudio.pause();
-            listeningAudio.currentTime = 0;
-            listeningAudio = null;
-        }
+        const audio = listeningAudio;
+        // Clear the active reference even if a browser media operation fails.
+        listeningAudio = null;
         listeningAudioWord = "";
         listeningAudioReady = false;
+        if (!audio) return;
+        try {
+            if (typeof audio.pause === "function") audio.pause();
+            if ("currentTime" in audio) audio.currentTime = 0;
+        } catch (error) {
+            // Audio cleanup must never prevent rendering the next question or exiting.
+            console.warn("Listening audio cleanup failed:", error);
+        }
     }
 
     function renderAudioAttribution(data) {
@@ -687,16 +693,37 @@
             if (!urls.length) throw new Error(data?.error || "No human pronunciation recording is available.");
             const media = urls.map(url => { const element = new Audio(); element.preload = "auto"; element.src = url; element.load(); return element; });
             let endedHandler = null;
+            let playbackSequence = 0;
             const controller = {
-                currentTime: 0, error: null, oncanplay: null, onended: null, onerror: null,
+                error: null, oncanplay: null, onended: null, onerror: null,
+                get currentTime() { return media[0]?.currentTime || 0; },
+                set currentTime(value) {
+                    const time = Math.max(0, Number(value) || 0);
+                    media.forEach(element => {
+                        try { element.currentTime = time; } catch (_) { /* Ignore media that is not seekable yet. */ }
+                    });
+                },
                 get readyState() { return media[0]?.readyState || 0; },
                 load() { media.forEach(element => element.load()); },
+                pause() {
+                    playbackSequence++;
+                    media.forEach(element => {
+                        element.pause();
+                        element.onended = null;
+                    });
+                },
                 play() {
+                    const sequence = ++playbackSequence;
                     const playAt = index => {
+                        if (sequence !== playbackSequence) return Promise.resolve();
                         if (index >= media.length) { endedHandler?.(); return Promise.resolve(); }
                         const element = media[index];
                         element.currentTime = 0;
-                        element.onended = () => index + 1 < media.length ? playAt(index + 1) : endedHandler?.();
+                        element.onended = () => {
+                            if (sequence !== playbackSequence) return;
+                            if (index + 1 < media.length) playAt(index + 1);
+                            else endedHandler?.();
+                        };
                         return element.play();
                     };
                     return playAt(0);
