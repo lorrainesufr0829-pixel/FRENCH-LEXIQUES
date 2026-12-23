@@ -144,8 +144,10 @@
             // page, instead of fetching the same schedule before and after navigation.
             const collectionMode = Boolean(sessionConfig?.collectionId);
             const titlePromise = resolveCollectionTitle();
+            // The setup page only needs the selected book's ID and title.
+            // Load the full collection once, on the actual session page.
             const vocabularyPromise = collectionMode
-                ? fetchAllCollectionWords(sessionConfig.collectionId)
+                ? (isSessionPage ? fetchAllCollectionWords(sessionConfig.collectionId) : Promise.resolve([]))
                 : getVocabulary();
             const reviewPromise = isSessionPage
                 ? (collectionMode
@@ -203,13 +205,18 @@
                     ? vocabulary.length + " words in this book · " + due + " due for review · " + fresh + " new"
                     : vocabulary.length + " words available · " + due + " due for review";
             } else if (loadMessage && !loadMessage.textContent.startsWith("Vocabulary loaded")) {
-                loadMessage.textContent = vocabulary.length + " words available";
+                loadMessage.textContent = collectionMode && !isSessionPage
+                    ? "词书已就绪，可以开始训练。"
+                    : vocabulary.length + " words available";
             }
         } catch (error) {
             console.error("Study vocabulary loading failed:", error);
             if (loadMessage) loadMessage.textContent = "Unable to load vocabulary. Please refresh and try again.";
         } finally {
-            if (startButton) startButton.disabled = vocabulary.length === 0;
+            if (startButton) {
+                const collectionSetupReady = Boolean(sessionConfig?.collectionId) && !isSessionPage;
+                startButton.disabled = !collectionSetupReady && vocabulary.length === 0;
+            }
         }
     }
 
