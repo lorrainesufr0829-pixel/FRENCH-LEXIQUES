@@ -16,3 +16,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "LEXIQUE"
 include(":app")
+project(":app").projectDir = file("android/app")
