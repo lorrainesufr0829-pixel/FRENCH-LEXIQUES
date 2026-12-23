@@ -26,9 +26,33 @@ function extractFrenchAudioFile(wikitext:string,word:string):string|null {
   }
   return null;
 }
+async function renderedFrenchAudioFile(title:string):Promise<string|null> {
+  // Some Wiktionary entries render pronunciation players even when their
+  // source templates cannot be parsed by the lightweight wikitext reader.
+  const url=new URL(WIKTIONARY_API);
+  url.search=new URLSearchParams({action:"parse",page:title,prop:"text",format:"json",formatversion:"2"}).toString();
+  const response=await fetch(url,{headers:{"User-Agent":USER_AGENT}});
+  if(!response.ok)throw new Error("Wiktionnaire rendered-page lookup failed.");
+  const data=await response.json();
+  const html=typeof data?.parse?.text==="string"?data.parse.text:"";
+  const audioBlocks=html.match(/<audio\b[\s\S]*?<\/audio>/giu)||[];
+  for(const block of audioBlocks) {
+    const sources=Array.from(block.matchAll(/(?:src|href)\s*=\s*["']([^"']+)["']/giu),match=>match[1]);
+    for(const source of sources) {
+      let parsed:URL;
+      try { parsed=new URL(source.startsWith("//")?"https:"+source:source,"https://fr.wiktionary.org"); }
+      catch(_) { continue; }
+      if(!/(?:upload\.wikimedia\.org|commons\.wikimedia\.org)$/i.test(parsed.hostname))continue;
+      if(!/\.(?:ogg|oga|mp3|wav|flac|m4a|webm)$/i.test(parsed.pathname))continue;
+      const filename=decodeURIComponent(parsed.pathname.split("/").pop()||"").replace(/_/g," ").trim();
+      if(filename)return filename;
+    }
+  }
+  return null;
+}
 async function wiktionaryAudio(word:string) {
   // French entries may use either straight or typographic apostrophes.
-  // Try both title spellings before falling back to word-by-word lookup.
+  // Try both title spellings before falling back to rendered pronunciation players.
   const titles=Array.from(new Set([word,word.replace(/['’]/g,"’"),word.replace(/['’]/g,"'")]));
   let filename:string|null=null;
   for(const title of titles) {
@@ -36,9 +60,10 @@ async function wiktionaryAudio(word:string) {
     url.search=new URLSearchParams({action:"query",prop:"revisions",rvprop:"content",rvslots:"main",format:"json",formatversion:"2",titles:title}).toString();
     const response=await fetch(url,{headers:{"User-Agent":USER_AGENT}});
     if(!response.ok)throw new Error("Wiktionnaire lookup failed.");
-    const data=await response.json(), page=data?.query?.pages?.[0], wikitext=page?.revisions?.[0]?.slots?.main?.content||"";
-    if(!wikitext)continue;
-    filename=extractFrenchAudioFile(wikitext,title);
+    const data=await response.json(), page=data?.query?.pages?.[0], revision=page?.revisions?.[0];
+    const wikitext=revision?.slots?.main?.content||revision?.content||"";
+    if(wikitext)filename=extractFrenchAudioFile(wikitext,title);
+    if(!filename)filename=await renderedFrenchAudioFile(title);
     if(filename)break;
   }
   if(!filename)return null;
