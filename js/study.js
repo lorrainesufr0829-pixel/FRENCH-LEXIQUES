@@ -328,10 +328,11 @@
                 const fresh = collectionMode && preparedCollectionSession
                     ? preparedCollectionSession.fresh
                     : vocabulary.filter(isNew).length;
+                const reviewLabel = sessionConfig?.focus === "weak" ? "weak words" : "due for review";
                 loadMessage.textContent = collectionMode
                     ? (preparedCollectionSession && !preparedCollectionSession.queue.length
-                        ? "本词书目前没有到期复习词汇或待学新词。请按计划稍后回来复习。"
-                        : due + " due for review · " + fresh + " new in the current Group")
+                        ? "当前词书/分类范围内没有符合所选学习范围的词汇。"
+                        : due + " " + reviewLabel + " · " + fresh + " new in the current Group")
                     : vocabulary.length + " words available · " + due + " due for review";
             } else if (loadMessage && !loadMessage.textContent.startsWith("Vocabulary loaded")) {
                 loadMessage.textContent = collectionMode && !isSessionPage
@@ -446,7 +447,9 @@
             const dueWords = focus === "new" ? [] : filtered
                 .filter(word => focus === "weak" ? isWeak(word) : !isNew(word) && isDue(word))
                 .sort((a, b) => new Date(getSchedule(a)?.due_at || 0) - new Date(getSchedule(b)?.due_at || 0));
-            const orderedBookWords = [...filtered].sort((a, b) =>
+            // Keep Group numbering anchored to the complete book even when
+            // the learner narrows the active queue to one topic.
+            const orderedBookWords = [...vocabulary].sort((a, b) =>
                 Number(a.sort_order || 0) - Number(b.sort_order || 0) || String(a.word).localeCompare(String(b.word))
             );
             let dailyNewLimit = 20;
@@ -533,7 +536,9 @@
         startedAt = Date.now();
 
         $("session-category-label").textContent = collectionMode
-            ? String(sessionConfig.collectionTitle || "EXAM COLLECTION").toUpperCase()
+            ? [sessionConfig.collectionTitle || "EXAM COLLECTION",
+                sessionConfig.topic && sessionConfig.topic !== "all" ? sessionConfig.topic : ""]
+                .filter(Boolean).join(" · ").toUpperCase()
             : (category === "all" ? "ALL VOCABULARY" : category.toUpperCase());
         const modeNames = { flashcards: "Flashcards", choice: "Multiple choice", recall: "Active recall", listening: "Listening" };
         $("session-mode-title").textContent = (modeNames[getMode()] || "Vocabulary practice") +
