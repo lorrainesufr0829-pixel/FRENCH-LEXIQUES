@@ -17,21 +17,21 @@
 
 /* Mobile account entry: comfortable touch targets and system safe areas. */
 @media(max-width:640px){
- body:has(.auth-page){
+ body.auth-page-body{
    min-height:100dvh;
    padding-bottom:env(safe-area-inset-bottom,0px);
    background:var(--lexique-page,#f4f5ed);
  }
- body:has(.auth-page) .site-header{
+ body.auth-page-body .site-header{
    padding: max(18px,env(safe-area-inset-top,0px)) 18px 14px;
    text-align:left;
  }
- body:has(.auth-page) .site-header h1{
+ body.auth-page-body .site-header h1{
    margin:0;
    font-size:26px;
    color:var(--lexique-text,#20352f);
  }
- body:has(.auth-page) .site-header p{margin-top:4px;font-size:12px}
+ body.auth-page-body .site-header p{margin-top:4px;font-size:12px}
  .auth-page{
    width:calc(100% - 32px);
    max-width:480px;
