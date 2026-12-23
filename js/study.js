@@ -708,7 +708,9 @@
                 pause() {
                     playbackSequence++;
                     media.forEach(element => {
-                        element.pause();
+                        try { element.pause(); } catch (error) {
+                            console.warn("Unable to pause a listening audio segment:", error);
+                        }
                         element.onended = null;
                     });
                 },
