@@ -27,13 +27,21 @@ function extractFrenchAudioFile(wikitext:string,word:string):string|null {
   return null;
 }
 async function wiktionaryAudio(word:string) {
-  const url=new URL(WIKTIONARY_API);
-  url.search=new URLSearchParams({action:"query",prop:"revisions",rvprop:"content",rvslots:"main",format:"json",formatversion:"2",titles:word}).toString();
-  const response=await fetch(url,{headers:{"User-Agent":USER_AGENT}});
-  if(!response.ok)throw new Error("Wiktionnaire lookup failed.");
-  const data=await response.json(), page=data?.query?.pages?.[0], wikitext=page?.revisions?.[0]?.slots?.main?.content||"";
-  if(!wikitext)return null;
-  const filename=extractFrenchAudioFile(wikitext,word);if(!filename)return null;
+  // French entries may use either straight or typographic apostrophes.
+  // Try both title spellings before falling back to word-by-word lookup.
+  const titles=Array.from(new Set([word,word.replace(/['’]/g,"’"),word.replace(/['’]/g,"'")]));
+  let filename:string|null=null;
+  for(const title of titles) {
+    const url=new URL(WIKTIONARY_API);
+    url.search=new URLSearchParams({action:"query",prop:"revisions",rvprop:"content",rvslots:"main",format:"json",formatversion:"2",titles:title}).toString();
+    const response=await fetch(url,{headers:{"User-Agent":USER_AGENT}});
+    if(!response.ok)throw new Error("Wiktionnaire lookup failed.");
+    const data=await response.json(), page=data?.query?.pages?.[0], wikitext=page?.revisions?.[0]?.slots?.main?.content||"";
+    if(!wikitext)continue;
+    filename=extractFrenchAudioFile(wikitext,title);
+    if(filename)break;
+  }
+  if(!filename)return null;
   const commons=new URL(COMMONS_API);
   commons.search=new URLSearchParams({action:"query",prop:"imageinfo",iiprop:"url|mime|extmetadata",format:"json",formatversion:"2",titles:"File:"+filename}).toString();
   const fileResponse=await fetch(commons,{headers:{"User-Agent":USER_AGENT}});
@@ -178,15 +186,23 @@ Deno.serve(async(req)=>{
         catch(error) { console.warn("Human recording lookup failed for phrase token:",token,error); return null; }
       }));
       const available=resolved.filter(Boolean) as Array<NonNullable<(typeof resolved)[number]>>;
-      if(available.length) {
+      const missingWords=uniqueTokens.filter(token=>!available.some(item=>item.word===token));
+      // Never return a phrase as playable when only some lexical segments were found.
+      // A partial response made the listening exercise sound as if the phrase had ended.
+      if(available.length && missingWords.length===0) {
         const first=available[0];
         return json({
           phrase:word,
           playbackMode:"word-by-word",
           audioSegments:available.map(({word:token,audioUrl,source,sourceUrl,attribution,license,licenseUrl})=>({word:token,audioUrl,source,sourceUrl,attribution,license,licenseUrl})),
-          missingWords:uniqueTokens.filter(token=>!available.some(item=>item.word===token)),
           source:first.source,sourceUrl:first.sourceUrl,attribution:first.attribution,license:first.license,licenseUrl:first.licenseUrl
         });
+      }
+      if(missingWords.length) {
+        return json({
+          error:"A complete human recording could not be assembled for this phrase.",
+          missingWords
+        },200);
       }
     }
     const detail=humanRecordingError instanceof Error?humanRecordingError.message:"";

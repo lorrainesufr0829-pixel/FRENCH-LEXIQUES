@@ -689,7 +689,14 @@
             const { data, error } = await supabaseClient.functions.invoke("french-pronunciation", { body: { word: key } });
             if (error) throw error;
             const segments = Array.isArray(data?.audioSegments) ? data.audioSegments : null;
-            const urls = segments?.map(segment => segment?.audioUrl).filter(Boolean) || (data?.audioUrl ? [data.audioUrl] : []);
+            const missingWords = Array.isArray(data?.missingWords) ? data.missingWords.filter(Boolean) : [];
+            if (missingWords.length) {
+                throw new Error((data?.error || "A complete human recording is unavailable.") + " Missing: " + missingWords.join(", ") + ".");
+            }
+            if (segments && segments.some(segment => !segment?.audioUrl)) {
+                throw new Error("The phrase recording is incomplete. Tap Retry pronunciation to try again.");
+            }
+            const urls = segments ? segments.map(segment => segment.audioUrl) : (data?.audioUrl ? [data.audioUrl] : []);
             if (!urls.length) throw new Error(data?.error || "No human pronunciation recording is available.");
             const media = urls.map(url => { const element = new Audio(); element.preload = "auto"; element.src = url; element.load(); return element; });
             let endedHandler = null;
