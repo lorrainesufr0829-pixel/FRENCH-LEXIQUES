@@ -49,6 +49,11 @@
   body.lx-mobile-app :is(input,select,textarea) {
     scroll-margin-bottom: 110px;
   }
+  /* Keep the floating AI launcher clear of the fixed five-item mobile navigation. */
+  body.lx-mobile-app #lx-ai-launcher {
+    bottom: calc(var(--lx-mobile-nav-height) + var(--lx-mobile-safe-bottom) + 14px);
+  }
+
   .lx-mobile-bottom-nav {
     position: fixed;
     z-index: 10000;
