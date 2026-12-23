@@ -439,6 +439,22 @@
     backdrop-filter: blur(16px);
   }
   .lx-pwa-install-copy { min-width: 0; }
+  .lx-pwa-native-install-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    margin-top: 10px;
+    padding: 8px 13px;
+    border: 1px solid rgba(36,91,72,.22);
+    border-radius: 999px;
+    background: #edf3eb;
+    color: var(--lx-mobile-green-dark);
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .lx-pwa-native-install-action[hidden] { display: none !important; }
+  .lx-pwa-native-install-action:disabled { opacity: .6; }
   .lx-pwa-install-copy strong {
     display: block;
     color: var(--lx-mobile-green-dark);
