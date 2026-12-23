@@ -68,6 +68,7 @@ async function resolveHumanWordAudio(word:string,supabaseUrl:string,serviceKey:s
   const publicBase=`${supabaseUrl}/storage/v1/object/public/french-audio/`;
   let cachedMeta:Record<string,unknown>={};
   try { const response=await fetch(publicBase+metaPath,{cache:"no-store"}); if(response.ok)cachedMeta=await response.json(); } catch(_) {}
+  if(cachedMeta.source!=="Wiktionnaire / Wikimedia Commons")cachedMeta={};
   const allowed=["ogg","mp3","wav","flac","m4a","webm"];
   const known=typeof cachedMeta.audioPath==="string" && allowed.some(ext=>cachedMeta.audioPath===base+"."+ext) ? cachedMeta.audioPath : null;
   if(known) {
@@ -115,8 +116,9 @@ Deno.serve(async(req)=>{
       if(metadataResponse.ok)cachedMeta=await metadataResponse.json();
     } catch(_) {}
 
+    const hasHumanCache=cachedMeta.source==="Wiktionnaire / Wikimedia Commons";
     const allowedExtensions=["ogg","mp3","wav","flac","m4a","webm"];
-    const knownAudioPath=typeof cachedMeta.audioPath==="string" &&
+    const knownAudioPath=hasHumanCache && typeof cachedMeta.audioPath==="string" &&
       cachedMeta.audioPath.startsWith(base+".") &&
       allowedExtensions.some(extension=>cachedMeta.audioPath===base+"."+extension)
       ? cachedMeta.audioPath : null;
@@ -128,11 +130,11 @@ Deno.serve(async(req)=>{
 
     // Backward compatibility for audio uploaded before audioPath was added to metadata.
     // Check legacy extensions concurrently instead of waiting through six serial HEAD requests.
-    const cacheChecks=await Promise.all(allowedExtensions.map(async extension=>{
+    const cacheChecks=hasHumanCache ? await Promise.all(allowedExtensions.map(async extension=>{
       const path=base+"."+extension;
       const response=await fetch(publicBase+path,{method:"HEAD",cache:"no-store"});
       return response.ok?path:null;
-    }));
+    })) : [];
     const legacyAudioPath=cacheChecks.find(Boolean);
     if(legacyAudioPath)return json({audioUrl:publicBase+legacyAudioPath,cached:true,...cachedMeta,audioPath:legacyAudioPath});
     let recording: Awaited<ReturnType<typeof wiktionaryAudio>> = null;
