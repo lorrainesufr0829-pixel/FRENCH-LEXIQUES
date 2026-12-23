@@ -35,15 +35,15 @@ async function renderedFrenchAudioFile(title:string):Promise<string|null> {
   if(!response.ok)throw new Error("Wiktionnaire rendered-page lookup failed.");
   const data=await response.json();
   const html=typeof data?.parse?.text==="string"?data.parse.text:"";
-  const audioBlocks=html.match(/<audio\\b[\\s\\S]*?<\\/audio>/giu)||[];
+  const audioBlocks=html.match(/<audio\b[\s\S]*?<\/audio>/giu)||[];
   for(const block of audioBlocks) {
-    const sources=Array.from(block.matchAll(/(?:src|href)\\s*=\\s*["']([^"']+)["']/giu),match=>match[1]);
+    const sources=Array.from(block.matchAll(/(?:src|href)\s*=\s*["']([^"']+)["']/giu),match=>match[1]);
     for(const source of sources) {
       let parsed:URL;
       try { parsed=new URL(source.startsWith("//")?"https:"+source:source,"https://fr.wiktionary.org"); }
       catch(_) { continue; }
-      if(!/(?:upload\\.wikimedia\\.org|commons\\.wikimedia\\.org)$/i.test(parsed.hostname))continue;
-      if(!/\\.(?:ogg|oga|mp3|wav|flac|m4a|webm)$/i.test(parsed.pathname))continue;
+      if(!/(?:upload\.wikimedia\.org|commons\.wikimedia\.org)$/i.test(parsed.hostname))continue;
+      if(!/\.(?:ogg|oga|mp3|wav|flac|m4a|webm)$/i.test(parsed.pathname))continue;
       const filename=decodeURIComponent(parsed.pathname.split("/").pop()||"").replace(/_/g," ").trim();
       if(filename)return filename;
     }
