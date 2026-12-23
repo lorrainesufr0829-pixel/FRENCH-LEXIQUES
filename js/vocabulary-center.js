@@ -73,6 +73,39 @@
 
   const personalBookDetails = new Map();
 
+  async function loadPersonalBookDetails(bookId) {
+    const host = document.querySelector('[data-book-vocabulary="' + CSS.escape(bookId) + '"]');
+    if (!host || host.dataset.loading === "true") return;
+    if (personalBookDetails.has(bookId)) {
+      renderPersonalBookDetails(bookId);
+      return;
+    }
+    host.dataset.loading = "true";
+    host.textContent = "正在加载词汇明细…";
+    try {
+      const user = await getUser();
+      if (!user) throw new Error("Authentication required");
+      const [words, reviews] = await Promise.all([
+        fetchBookRows("exam_collection_words",
+          "id,word,meaning_zh,meaning_en,meaning_fr,part_of_speech,sort_order",
+          bookId),
+        fetchBookRows("exam_collection_review_state",
+          "collection_word_id,last_reviewed_at,last_rating",
+          bookId, user.id)
+      ]);
+      const learnedIds = new Set(reviews
+        .filter(review => review.last_reviewed_at)
+        .map(review => review.collection_word_id));
+      personalBookDetails.set(bookId, { words, learnedIds });
+      delete host.dataset.loading;
+      renderPersonalBookDetails(bookId);
+    } catch (error) {
+      console.error("Load personal vocabulary details failed:", error);
+      host.textContent = "词汇明细加载失败，请重新展开重试。";
+      delete host.dataset.loading;
+    }
+  }
+
   async function loadPersonalBooks() {
     const host = $("personal-books-list");
     if (!host || host.dataset.loaded === "true" || host.dataset.loading === "true") return;
@@ -94,25 +127,21 @@
         return;
       }
 
+      // Use the maintained book word_count and a count-only review query.
+      // Full vocabulary rows are fetched only when a learner opens book details.
       const progress = await Promise.all(books.map(async row => {
         const book = row.exam_collections;
-        const [words, reviews] = await Promise.all([
-          fetchBookRows("exam_collection_words",
-            "id,word,meaning_zh,meaning_en,meaning_fr,part_of_speech,sort_order",
-            book.id),
-          fetchBookRows("exam_collection_review_state",
-            "collection_word_id,last_reviewed_at,last_rating",
-            book.id, user.id)
-        ]);
-        const learnedIds = new Set(reviews
-          .filter(review => review.last_reviewed_at)
-          .map(review => review.collection_word_id));
-        personalBookDetails.set(book.id, { words, learnedIds });
-        const learned = words.filter(word => learnedIds.has(word.id)).length;
-        const total = words.length;
+        const total = Math.max(0, Number(book.word_count || 0));
+        const { count, error: countError } = await db.from("exam_collection_review_state")
+          .select("collection_word_id", { count: "exact", head: true })
+          .eq("collection_id", book.id)
+          .eq("user_id", user.id)
+          .not("last_reviewed_at", "is", null);
+        if (countError) throw countError;
+        const learned = Math.min(total, Math.max(0, Number(count || 0)));
         const percent = total ? Math.round(learned / total * 100) : 0;
         const group = Number(row.current_group || 0);
-        return { row, book, words, learned, total, percent, group, remaining: Math.max(0, total - learned) };
+        return { row, book, learned, total, percent, group, remaining: Math.max(0, total - learned) };
       }));
 
       host.innerHTML = progress.map(item => {
@@ -225,7 +254,7 @@
         section.hidden = !opening;
         toggle.setAttribute("aria-expanded", String(opening));
         toggle.textContent = opening ? "收起词汇明细" : "查看词汇明细";
-        if (opening) renderPersonalBookDetails(bookId);
+        if (opening) loadPersonalBookDetails(bookId);
       }
     }
   });
