@@ -1845,6 +1845,9 @@
     "0 words":"0 mot"
   });
 
+
+  Object.assign(dictionaries.zh, {"MAJOR":"重大版本","MINOR":"次要版本","PATCH":"修订版本"});
+  Object.assign(dictionaries.fr, {"← Previous":"← Précédent","Next →":"Suivant →"});
   const current = () => localStorage.getItem(storageKey) || "en";
   const originalText = new WeakMap();
   const originalAttributes = new WeakMap();
