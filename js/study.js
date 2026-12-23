@@ -322,18 +322,27 @@
                 if (sessionConfig?.count) countSelect.value = sessionConfig.count;
             }
             if (loadMessage && isSessionPage && scheduleReady) {
+                const selectedCategory = sessionConfig?.category || "all";
+                const selectedTopic = sessionConfig?.topic || "all";
+                const scopedVocabulary = collectionMode
+                    ? vocabulary.filter(word => selectedTopic === "all"
+                        || String(word.topic || "").toLowerCase() === selectedTopic.toLowerCase())
+                    : vocabulary.filter(word => selectedCategory === "all"
+                        || wordCategories(word).some(name => name.toLowerCase() === selectedCategory.toLowerCase()));
+                const reviewLabel = sessionConfig?.focus === "weak" ? "weak words" : "due for review";
                 const due = collectionMode && preparedCollectionSession
                     ? preparedCollectionSession.due
-                    : vocabulary.filter(isDue).length;
+                    : (sessionConfig?.focus === "weak"
+                        ? scopedVocabulary.filter(isWeak).length
+                        : scopedVocabulary.filter(isDue).length);
                 const fresh = collectionMode && preparedCollectionSession
                     ? preparedCollectionSession.fresh
-                    : vocabulary.filter(isNew).length;
-                const reviewLabel = sessionConfig?.focus === "weak" ? "weak words" : "due for review";
+                    : scopedVocabulary.filter(isNew).length;
                 loadMessage.textContent = collectionMode
                     ? (preparedCollectionSession && !preparedCollectionSession.queue.length
                         ? "当前词书/分类范围内没有符合所选学习范围的词汇。"
                         : due + " " + reviewLabel + " · " + fresh + " new in the current Group")
-                    : vocabulary.length + " words available · " + due + " due for review";
+                    : scopedVocabulary.length + " words in selected scope · " + due + " " + reviewLabel;
             } else if (loadMessage && !loadMessage.textContent.startsWith("Vocabulary loaded")) {
                 loadMessage.textContent = collectionMode && !isSessionPage
                     ? "词书已就绪，可以开始训练。"
