@@ -7,7 +7,6 @@ import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
 import android.webkit.CookieManager
-import android.webkit.SafeBrowsingResponse
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
@@ -31,7 +30,8 @@ class MainActivity : Activity() {
         window.statusBarColor = Color.rgb(36, 91, 72)
         window.navigationBarColor = Color.rgb(247, 246, 239)
 
-        webView = WebView(this).apply {
+        webView = WebView(this)
+        webView.apply {
             setBackgroundColor(Color.rgb(247, 246, 239))
             settings.apply {
                 javaScriptEnabled = true
@@ -52,7 +52,7 @@ class MainActivity : Activity() {
 
             CookieManager.getInstance().apply {
                 setAcceptCookie(true)
-                setAcceptThirdPartyCookies(this@apply, false)
+                setAcceptThirdPartyCookies(webView, false)
             }
 
             webViewClient = object : WebViewClient() {
