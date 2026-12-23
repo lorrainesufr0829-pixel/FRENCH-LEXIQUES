@@ -13,6 +13,7 @@
     const countSelect = $("study-count");
     const modeSelect = $("study-mode");
     const focusSelect = $("study-focus");
+    const focusEmptyState = $("study-focus-empty-state");
     const startButton = $("start-study-btn");
     const loadMessage = $("study-load-message");
     let sessionConfig = null;
@@ -110,6 +111,10 @@
     let answerLocked = false;
     let scheduleReady = false;
     let preparedCollectionSession = null;
+    let setupCollectionWords = [];
+    let setupCollectionGroup = 0;
+    let setupReviewReady = false;
+    let setupReviewError = null;
 
     const shuffle = items => {
         const copy = [...items];
@@ -244,6 +249,115 @@
         return { vocabulary: words, reviewStates: reviews, prepared: null };
     }
 
+    async function loadCollectionSetupReviewData() {
+        const { data: authData, error: authError } = await supabaseClient.auth.getSession();
+        const userId = authData?.session?.user?.id;
+        if (authError || !userId) throw authError || new Error("Your session has expired.");
+
+        const pageSize = 1000;
+        const words = [];
+        for (let offset = 0; ; offset += pageSize) {
+            const { data, error } = await supabaseClient
+                .from("exam_collection_words")
+                .select("id,word,topic,sort_order")
+                .eq("collection_id", sessionConfig.collectionId)
+                .order("sort_order", { ascending: true })
+                .order("word", { ascending: true })
+                .range(offset, offset + pageSize - 1);
+            if (error) throw error;
+            const page = data || [];
+            words.push(...page);
+            if (page.length < pageSize) break;
+        }
+
+        const [reviewResult, progressResult] = await Promise.all([
+            supabaseClient
+                .from("exam_collection_review_state")
+                .select("collection_word_id,due_at,interval_days,ease_factor,repetitions,lapses,last_rating,last_reviewed_at")
+                .eq("user_id", userId)
+                .eq("collection_id", sessionConfig.collectionId),
+            supabaseClient
+                .from("user_exam_collections")
+                .select("group_size")
+                .eq("user_id", userId)
+                .eq("collection_id", sessionConfig.collectionId)
+                .maybeSingle()
+        ]);
+        if (reviewResult.error) {
+            if (reviewResult.error.code === "42P01" || reviewResult.error.code === "PGRST205") {
+                throw new Error("BOOK_REVIEW_TABLE_MISSING");
+            }
+            throw reviewResult.error;
+        }
+        if (progressResult.error) throw progressResult.error;
+        if (!progressResult.data) throw new Error("This book is not in your personal library.");
+
+        const states = Object.fromEntries((reviewResult.data || [])
+            .map(row => [row.collection_word_id, row]));
+        const groupSize = Math.max(1, Math.min(20, Number(progressResult.data.group_size || 20)));
+        const firstUnlearnedIndex = words.findIndex(word => !states[word.id]);
+        const groupNumber = firstUnlearnedIndex < 0
+            ? 0
+            : Math.floor(firstUnlearnedIndex / groupSize) + 1;
+        return { words, states, groupNumber, groupSize };
+    }
+
+    function updateFocusEmptyState() {
+        if (!focusEmptyState || !focusSelect || isSessionPage) return;
+        focusEmptyState.hidden = false;
+        focusEmptyState.classList.remove("is-error");
+
+        if (!setupReviewReady) {
+            if (setupReviewError) {
+                focusEmptyState.textContent = "暂时无法读取当前范围的复习状态，请刷新页面后重试。";
+                focusEmptyState.classList.add("is-error");
+            } else {
+                focusEmptyState.hidden = true;
+            }
+            return;
+        }
+
+        const focus = focusSelect.value;
+        if (!["due", "new", "weak"].includes(focus)) {
+            focusEmptyState.hidden = true;
+            return;
+        }
+
+        let count = 0;
+        if (sessionConfig?.collectionId) {
+            const selectedTopic = topicSelect?.value || "all";
+            const scoped = setupCollectionWords.filter(word => selectedTopic === "all"
+                || String(word.topic || "").toLowerCase() === selectedTopic.toLowerCase());
+            if (focus === "due") count = scoped.filter(isDue).length;
+            if (focus === "weak") count = scoped.filter(isWeak).length;
+            if (focus === "new" && setupCollectionGroup > 0) {
+                const start = (setupCollectionGroup - 1) * 20;
+                const end = setupCollectionGroup * 20;
+                const groupWords = setupCollectionWords.slice(start, end);
+                count = groupWords.filter(word => selectedTopic === "all"
+                    || String(word.topic || "").toLowerCase() === selectedTopic.toLowerCase()).length;
+            }
+        } else {
+            const selectedCategory = categorySelect?.value || "all";
+            const scoped = vocabulary.filter(word => selectedCategory === "all"
+                || wordCategories(word).some(name => name.toLowerCase() === selectedCategory.toLowerCase()));
+            if (focus === "due") count = scoped.filter(isDue).length;
+            if (focus === "new") count = scoped.filter(isNew).length;
+            if (focus === "weak") count = scoped.filter(isWeak).length;
+        }
+
+        if (count > 0) {
+            focusEmptyState.hidden = true;
+            return;
+        }
+        const messages = {
+            due: "暂无到期复习词汇。完成学习后，系统会根据复习计划安排下一次复习。",
+            new: "当前范围内没有未学习词汇。你已完成该范围的新词学习。",
+            weak: "暂无待强化词汇。当前范围内没有需要额外练习的词汇。"
+        };
+        focusEmptyState.textContent = messages[focus];
+    }
+
     async function loadStudyVocabulary() {
         renderCollectionTitle();
         if (startButton) startButton.disabled = true;
@@ -265,6 +379,11 @@
             const collectionDataPromise = collectionMode && isSessionPage
                 ? loadExamCollectionTrainingData()
                 : null;
+            const setupReviewPromise = !isSessionPage
+                ? (collectionMode
+                    ? loadCollectionSetupReviewData().then(data => ({ data })).catch(error => ({ error }))
+                    : getStudyReviewStates().then(data => ({ data })).catch(error => ({ error })))
+                : Promise.resolve(null);
             const vocabularyPromise = collectionMode
                 ? (isSessionPage ? collectionDataPromise.then(result => result.vocabulary) : Promise.resolve([]))
                 : getVocabulary();
@@ -277,11 +396,12 @@
                     : getStudyReviewStates().then(data => ({ data })).catch(error => ({ error })))
                 : Promise.resolve(null);
 
-            const [loadedVocabulary, reviewResult, , collectionTopics] = await Promise.all([
+            const [loadedVocabulary, reviewResult, , collectionTopics, setupReviewResult] = await Promise.all([
                 vocabularyPromise,
                 reviewPromise,
                 titlePromise,
-                topicsPromise
+                topicsPromise,
+                setupReviewPromise
             ]);
 
             vocabulary = (loadedVocabulary || []).filter(word =>
@@ -289,9 +409,24 @@
             );
 
             if (!isSessionPage) {
-                // Scheduling is deliberately deferred until study-session.html.
-                reviewStates = {};
+                // Read-only schedule data powers accurate empty-state hints on the setup screen.
+                // Actual scheduling and review writes remain on study-session.html.
                 scheduleReady = false;
+                if (setupReviewResult?.error) {
+                    setupReviewError = setupReviewResult.error;
+                    setupReviewReady = false;
+                    reviewStates = {};
+                } else if (collectionMode) {
+                    setupCollectionWords = setupReviewResult?.data?.words || [];
+                    setupCollectionGroup = setupReviewResult?.data?.groupNumber || 0;
+                    reviewStates = setupReviewResult?.data?.states || {};
+                    setupReviewReady = true;
+                    setupReviewError = null;
+                } else {
+                    reviewStates = setupReviewResult?.data || {};
+                    setupReviewReady = true;
+                    setupReviewError = null;
+                }
             } else if (reviewResult?.error) {
                 const error = reviewResult.error;
                 scheduleReady = false;
@@ -321,6 +456,7 @@
                 if (sessionConfig?.focus) focusSelect.value = sessionConfig.focus;
                 if (sessionConfig?.count) countSelect.value = sessionConfig.count;
             }
+            updateFocusEmptyState();
             if (loadMessage && isSessionPage && scheduleReady) {
                 const selectedCategory = sessionConfig?.category || "all";
                 const selectedTopic = sessionConfig?.topic || "all";
@@ -1095,6 +1231,9 @@
     }
 
     if (startButton) startButton.addEventListener("click", startSession);
+    categorySelect?.addEventListener("change", updateFocusEmptyState);
+    topicSelect?.addEventListener("change", updateFocusEmptyState);
+    focusSelect?.addEventListener("change", updateFocusEmptyState);
 
     // Training controls exist only on study-session.html. Keep their event
     // bindings off the setup page so initialization can reach loadStudyVocabulary().
