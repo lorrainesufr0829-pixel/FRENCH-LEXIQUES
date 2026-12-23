@@ -41,7 +41,7 @@
     const welcome=$("div","lx-ai-welcome"),strong=$("strong",null,"Bonjour !");welcome.append(strong,document.createTextNode("我可以结合你的词汇库和学习进度，帮助你安排更有针对性的法语学习。"));content.append(welcome);
     const suggestions=$("div","lx-ai-suggestions");
     [["主题词汇推荐","请结合我的学习记录，推荐一个适合 B2–C1 的法语主题词汇组。"],["词义辨析","帮我分析 incontournable 的词义、搭配和语境。"],["语境练习","根据我的学习水平，给我一道 B2–C1 法语词汇练习。"]].forEach(([label,value])=>{const b=$("button",null,label);b.type="button";b.addEventListener("click",()=>send(value));suggestions.append(b);});content.append(suggestions);
-    const list=$("div","lx-ai-messages");messages.forEach(m=>list.append($("div","lx-ai-message "+(m.role==="user"?"user":"assistant"),m.content)));content.append(list);
+    const list=$("div","lx-ai-messages");messages.forEach(m=>{const bubble=$("div","lx-ai-message "+(m.role==="user"?"user":"assistant"),m.content);bubble.setAttribute("data-no-translate","");list.append(bubble);});content.append(list);
     if(!messages.length)showStatus("AI 会根据当前账户授权范围内的学习数据提供建议。");
     const input=$("textarea");input.placeholder="输入你的法语学习问题…";input.rows=3;const sendButton=$("button","lx-ai-primary","发送");sendButton.type="button";sendButton.disabled=busy;sendButton.addEventListener("click",()=>send(input.value));input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send(input.value);}});
     const row=$("div","lx-ai-compose-row");row.append($("span","lx-ai-note","Enter 发送 · Shift + Enter 换行"),sendButton);composer.append(input,row);

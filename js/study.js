@@ -342,14 +342,17 @@
             $("flashcard-feedback").textContent = "";
             $("flashcard-feedback").className = "study-feedback flashcard-feedback";
         } else if (mode === "choice") {
+            $("choice-target-word").setAttribute("data-no-translate", "");
             $("choice-target-word").textContent = currentWord.word;
             $("choice-feedback").textContent = "";
             renderChoices(mode);
         } else if (mode === "recall") {
+            $("recall-meaning").setAttribute("data-no-translate", "");
             $("recall-meaning").textContent = currentWord.meaning;
             $("study-answer").value = "";
             $("recall-feedback").textContent = "";
             $("recall-feedback").className = "study-feedback recall-feedback";
+            $("recall-correct-answer").setAttribute("data-no-translate", "");
             $("recall-correct-answer").textContent = "";
             $("recall-correct-answer").hidden = true;
             $("study-answer").disabled = false;
@@ -358,6 +361,7 @@
             stopListeningAudio();
             $("listening-feedback").textContent = "";
             $("listening-feedback").className = "study-feedback listening-feedback";
+            $("listening-correct-answer").setAttribute("data-no-translate", "");
             $("listening-correct-answer").textContent = "";
             $("listening-correct-answer").hidden = true;
             $("listening-audio-status").textContent = "Preparing pronunciation…";
@@ -419,6 +423,7 @@
             const button = document.createElement("button");
             button.type = "button";
             button.className = "study-choice-option";
+            button.setAttribute("data-no-translate", "");
             button.dataset.correct = String(option.id === currentWord.id);
             button.setAttribute("aria-pressed", "false");
 
