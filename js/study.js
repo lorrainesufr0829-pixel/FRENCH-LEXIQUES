@@ -108,7 +108,7 @@
             // The setup screen only needs vocabulary/category data to populate
             // its controls. Load the review schedule once, on the actual session
             // page, instead of fetching the same schedule before and after navigation.
-            const collectionMode = isSessionPage && Boolean(sessionConfig?.collectionId);
+            const collectionMode = Boolean(sessionConfig?.collectionId);
             const vocabularyPromise = collectionMode
                 ? fetchAllCollectionWords(sessionConfig.collectionId)
                 : getVocabulary();
@@ -189,6 +189,7 @@
     async function startSession() {
         if (!isSessionPage) {
             sessionConfig = {
+                ...(sessionConfig || {}),
                 mode: modeSelect.value,
                 focus: focusSelect.value,
                 category: categorySelect.value,
