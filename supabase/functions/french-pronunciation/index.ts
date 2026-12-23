@@ -68,19 +68,19 @@ async function renderedFrenchAudioFile(title:string):Promise<string|null> {
   const html=typeof data?.parse?.text==="string"?data.parse.text:"";
   // Player URLs may be in audio/source elements, lazy data-src attributes,
   // or Commons file-description links rather than an <audio> element.
-  const attributes=Array.from(html.matchAll(/(?:src|href|data-src)\\s*=\\s*["']([^"']+)["']/giu),match=>match[1]);
+  const attributes=Array.from(html.matchAll(/(?:src|href|data-src)\s*=\s*["']([^"']+)["']/giu),match=>match[1]);
   for(const source of attributes) {
     let parsed:URL;
     try { parsed=new URL(source.startsWith("//")?"https:"+source:source,"https://fr.wiktionary.org"); }
     catch(_) { continue; }
     let filename="";
-    if(/(?:upload\\.wikimedia\\.org|commons\\.wikimedia\\.org)$/i.test(parsed.hostname)) {
+    if(/(?:upload\.wikimedia\.org|commons\.wikimedia\.org)$/i.test(parsed.hostname)) {
       filename=decodeURIComponent(parsed.pathname.split("/").pop()||"").replace(/_/g," ").trim();
-    } else if(/(?:fr\\.wiktionary\\.org|commons\\.wikimedia\\.org)$/i.test(parsed.hostname)) {
-      const match=parsed.pathname.match(/\\/(?:wiki\\/)?(?:File|Fichier):(.+)$/i);
+    } else if(/(?:fr\.wiktionary\.org|commons\.wikimedia\.org)$/i.test(parsed.hostname)) {
+      const match=parsed.pathname.match(/\/(?:wiki\/)?(?:File|Fichier):(.+)$/i);
       if(match)filename=decodeURIComponent(match[1]).replace(/_/g," ").trim();
     }
-    if(/\\.(?:ogg|oga|mp3|wav|flac|m4a|webm)$/i.test(filename))return filename;
+    if(/\.(?:ogg|oga|mp3|wav|flac|m4a|webm)$/i.test(filename))return filename;
   }
   return null;
 }
