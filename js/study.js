@@ -16,6 +16,9 @@
     let sessionConfig = null;
     try { sessionConfig = JSON.parse(sessionStorage.getItem("lexique_study_session") || "null"); }
     catch (_) { sessionConfig = null; }
+    // Restore the saved mode before the setup UI is initialized. Do not reapply it
+    // after async vocabulary loading, because that can overwrite a learner selection.
+    if (!isSessionPage && modeSelect && sessionConfig?.mode) modeSelect.value = sessionConfig.mode;
     const getMode = () => isSessionPage ? (sessionConfig?.mode || "flashcards") : modeSelect.value;
 
     function renderCollectionTitle() {
@@ -196,7 +199,6 @@
                 }
                 if (sessionConfig?.focus) focusSelect.value = sessionConfig.focus;
                 if (sessionConfig?.count) countSelect.value = sessionConfig.count;
-                if (sessionConfig?.mode) modeSelect.value = sessionConfig.mode;
             }
             if (loadMessage && isSessionPage && scheduleReady) {
                 const due = vocabulary.filter(isDue).length;
