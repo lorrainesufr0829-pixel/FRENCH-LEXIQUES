@@ -1290,6 +1290,47 @@
   "Email rate limit exceeded": "Trop de demandes par e-mail. Veuillez réessayer plus tard."
 });
 
+  // Complete interface-language coverage for keys previously present in only one dictionary.
+  Object.assign(dictionaries.fr, {
+    "Category:": "Catégorie :",
+    "English": "English",
+    "Français": "Français",
+    "中文": "中文",
+    "completed": "terminé",
+    "% completed": "% terminé",
+    "Search vocabulary…": "Rechercher dans le vocabulaire…",
+    "Unable to load vocabulary. Please refresh the page.": "Impossible de charger le vocabulaire. Actualisez la page et réessayez.",
+    "No vocabulary is available for study.": "Aucun vocabulaire n’est disponible pour l’apprentissage.",
+    "There are no words in this collection yet.": "Cette collection ne contient pas encore de mots.",
+    "Your review could not be synced. Please try again.": "Votre révision n’a pas pu être synchronisée. Veuillez réessayer.",
+    "Your review was not saved. Please check your connection and try again.": "Votre révision n’a pas été enregistrée. Vérifiez votre connexion et réessayez.",
+    "You reviewed ": "Vous avez révisé ",
+    " cards. ": " cartes. ",
+    " again · ": " à revoir · ",
+    " hard · ": " difficiles · ",
+    " good · ": " bonnes · ",
+    " easy.": " faciles.",
+    " Days": " jours",
+    " Words": " mots",
+    "Signed in": "Connecté",
+    "新增 ": "Ajout de ",
+    " 个单词": " mots",
+    "已有单词 ": "Mots déjà présents : ",
+    "添加分类关联 ": "Associations de catégories ajoutées : ",
+    "导入完成：": "Importation terminée : ",
+    "导入失败，请确认文件格式、登录状态及 Supabase 数据库权限。": "Échec de l’importation. Vérifiez le format du fichier, votre session et les autorisations de la base de données Supabase.",
+    "words available": "mots disponibles",
+    "DELF A1": "DELF A1",
+    "DELF A2": "DELF A2",
+    "DELF B1": "DELF B1",
+    "DELF B2": "DELF B2",
+    "DALF C1": "DALF C1",
+    "DALF C2": "DALF C2"
+  });
+  Object.assign(dictionaries.zh, {
+    "Which French word did you hear ?": "你听到的是哪个法语单词？"
+  });
+
   const current = () => localStorage.getItem(storageKey) || "en";
   const originalText = new WeakMap();
   const originalAttributes = new WeakMap();
