@@ -2178,10 +2178,16 @@
   }
 
   function translateCompositeText(value, language) {
-    if (!value.includes(" · ")) return null;
-    const parts = value.split(" · ");
-    const translated = parts.map(part => dictionaries[language]?.[part] || dictionaries[language]?.[part.toUpperCase()] || translateDynamicText(part, language));
-    return translated.every(Boolean) ? translated.join(" · ") : null;
+    if (!value.includes("·")) return null;
+    const parts = value.split("·").map(part => part.trim());
+    if (parts.length < 2) return null;
+    let changed = false;
+    const translated = parts.map(part => {
+      const result = dictionaries[language]?.[part] || dictionaries[language]?.[part.toUpperCase()] || translateDynamicText(part, language);
+      if (result && result !== part) changed = true;
+      return result || part;
+    });
+    return changed ? translated.join(" · ") : null;
   }
 
   function translateNode(node, language) {
