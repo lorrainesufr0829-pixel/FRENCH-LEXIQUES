@@ -18,10 +18,9 @@ class MainActivity : Activity() {
     private lateinit var webView: WebView
 
     companion object {
-        private const val START_URL =
-            "https://lorrainesufr0829-pixel.github.io/FRENCH-LEXIQUES/index.html"
-        private const val ALLOWED_HOST = "lorrainesufr0829-pixel.github.io"
-        private const val ALLOWED_PATH_PREFIX = "/FRENCH-LEXIQUES/"
+        private const val START_URL = "https://french-lexiques.pages.dev/"
+        private const val ALLOWED_HOST = "french-lexiques.pages.dev"
+        private const val ALLOWED_PATH_PREFIX = "/"
     }
 
     @SuppressLint("SetJavaScriptEnabled")
