@@ -270,7 +270,9 @@
                     ? preparedCollectionSession.fresh
                     : vocabulary.filter(isNew).length;
                 loadMessage.textContent = collectionMode
-                    ? due + " due for review · " + fresh + " new in the current Group"
+                    ? (preparedCollectionSession && !preparedCollectionSession.queue.length
+                        ? "本词书目前没有到期复习词汇或待学新词。请按计划稍后回来复习。"
+                        : due + " due for review · " + fresh + " new in the current Group")
                     : vocabulary.length + " words available · " + due + " due for review";
             } else if (loadMessage && !loadMessage.textContent.startsWith("Vocabulary loaded")) {
                 loadMessage.textContent = collectionMode && !isSessionPage
