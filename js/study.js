@@ -865,20 +865,25 @@
     }
 
     if (startButton) startButton.addEventListener("click", startSession);
-    $("reveal-answer-btn").addEventListener("click", revealAnswer);
-    $("study-audio-btn").addEventListener("click", speakWord);
-    $("recall-answer-form").addEventListener("submit", event => {
-        event.preventDefault();
-        checkRecall();
-    });
-    $("exit-study-btn").addEventListener("click", exitSession);
-    $("study-again-btn").addEventListener("click", exitSession);
-    ratingPanel.querySelectorAll("[data-rating]").forEach(button => {
-        button.addEventListener("click", () => rateCard(button.dataset.rating));
-    });
+
+    // Training controls exist only on study-session.html. Keep their event
+    // bindings off the setup page so initialization can reach loadStudyVocabulary().
+    if (isSessionPage) {
+        $("reveal-answer-btn")?.addEventListener("click", revealAnswer);
+        $("study-audio-btn")?.addEventListener("click", speakWord);
+        $("recall-answer-form")?.addEventListener("submit", event => {
+            event.preventDefault();
+            checkRecall();
+        });
+        $("exit-study-btn")?.addEventListener("click", exitSession);
+        $("study-again-btn")?.addEventListener("click", exitSession);
+        ratingPanel?.querySelectorAll("[data-rating]").forEach(button => {
+            button.addEventListener("click", () => rateCard(button.dataset.rating));
+        });
+    }
 
     document.addEventListener("keydown", event => {
-        if (session.hidden || event.repeat || event.target.matches("input, textarea, select")) return;
+        if (!session || session.hidden || event.repeat || event.target.matches("input, textarea, select")) return;
         if (event.code === "Space" && getMode() === "flashcards" && !$("reveal-answer-btn").hidden) {
             event.preventDefault();
             revealAnswer();
