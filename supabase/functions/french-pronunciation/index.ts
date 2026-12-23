@@ -194,7 +194,7 @@ Deno.serve(async(req)=>{
         return json({
           error:"A complete human recording could not be assembled for this phrase.",
           missingWords
-        },404);
+        },200);
       }
     }
     const detail=humanRecordingError instanceof Error?humanRecordingError.message:"";
