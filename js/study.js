@@ -150,7 +150,17 @@
 
             if (categorySelect) {
                 populateCategories();
-                if (sessionConfig?.category) categorySelect.value = sessionConfig.category;
+                if (sessionConfig?.collectionId) {
+                    const collectionOption = document.createElement("option");
+                    collectionOption.value = "all";
+                    collectionOption.textContent = sessionConfig.collectionTitle || "Exam Collection";
+                    categorySelect.replaceChildren(collectionOption);
+                    categorySelect.value = "all";
+                    categorySelect.disabled = true;
+                } else {
+                    categorySelect.disabled = false;
+                    if (sessionConfig?.category) categorySelect.value = sessionConfig.category;
+                }
                 if (sessionConfig?.focus) focusSelect.value = sessionConfig.focus;
                 if (sessionConfig?.count) countSelect.value = sessionConfig.count;
                 if (sessionConfig?.mode) modeSelect.value = sessionConfig.mode;
@@ -255,8 +265,9 @@
             const orderedBookWords = [...filtered].sort((a, b) =>
                 Number(a.sort_order || 0) - Number(b.sort_order || 0) || String(a.word).localeCompare(String(b.word))
             );
-            let persistedGroup = null;
             let dailyNewLimit = 20;
+            let groupNumber = 0;
+            let newWords = [];
             try {
                 const { data: authData, error: authError } = await supabaseClient.auth.getSession();
                 const userId = authData?.session?.user?.id;
@@ -268,25 +279,44 @@
                     .eq("collection_id", sessionConfig.collectionId)
                     .maybeSingle();
                 if (progressError || !bookProgress) throw progressError || new Error("This book is not in your personal library.");
-                persistedGroup = Number(bookProgress.current_group || 0);
-                dailyNewLimit = Math.max(1, Math.min(20, Number(bookProgress.group_size || 20)));
+
+                // The count selected on study.html is authoritative for the next
+                // personal-book Group. "All" keeps the book's existing Group size.
+                const requestedGroupSize = Number(sessionConfig.count);
+                dailyNewLimit = [10, 20].includes(requestedGroupSize)
+                    ? requestedGroupSize
+                    : Math.max(1, Math.min(20, Number(bookProgress.group_size || 20)));
+
+                // Re-derive the Group from the first unlearned word whenever the
+                // Group size changes, preserving every existing review record.
+                const firstUnlearnedIndex = orderedBookWords.findIndex(isNew);
+                groupNumber = firstUnlearnedIndex < 0
+                    ? 0
+                    : Math.floor(firstUnlearnedIndex / dailyNewLimit) + 1;
+
+                if (Number(bookProgress.group_size || 20) !== dailyNewLimit
+                    || Number(bookProgress.current_group || 0) !== groupNumber) {
+                    const { error: updateError } = await supabaseClient
+                        .from("user_exam_collections")
+                        .update({ group_size: dailyNewLimit, current_group: groupNumber })
+                        .eq("user_id", userId)
+                        .eq("collection_id", sessionConfig.collectionId);
+                    if (updateError) throw updateError;
+                }
+
+                const groupStart = groupNumber > 0 ? (groupNumber - 1) * dailyNewLimit : 0;
+                // Resume the remaining unseen words in the current Group.
+                newWords = groupNumber > 0
+                    ? orderedBookWords.slice(groupStart, groupStart + dailyNewLimit).filter(isNew)
+                    : [];
             } catch (error) {
                 console.error("Load authoritative vocabulary book Group failed:", error);
                 if (loadMessage) {
                     loadMessage.hidden = false;
-                    loadMessage.textContent = "无法读取这本词书的个人学习进度。请确认已加入个人词书库，并完成数据库迁移。";
+                    loadMessage.textContent = "无法读取或更新这本词书的个人学习进度。请检查网络连接后刷新页面。";
                 }
                 return;
             }
-            const firstUnlearnedIndex = orderedBookWords.findIndex(isNew);
-            const fallbackGroup = firstUnlearnedIndex < 0 ? 0 : Math.floor(firstUnlearnedIndex / dailyNewLimit) + 1;
-            const groupNumber = persistedGroup === null ? fallbackGroup : persistedGroup;
-            const groupStart = groupNumber > 0 ? (groupNumber - 1) * dailyNewLimit : 0;
-            // Keep group boundaries stable: if a learner leaves halfway through a group,
-            // the next session resumes the remaining unseen words in that same group.
-            const newWords = groupNumber > 0
-                ? orderedBookWords.slice(groupStart, groupStart + dailyNewLimit).filter(isNew)
-                : [];
             const selected = [...dueWords, ...newWords];
             if (!selected.length) {
                 if (loadMessage) {
