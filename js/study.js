@@ -666,18 +666,18 @@
             if (playback && typeof playback.catch === "function") {
                 playback.catch(error => {
                     console.warn("Audio playback was blocked:", error);
-                    listeningAudioReady = false;
+                    listeningAudioReady = true;
                     button.disabled = false;
-                    button.textContent = "Retry pronunciation";
-                    status.textContent = "The browser blocked audio playback. Check site sound permissions, then tap to retry.";
+                    button.textContent = "Replay pronunciation";
+                    status.textContent = "The browser blocked automatic playback. Tap Replay pronunciation after checking site sound permissions.";
                 });
             }
         } catch (error) {
             console.warn("Audio playback could not start:", error);
-            listeningAudioReady = false;
+            listeningAudioReady = true;
             button.disabled = false;
-            button.textContent = "Retry pronunciation";
-            status.textContent = "The browser could not start audio playback. Check site sound permissions, then tap to retry.";
+            button.textContent = "Replay pronunciation";
+            status.textContent = "The browser could not start playback. Check site sound permissions, then tap Replay pronunciation.";
         }
     }
 
