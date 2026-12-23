@@ -100,10 +100,10 @@
       if (error) { alert("无法加入个人词书。请确认数据库迁移已部署。"); console.error(error); return; }
     }
     sessionStorage.setItem("lexique_study_session", JSON.stringify({
-      mode: "flashcards", focus: "all", category: "all", count: "all",
+      mode: "flashcards", focus: "all", category: "all", count: "20",
       collectionId: bookId, collectionTitle: title, collectionLevel: level
     }));
-    window.location.href = "study-session.html";
+    window.location.href = "study.html";
   }
 
   tabs.forEach(tab => tab.addEventListener("click", () => activate(tab.dataset.vocabTab)));
