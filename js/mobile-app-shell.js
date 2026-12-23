@@ -39,6 +39,7 @@
     installBanner.classList.add("is-expanded");
     action.textContent = "收起指南";
     action.setAttribute("aria-expanded", "true");
+    updateNativeInstallButton();
   };
 
   const hideInstallHelp = () => {
@@ -49,16 +50,22 @@
     message.textContent = "像 APP 一样独立启动，学习入口更方便。";
     message.classList.remove("is-visible");
     installBanner.classList.remove("is-expanded");
-    action.textContent = deferredInstallPrompt ? "安装" : "安装指南";
+    action.textContent = "安装指南";
     action.setAttribute("aria-expanded", "false");
+    updateNativeInstallButton();
+  };
+
+  const updateNativeInstallButton = () => {
+    if (!installBanner) return;
+    const nativeAction = installBanner.querySelector(".lx-pwa-native-install-action");
+    if (nativeAction) nativeAction.hidden = !deferredInstallPrompt;
   };
 
   const updateInstallButton = () => {
     if (!installBanner) return;
     const action = installBanner.querySelector(".lx-pwa-install-action");
-    if (action && !installBanner.classList.contains("is-expanded")) {
-      action.textContent = deferredInstallPrompt ? "安装" : "安装指南";
-    }
+    if (action && !installBanner.classList.contains("is-expanded")) action.textContent = "安装指南";
+    updateNativeInstallButton();
   };
 
   const setupInstallPrompt = () => {
@@ -68,51 +75,47 @@
     banner.setAttribute("aria-label", "安装 LEXIQUE");
     banner.innerHTML =
       '<div class="lx-pwa-install-copy"><strong>把 LEXIQUE 安装到桌面</strong>' +
-      '<span class="lx-pwa-install-message" aria-live="polite">像 APP 一样独立启动，学习入口更方便。</span></div>' +
+      '<span class="lx-pwa-install-message" aria-live="polite">像 APP 一样独立启动，学习入口更方便。</span>' +
+      '<button class="lx-pwa-native-install-action" type="button" hidden>尝试系统安装</button></div>' +
       '<button class="lx-pwa-install-action" type="button" aria-expanded="false">安装指南</button>' +
       '<button class="lx-pwa-install-dismiss" type="button" aria-label="关闭安装提示">×</button>';
 
     installBanner = banner;
     const action = banner.querySelector(".lx-pwa-install-action");
+    const nativeAction = banner.querySelector(".lx-pwa-native-install-action");
     const dismiss = banner.querySelector(".lx-pwa-install-dismiss");
 
-    action.addEventListener("click", async () => {
-      if (banner.classList.contains("is-expanded")) {
-        hideInstallHelp();
-        return;
-      }
-      if (!deferredInstallPrompt) {
-        showInstallHelp();
-        return;
-      }
-
+    const attemptSystemInstall = async () => {
+      if (!deferredInstallPrompt || !nativeAction) return;
       const promptEvent = deferredInstallPrompt;
       deferredInstallPrompt = null;
-      action.disabled = true;
-      action.textContent = "正在打开…";
+      nativeAction.disabled = true;
+      nativeAction.textContent = "正在打开系统安装…";
       const message = banner.querySelector(".lx-pwa-install-message");
       try {
         // prompt() must be called synchronously from the user's click gesture.
         const promptResult = promptEvent.prompt();
         if (promptResult && typeof promptResult.then === "function") await promptResult;
         const choice = await promptEvent.userChoice;
-        if (choice && choice.outcome === "accepted") {
-          message.textContent = "已接受安装请求，请按系统提示完成安装。";
-          message.classList.add("is-visible");
-          action.textContent = "等待安装";
-        } else {
-          message.textContent = "你暂时取消了安装。需要时可查看手动安装步骤。";
-          message.classList.add("is-visible");
-          action.textContent = "安装指南";
-        }
+        message.textContent = choice && choice.outcome === "accepted"
+          ? "已接受系统安装请求，请按浏览器提示完成安装。下方仍保留手动安装步骤。"
+          : getInstallHelp();
       } catch (error) {
         console.warn("[LEXIQUE] PWA install prompt failed:", error);
-        showInstallHelp();
+        message.textContent = getInstallHelp();
       } finally {
-        action.disabled = false;
+        message.classList.add("is-visible");
+        nativeAction.disabled = false;
+        updateNativeInstallButton();
         updateInstallButton();
       }
+    };
+
+    action.addEventListener("click", () => {
+      if (banner.classList.contains("is-expanded")) hideInstallHelp();
+      else showInstallHelp();
     });
+    nativeAction.addEventListener("click", attemptSystemInstall);
 
     dismiss.addEventListener("click", () => {
       banner.remove();
