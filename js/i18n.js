@@ -1974,6 +1974,47 @@
       if (language === "zh") return match[1] === "published" ? "词书已发布。" : "词书已下架。";
       if (language === "fr") return match[1] === "published" ? "Recueil publié." : "Recueil dépublié.";
     }
+
+    if ((match = value.match(/^AI 专属口令已设置。最近更新：(.*)$/))) {
+      if (language === "en") return `Dedicated AI password configured. Last updated: ${match[1]}`;
+      if (language === "fr") return `Mot de passe dédié à l’IA configuré. Dernière mise à jour : ${match[1]}`;
+    }
+    if ((match = value.match(/^AI 专属口令已更新，旧 AI 会话已全部失效。更新时间：(.*)$/))) {
+      if (language === "en") return `Dedicated AI password updated; all previous AI sessions have been invalidated. Updated: ${match[1]}`;
+      if (language === "fr") return `Mot de passe dédié à l’IA mis à jour ; toutes les anciennes sessions ont été invalidées. Mise à jour : ${match[1]}`;
+    }
+    if ((match = value.match(/^请求失败：(.+)$/))) {
+      if (language === "en") return `Request failed: ${match[1]}`;
+      if (language === "fr") return `Échec de la requête : ${match[1]}`;
+    }
+    if ((match = value.match(/^版本号 (.+) 已被另一条记录使用，请检查版本号。$/))) {
+      if (language === "en") return `Version ${match[1]} is already used by another entry. Check the version number.`;
+      if (language === "fr") return `La version ${match[1]} est déjà utilisée par une autre entrée. Vérifiez le numéro de version.`;
+    }
+    if ((match = value.match(/^新版本必须高于当前最新已发布版本 (.+)。$/))) {
+      if (language === "en") return `The new version must be higher than the latest published version ${match[1]}.`;
+      if (language === "fr") return `La nouvelle version doit être supérieure à la dernière version publiée ${match[1]}.`;
+    }
+    if ((match = value.match(/^保存失败：(.+)$/))) {
+      if (language === "en") return `Save failed: ${match[1]}`;
+      if (language === "fr") return `Échec de l’enregistrement : ${match[1]}`;
+    }
+    if ((match = value.match(/^删除失败：(.+)$/))) {
+      if (language === "en") return `Delete failed: ${match[1]}`;
+      if (language === "fr") return `Échec de la suppression : ${match[1]}`;
+    }
+    if ((match = value.match(/^加载失败：(.+)$/))) {
+      if (language === "en") return `Loading failed: ${match[1]}`;
+      if (language === "fr") return `Échec du chargement : ${match[1]}`;
+    }
+    if ((match = value.match(/^确定永久删除「(.+)」吗？删除后无法恢复，也不会再出现在审核或公开更新日志中。$/))) {
+      if (language === "en") return `Permanently delete “${match[1]}”? This cannot be undone, and the entry will no longer appear in review or public release notes.`;
+      if (language === "fr") return `Supprimer définitivement « ${match[1]} » ? Cette action est irréversible et l’entrée n’apparaîtra plus dans les validations ni dans les notes publiques.`;
+    }
+    if ((match = value.match(/^确认发布 (.+)「(.+)」？发布后所有用户都能在设置页面查看。$/))) {
+      if (language === "en") return `Confirm publication of version ${match[1]}, “${match[2]}”? All users will be able to view it in Settings after publication.`;
+      if (language === "fr") return `Confirmer la publication de la version ${match[1]}, « ${match[2]} » ? Tous les utilisateurs pourront la consulter dans les paramètres.`;
+    }
     return null;
   }
 
