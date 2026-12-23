@@ -71,6 +71,7 @@
     let reviewSaveQueue = Promise.resolve();
     let answerLocked = false;
     let scheduleReady = false;
+    let preparedCollectionSession = null;
 
     const shuffle = items => {
         const copy = [...items];
@@ -135,6 +136,64 @@
         }
     }
 
+    function mapCollectionWord(item) {
+        return {
+            ...item,
+            meaning: item.meaning || [item.meaning_zh, item.meaning_en].filter(Boolean).join(" / ") || item.meaning_fr || item.word,
+            level: sessionConfig.collectionLevel || "",
+            category: sessionConfig.collectionTitle || "Exam Collection",
+            category_names: [sessionConfig.collectionTitle || "Exam Collection"]
+        };
+    }
+
+    async function loadExamCollectionTrainingData() {
+        const requestedGroupSize = [10,  20].includes(Number(sessionConfig.count))
+            ? Number(sessionConfig.count)
+            : null;
+        const { data, error } = await supabaseClient.rpc("get_exam_collection_training_queue", {
+            p_collection_id: sessionConfig.collectionId,
+            p_requested_group_size: requestedGroupSize,
+            p_include_choice_pool: ["choice", "listening"].includes(getMode())
+        });
+
+        if (!error) {
+            const payload = Array.isArray(data) ? data[0] : data;
+            const items = Array.isArray(payload?.items) ? payload.items : [];
+            const selectedWords = items.map(item => mapCollectionWord(item.word || {}));
+            const reviewMap = Object.fromEntries(items
+                .filter(item => item.review && item.word?.id)
+                .map(item => [item.word.id, item.review]));
+            const choiceWords = (Array.isArray(payload?.choicePool) ? payload.choicePool : [])
+                .map(mapCollectionWord);
+            const vocabularyMap = new Map();
+            [...choiceWords, ...selectedWords].forEach(word => {
+                if (word?.id) vocabularyMap.set(word.id, word);
+            });
+            return {
+                vocabulary: [...vocabularyMap.values()],
+                reviewStates: reviewMap,
+                prepared: {
+                    queue: selectedWords.map(word => ({ word, retries: 0 })),
+                    groupNumber: Number(payload?.groupNumber || 0),
+                    due: Number(payload?.dueCount || 0),
+                    fresh: Number(payload?.freshCount || 0)
+                }
+            };
+        }
+
+        // Keep compatibility during rollout: if the database migration has not
+        // been applied yet, retain the previous complete-book loading path.
+        const missingRpc = error.code === "PGRST202" || error.code === "42883"
+            || /get_exam_collection_training_queue.*(not found|schema cache)|function .* does not exist/i.test(error.message || "");
+        if (!missingRpc) throw error;
+        console.warn("Fast exam collection queue RPC is not available yet; using the compatibility loader.", error);
+        const [words, reviews] = await Promise.all([
+            fetchAllCollectionWords(sessionConfig.collectionId),
+            getExamCollectionReviewStates(sessionConfig.collectionId)
+        ]);
+        return { vocabulary: words, reviewStates: reviews, prepared: null };
+    }
+
     async function loadStudyVocabulary() {
         renderCollectionTitle();
         if (startButton) startButton.disabled = true;
@@ -147,17 +206,19 @@
             // page, instead of fetching the same schedule before and after navigation.
             const collectionMode = Boolean(sessionConfig?.collectionId);
             const titlePromise = resolveCollectionTitle();
-            // The setup page only needs the selected book's ID and title.
-            // Load the full collection once, on the actual session page.
+            const collectionDataPromise = collectionMode && isSessionPage
+                ? loadExamCollectionTrainingData()
+                : null;
             const vocabularyPromise = collectionMode
-                ? (isSessionPage ? fetchAllCollectionWords(sessionConfig.collectionId) : Promise.resolve([]))
+                ? (isSessionPage ? collectionDataPromise.then(result => result.vocabulary) : Promise.resolve([]))
                 : getVocabulary();
             const reviewPromise = isSessionPage
                 ? (collectionMode
-                    ? getExamCollectionReviewStates(sessionConfig.collectionId)
-                        .then(data => ({ data })).catch(error => ({ error }))
-                    : getStudyReviewStates()
-                        .then(data => ({ data })).catch(error => ({ error })))
+                    ? collectionDataPromise.then(result => ({
+                        data: result.reviewStates,
+                        prepared: result.prepared
+                    })).catch(error => ({ error }))
+                    : getStudyReviewStates().then(data => ({ data })).catch(error => ({ error })))
                 : Promise.resolve(null);
 
             const [loadedVocabulary, reviewResult] = await Promise.all([
@@ -186,6 +247,7 @@
                         : "Vocabulary loaded, but review schedules could not be retrieved.";
             } else if (isSessionPage) {
                 reviewStates = reviewResult?.data || {};
+                preparedCollectionSession = collectionMode ? (reviewResult?.prepared || null) : null;
                 scheduleReady = true;
             }
 
@@ -201,10 +263,14 @@
                 if (sessionConfig?.count) countSelect.value = sessionConfig.count;
             }
             if (loadMessage && isSessionPage && scheduleReady) {
-                const due = vocabulary.filter(isDue).length;
-                const fresh = vocabulary.filter(isNew).length;
+                const due = collectionMode && preparedCollectionSession
+                    ? preparedCollectionSession.due
+                    : vocabulary.filter(isDue).length;
+                const fresh = collectionMode && preparedCollectionSession
+                    ? preparedCollectionSession.fresh
+                    : vocabulary.filter(isNew).length;
                 loadMessage.textContent = collectionMode
-                    ? vocabulary.length + " words in this book · " + due + " due for review · " + fresh + " new"
+                    ? due + " due for review · " + fresh + " new in the current Group"
                     : vocabulary.length + " words available · " + due + " due for review";
             } else if (loadMessage && !loadMessage.textContent.startsWith("Vocabulary loaded")) {
                 loadMessage.textContent = collectionMode && !isSessionPage
@@ -296,10 +362,22 @@
             return;
         }
 
-        if (collectionMode) {
-            // A book is a long-term learning pool, not one giant session.
-            // Review every due item first, then introduce at most 20 unseen words
-            // in the book's stable order. Words not yet due stay out of today's queue.
+        if (collectionMode && preparedCollectionSession) {
+            queue = preparedCollectionSession.queue.map(item => ({ word: item.word, retries: 0 }));
+            sessionConfig.sessionBreakdown = {
+                groupNumber: preparedCollectionSession.groupNumber,
+                due: preparedCollectionSession.due,
+                fresh: preparedCollectionSession.fresh
+            };
+            if (!queue.length) {
+                if (loadMessage) {
+                    loadMessage.hidden = false;
+                    loadMessage.textContent = "本词书目前没有到期复习词汇或待学新词。请按计划稍后回来复习。";
+                }
+                return;
+            }
+        } else if (collectionMode) {
+            // Compatibility path used only until the additive queue RPC migration is applied.
             const dueWords = filtered.filter(word => !isNew(word) && isDue(word))
                 .sort((a, b) => new Date(getSchedule(a)?.due_at || 0) - new Date(getSchedule(b)?.due_at || 0));
             const orderedBookWords = [...filtered].sort((a, b) =>
@@ -909,6 +987,8 @@
     });
 
     loadStudyVocabulary().then(() => {
-        if (isSessionPage && vocabulary.length) startSession();
+        if (isSessionPage && (preparedCollectionSession?.queue.length || (!sessionConfig?.collectionId && vocabulary.length))) {
+            startSession();
+        }
     });
 })();
