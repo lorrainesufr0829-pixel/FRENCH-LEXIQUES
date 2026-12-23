@@ -110,7 +110,7 @@ Deno.serve(async(req)=>{
     }));
     const legacyAudioPath=cacheChecks.find(Boolean);
     if(legacyAudioPath)return json({audioUrl:publicBase+legacyAudioPath,cached:true,...cachedMeta,audioPath:legacyAudioPath});
-    let recording=null;
+    let recording: Awaited<ReturnType<typeof wiktionaryAudio>> = null;
     let humanRecordingError:unknown=null;
     try {
       recording=await wiktionaryAudio(word);
