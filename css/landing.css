@@ -123,3 +123,16 @@ a:focus-visible{outline:3px solid #D5B84F;outline-offset:4px}
 }
 @media(hover:none){.feature-card:hover{transform:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hero-dog{animation:none}.button-primary,.button-secondary,.feature-card{transition:none}}
+
+
+/* Android / HarmonyOS safe-area refinements for the public welcome page. */
+@media(max-width:600px){
+ .landing-nav{
+   padding-top:max(10px,env(safe-area-inset-top,0px));
+   padding-left:max(16px,env(safe-area-inset-left,0px));
+   padding-right:max(16px,env(safe-area-inset-right,0px));
+ }
+ .landing-footer{
+   padding-bottom:max(34px,calc(24px + env(safe-area-inset-bottom,0px)));
+ }
+}
