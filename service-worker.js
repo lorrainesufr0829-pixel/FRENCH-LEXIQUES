@@ -1,7 +1,7 @@
 /* LEXIQUE PWA service worker.
    Cache only the static app shell and same-origin static assets.
    Never intercept or cache Supabase/auth/API requests or user records. */
-const CACHE_NAME = "lexique-pwa-shell-v3";
+const CACHE_NAME = "lexique-pwa-shell-v4";
 const APP_SHELL = [
   "./",
   "./index.html",
