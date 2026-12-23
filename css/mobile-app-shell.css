@@ -475,3 +475,22 @@
     line-height: 1;
   }
 }
+
+
+/* Expanded PWA install guidance: make the fallback visibly actionable on phones. */
+@media (max-width: 768px) {
+  body.lx-mobile-app .lx-pwa-install-banner.is-expanded {
+    grid-template-columns: minmax(0, 1fr) auto 28px;
+    align-items: start;
+  }
+  body.lx-mobile-app .lx-pwa-install-banner.is-expanded .lx-pwa-install-copy {
+    grid-column: 1 / -1;
+  }
+  body.lx-mobile-app .lx-pwa-install-message.is-visible {
+    margin-top: 8px;
+    font-size: 12px;
+    line-height: 1.65;
+    white-space: pre-line;
+  }
+  body.lx-mobile-app .lx-pwa-install-action:disabled { opacity: .65; }
+}
