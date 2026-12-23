@@ -1893,6 +1893,33 @@
     "暂时没有收到回复。":"Aucune réponse n’a été reçue.","暂时无法完成请求：":"Impossible de terminer la demande : "
   });
 
+
+  // Vocabulary-center status, collection progress and AI request feedback.
+  Object.assign(dictionaries.en, {
+    "正在加载你的词书…":"Loading your vocabulary books…","请先登录，查看个人词书。":"Please sign in to view your personal vocabulary books.",
+    "你还没有加入词书。可以前往“公共词书”选择一本开始学习。":"You have not joined any vocabulary books yet. Visit “Public books” to choose one and start learning.",
+    "尚未开始训练":"Training not started","个人词书加载失败。请确认个人词书数据库迁移已部署。":"Could not load personal books. Confirm that the personal-book database migration has been deployed.",
+    "正在加载公共词书…":"Loading public vocabulary books…","公共词书暂时无法加载，请稍后重试。":"Public vocabulary books are temporarily unavailable. Please try again later.",
+    "没有符合条件的词书。":"No books match your criteria.","无法加入个人词书。请确认数据库迁移已部署。":"Could not add the book to your library. Confirm that the database migration has been deployed.",
+    "继续训练":"Continue studying","加入并开始":"Join and start","正在加载…":"Loading…"
+  });
+  Object.assign(dictionaries.zh, {
+    "Loading your vocabulary books…":"正在加载你的词书…","Please sign in to view your personal vocabulary books.":"请先登录，查看个人词书。",
+    "You have not joined any vocabulary books yet. Visit “Public books” to choose one and start learning.":"你还没有加入词书。可以前往“公共词书”选择一本开始学习。",
+    "Training not started":"尚未开始训练","Could not load personal books. Confirm that the personal-book database migration has been deployed.":"个人词书加载失败。请确认个人词书数据库迁移已部署。",
+    "Loading public vocabulary books…":"正在加载公共词书…","Public vocabulary books are temporarily unavailable. Please try again later.":"公共词书暂时无法加载，请稍后重试。",
+    "No books match your criteria.":"没有符合条件的词书。","Could not add the book to your library. Confirm that the database migration has been deployed.":"无法加入个人词书。请确认数据库迁移已部署。",
+    "Continue studying":"继续训练","Join and start":"加入并开始"
+  });
+  Object.assign(dictionaries.fr, {
+    "正在加载你的词书…":"Chargement de vos recueils…","请先登录，查看个人词书。":"Connectez-vous pour consulter vos recueils personnels.",
+    "你还没有加入词书。可以前往“公共词书”选择一本开始学习。":"Vous n’avez encore rejoint aucun recueil. Consultez les « Recueils publics » pour en choisir un et commencer.",
+    "尚未开始训练":"Entraînement non commencé","个人词书加载失败。请确认个人词书数据库迁移已部署。":"Impossible de charger les recueils personnels. Vérifiez que la migration de la base de données correspondante est déployée.",
+    "正在加载公共词书…":"Chargement des recueils publics…","公共词书暂时无法加载，请稍后重试。":"Les recueils publics sont temporairement indisponibles. Veuillez réessayer plus tard.",
+    "没有符合条件的词书。":"Aucun recueil ne correspond à vos critères.","无法加入个人词书。请确认数据库迁移已部署。":"Impossible d’ajouter le recueil à votre bibliothèque. Vérifiez que la migration de la base de données est déployée.",
+    "继续训练":"Continuer l’entraînement","加入并开始":"Rejoindre et commencer"
+  });
+
   const current = () => localStorage.getItem(storageKey) || "en";
   const originalText = new WeakMap();
   const originalAttributes = new WeakMap();
@@ -2119,13 +2146,41 @@
       if (language === "en") return `Confirm publication of version ${match[1]}, “${match[2]}”? All users will be able to view it in Settings after publication.`;
       if (language === "fr") return `Confirmer la publication de la version ${match[1]}, « ${match[2]} » ? Tous les utilisateurs pourront la consulter dans les paramètres.`;
     }
+
+    if ((match = value.match(/^(\d+) 本$/))) {
+      if (language === "en") return `${match[1]} books`;
+      if (language === "fr") return `${match[1]} recueils`;
+    }
+    if ((match = value.match(/^当前 Group (\d+)$/))) {
+      if (language === "zh") return `当前第 ${match[1]} 组`;
+      if (language === "fr") return `Groupe actuel ${match[1]}`;
+      if (language === "en") return `Current Group ${match[1]}`;
+    }
+    if ((match = value.match(/^每组 (\d+) 词$/))) {
+      if (language === "zh") return `每组 ${match[1]} 个单词`;
+      if (language === "fr") return `${match[1]} mots par groupe`;
+      if (language === "en") return `${match[1]} words per group`;
+    }
+    if ((match = value.match(/^(\d+) 词$/))) {
+      if (language === "zh") return `${match[1]} 个单词`;
+      if (language === "fr") return `${match[1]} mots`;
+      if (language === "en") return `${match[1]} words`;
+    }
+    if ((match = value.match(/^暂时无法完成请求：(.+)$/))) {
+      if (language === "en") return `Unable to complete the request: ${match[1]}`;
+      if (language === "fr") return `Impossible de terminer la demande : ${match[1]}`;
+    }
+    if ((match = value.match(/^请求失败（(\d+)）$/))) {
+      if (language === "en") return `Request failed (${match[1]})`;
+      if (language === "fr") return `Échec de la requête (${match[1]})`;
+    }
     return null;
   }
 
   function translateCompositeText(value, language) {
     if (!value.includes(" · ")) return null;
     const parts = value.split(" · ");
-    const translated = parts.map(part => dictionaries[language]?.[part] || dictionaries[language]?.[part.toUpperCase()]);
+    const translated = parts.map(part => dictionaries[language]?.[part] || dictionaries[language]?.[part.toUpperCase()] || translateDynamicText(part, language));
     return translated.every(Boolean) ? translated.join(" · ") : null;
   }
 
