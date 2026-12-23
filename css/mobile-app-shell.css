@@ -416,3 +416,62 @@
     user-select: none;
   }
 }
+
+
+/* PWA install entry — shown only in the mobile app shell. */
+@media (max-width: 768px) {
+  body.lx-mobile-app .lx-pwa-install-banner {
+    position: fixed;
+    z-index: 9998;
+    left: 12px;
+    right: 12px;
+    bottom: calc(var(--lx-mobile-nav-height) + var(--lx-mobile-safe-bottom) + 10px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 28px;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 11px 12px 14px;
+    border: 1px solid rgba(36,91,72,.10);
+    border-radius: 17px;
+    background: rgba(255,255,250,.98);
+    box-shadow: 0 8px 26px rgba(31,54,43,.14);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+  .lx-pwa-install-copy { min-width: 0; }
+  .lx-pwa-install-copy strong {
+    display: block;
+    color: var(--lx-mobile-green-dark);
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  .lx-pwa-install-message {
+    display: block;
+    margin-top: 3px;
+    color: var(--lx-mobile-muted);
+    font-size: 10px;
+    line-height: 1.45;
+  }
+  .lx-pwa-install-message.is-visible { color: var(--lx-mobile-green-dark); }
+  .lx-pwa-install-action {
+    min-width: 58px;
+    min-height: 36px;
+    padding: 7px 12px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--lx-mobile-green);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .lx-pwa-install-dismiss {
+    width: 28px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #89938c;
+    font-size: 22px;
+    line-height: 1;
+  }
+}
