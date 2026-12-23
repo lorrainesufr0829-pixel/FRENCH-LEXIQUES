@@ -548,3 +548,26 @@ body[data-study-page="session"] :is(button,.study-text-button,#study-again-btn){
  body[data-study-page="session"] :is(.study-word,.flashcard-question h1,.mode-target-word){font-size:24px}
  body[data-study-page="session"] :is(.study-rating>p,#study-complete>p:not(.study-eyebrow)){font-size:16px}
 }
+
+
+/* Full-screen session safe-area handling for Android and HarmonyOS browsers. */
+html body[data-study-page="session"] .study-immersive-shell{
+  padding-top:max(6px,env(safe-area-inset-top,0px));
+  padding-bottom:max(8px,env(safe-area-inset-bottom,0px));
+}
+@media(max-width:760px){
+  body[data-study-page="session"] .study-immersive-shell{
+    width:calc(100% - 28px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));
+  }
+  body[data-study-page="session"] .immersive-topbar #exit-study-btn{
+    min-height:40px;
+    touch-action:manipulation;
+  }
+  body[data-study-page="session"] .mode-panel{
+    scroll-padding-block:16px;
+    -webkit-overflow-scrolling:touch;
+  }
+  body[data-study-page="session"] .recall-answer-form input{
+    scroll-margin-block:18px;
+  }
+}
