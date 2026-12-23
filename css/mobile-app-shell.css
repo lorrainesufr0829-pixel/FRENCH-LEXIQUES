@@ -1,0 +1,107 @@
+/* LEXIQUE mobile app shell
+   Android + HarmonyOS first. Desktop styles are intentionally untouched. */
+:root {
+  --lx-mobile-nav-height: 66px;
+  --lx-mobile-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --lx-mobile-green: #245b48;
+  --lx-mobile-green-dark: #194535;
+  --lx-mobile-paper: #f7f6ef;
+  --lx-mobile-ink: #24352d;
+  --lx-mobile-muted: #7b877f;
+}
+@media (max-width: 768px) {
+  html { min-height: 100%; scroll-padding-bottom: calc(var(--lx-mobile-nav-height) + var(--lx-mobile-safe-bottom) + 16px); }
+  body.lx-mobile-app {
+    min-height: 100dvh;
+    padding-bottom: calc(var(--lx-mobile-nav-height) + var(--lx-mobile-safe-bottom) + 18px);
+    overscroll-behavior-y: contain;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body.lx-mobile-app .site-header {
+    padding: 17px 18px 13px;
+    margin-bottom: 8px;
+    text-align: left;
+    background: var(--lx-mobile-paper);
+  }
+  body.lx-mobile-app .site-header h1 {
+    margin: 0;
+    color: var(--lx-mobile-green-dark);
+    font-size: 25px;
+    line-height: 1.1;
+    letter-spacing: .045em;
+  }
+  body.lx-mobile-app .site-header p {
+    margin: 4px 0 0;
+    color: var(--lx-mobile-muted);
+    font-size: 12px;
+  }
+  body.lx-mobile-app .learning-progress,
+  body.lx-mobile-app .main-navigation { display: none !important; }
+  body.lx-mobile-app :is(.main-content,.library-container,.study-container,.statistics-main,.import-container) {
+    width: auto;
+    max-width: none;
+    margin-left: 14px;
+    margin-right: 14px;
+  }
+  body.lx-mobile-app :is(button,a,input,select,textarea) {
+    touch-action: manipulation;
+  }
+  body.lx-mobile-app :is(input,select,textarea) {
+    scroll-margin-bottom: 110px;
+  }
+  .lx-mobile-bottom-nav {
+    position: fixed;
+    z-index: 10000;
+    inset: auto 0 0;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    min-height: calc(var(--lx-mobile-nav-height) + var(--lx-mobile-safe-bottom));
+    padding: 7px 8px calc(7px + var(--lx-mobile-safe-bottom));
+    background: rgba(255,255,250,.97);
+    border-top: 1px solid rgba(36,91,72,.10);
+    box-shadow: 0 -6px 24px rgba(31,54,43,.07);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+  .lx-mobile-bottom-nav a {
+    display: flex;
+    min-width: 0;
+    min-height: 48px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    border-radius: 14px;
+    color: #7c8981;
+    text-decoration: none;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.1;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .lx-mobile-bottom-nav a[aria-current="page"] {
+    color: var(--lx-mobile-green-dark);
+    background: #eaf1e9;
+  }
+  .lx-mobile-bottom-nav svg {
+    display: block;
+    width: 21px;
+    height: 21px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  body.lx-mobile-app :is(.study-workspace-hero,.statistics-heading,.vocabulary-workspace-heading) {
+    margin-top: 8px;
+  }
+}
+@media (max-width: 380px) {
+  .lx-mobile-bottom-nav { padding-left: 4px; padding-right: 4px; }
+  .lx-mobile-bottom-nav a { font-size: 9px; }
+}
+@media (prefers-reduced-motion: no-preference) and (max-width: 768px) {
+  .lx-mobile-bottom-nav a { transition: background-color .16s ease, color .16s ease; }
+}
