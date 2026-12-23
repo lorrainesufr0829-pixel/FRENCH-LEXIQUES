@@ -1985,6 +1985,42 @@
     "This book is not in your personal library.":"Ce recueil ne figure pas dans votre bibliothèque personnelle."
   });
 
+
+  Object.assign(dictionaries.en, {
+    "切换账户":"Switch account","This word was already in your Library. The selected categories have been added.":"This word was already in your Library. The selected categories have been added.",
+    "Supabase is unavailable.":"Supabase is unavailable.","No valid rows found. CSV needs word and meaning_zh columns.":"No valid rows found. The CSV must contain word and meaning_zh columns.",
+    "Please enter a book title.":"Please enter a book title.","Every word needs a French word and Chinese meaning.":"Every word needs a French word and Chinese meaning.",
+    "Your session has expired. Please log in again.":"Your session has expired. Please log in again.",
+    "Unable to verify whether this book has learner progress. Complete the personal-book database migration before editing.":"Unable to verify whether this book has learner progress. Complete the personal-book database migration before editing.",
+    "The database did not return the new version ID.":"The database did not return the new version ID.",
+    "The database did not return the new collection ID.":"The database did not return the new collection ID.",
+    "It is now visible to users.":"It is now visible to users.","It remains a private draft.":"It remains a private draft.",
+    "Vocabulary book saved successfully.":"Vocabulary book saved successfully.","Example sentence (French)":"Example sentence (French)",
+    "Example translation (Chinese)":"Example translation (Chinese)","Edit reading":"Edit reading"
+  });
+  Object.assign(dictionaries.zh, {
+    "Switch account":"切换账户","This word was already in your Library. The selected categories have been added.":"该单词已在个人词库中，所选分类已添加。",
+    "Supabase is unavailable.":"Supabase 暂不可用。","No valid rows found. The CSV must contain word and meaning_zh columns.":"未找到有效记录。CSV 文件必须包含 word 和 meaning_zh 两列。",
+    "Please enter a book title.":"请输入词书标题。","Every word needs a French word and Chinese meaning.":"每个单词都必须填写法语单词和中文释义。",
+    "Your session has expired. Please log in again.":"登录会话已过期，请重新登录。",
+    "Unable to verify whether this book has learner progress. Complete the personal-book database migration before editing.":"无法确认这本词书是否已有学习者进度。请先完成个人词书数据库迁移，再进行编辑。",
+    "The database did not return the new version ID.":"数据库未返回新版本 ID。","The database did not return the new collection ID.":"数据库未返回新词书 ID。",
+    "It is now visible to users.":"现在所有用户均可查看。","It remains a private draft.":"该词书仍为私有草稿。",
+    "Vocabulary book saved successfully.":"词书保存成功。","Example sentence (French)":"例句（法语）","Example translation (Chinese)":"例句翻译（中文）","Edit reading":"编辑阅读材料"
+  });
+  Object.assign(dictionaries.fr, {
+    "切换账户":"Changer de compte","This word was already in your Library. The selected categories have been added.":"Ce mot figurait déjà dans votre bibliothèque ; les catégories choisies ont été ajoutées.",
+    "Supabase is unavailable.":"Supabase n’est pas disponible.","No valid rows found. CSV needs word and meaning_zh columns.":"Aucune ligne valide. Le fichier CSV doit contenir les colonnes word et meaning_zh.",
+    "Please enter a book title.":"Veuillez saisir le titre du recueil.","Every word needs a French word and Chinese meaning.":"Chaque mot doit comporter un mot français et son sens en chinois.",
+    "Your session has expired. Please log in again.":"Votre session a expiré. Veuillez vous reconnecter.",
+    "Unable to verify whether this book has learner progress. Complete the personal-book database migration before editing.":"Impossible de vérifier si des apprenants ont déjà progressé dans ce recueil. Terminez la migration de la bibliothèque personnelle avant de le modifier.",
+    "The database did not return the new version ID.":"La base de données n’a pas renvoyé l’identifiant de la nouvelle version.",
+    "The database did not return the new collection ID.":"La base de données n’a pas renvoyé l’identifiant du nouveau recueil.",
+    "It is now visible to users.":"Le recueil est désormais visible par les utilisateurs.","It remains a private draft.":"Le recueil reste un brouillon privé.",
+    "Vocabulary book saved successfully.":"Recueil de vocabulaire enregistré.","Example sentence (French)":"Exemple de phrase (français)",
+    "Example translation (Chinese)":"Traduction de l’exemple (chinois)","Edit reading":"Modifier la lecture"
+  });
+
   const current = () => localStorage.getItem(storageKey) || "en";
   const originalText = new WeakMap();
   const originalAttributes = new WeakMap();
@@ -2255,6 +2291,15 @@
     if ((match = value.match(/^Group (\d+)$/))) {
       if (language === "zh") return `第 ${match[1]} 组`;
       if (language === "fr") return `Groupe ${match[1]}`;
+    }
+
+    if ((match = value.match(/^Removed (\d+) duplicate word entr(?:y|ies)\\.$/))) {
+      if (language === "zh") return `已移除 ${match[1]} 个重复单词。`;
+      if (language === "fr") return `${match[1]} doublon(s) supprimé(s).`;
+    }
+    if ((match = value.match(/^Created a new version\\. Existing learners remain on the previous version, which is now unpublished\\.(.*)$/))) {
+      if (language === "zh") return `已创建新版本。现有学习者仍使用旧版本，旧版本现已下架。${match[1]}`;
+      if (language === "fr") return `Une nouvelle version a été créée. Les apprenants actuels restent sur l’ancienne version, désormais dépubliée.${match[1]}`;
     }
     return null;
   }
