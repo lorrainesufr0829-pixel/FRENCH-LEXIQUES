@@ -8,7 +8,7 @@ const USER_AGENT = "LEXIQUE-French-Learning/1.0 (pronunciation lookup)";
 function json(body: unknown, status=200) { return new Response(JSON.stringify(body), {status,headers:{...corsHeaders,"Content-Type":"application/json"}}); }
 function cleanHtml(value: unknown): string { return String(value||"").replace(/<[^>]*>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/\s+/g," ").trim(); }
 function cleanInputWord(value: unknown): string {
-  return String(value ?? "").replace(/[\u00A0\u202F]/g, " ").replace(/[\u200B-\u200D\uFEFF]/g, "").normalize("NFC").replace(/\(\s*e\s*\)/giu, "").trim();
+  return String(value ?? "").replace(/[\u00A0\u202F]/g, " ").replace(/[\u200B-\u200D\uFEFF]/g, "").normalize("NFC").replace(/\(\s*e\s*\)/giu, "").replace(/\*+\s*$/u, "").trim();
 }
 function safeWord(word:string) { const safe=word.normalize("NFC").toLocaleLowerCase("fr-FR").trim().replace(/[’']/g,"-").replace(/\s+/g,"-").replace(/[^\p{L}\p{N}-]/gu,"").replace(/-+/g,"-").replace(/^-|-$/g,""); if(!safe||safe.length>80) throw new Error("Invalid French word"); return safe; }
 function extractFrenchAudioFile(wikitext:string,word:string):string|null {
