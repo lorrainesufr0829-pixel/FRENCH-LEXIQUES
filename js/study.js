@@ -62,7 +62,11 @@
     let answerCount = 0;
     let correctCount = 0;
     let startedAt = 0;
-    let saving = false;
+    // Keep answer/rating transitions independent from network persistence.
+    // A slow review write must never lock the next listening question.
+    let ratingLocked = false;
+    let reviewSaveQueue = Promise.resolve();
+    let answerLocked = false;
     let scheduleReady = false;
 
     const shuffle = items => {
@@ -389,6 +393,7 @@
         $("study-word-level").textContent = currentWord.level || (currentWord.level_names || []).join(" · ") || "VOCABULARY";
         $("study-word-category").textContent = wordCategories(currentWord).join(" · ") || "GENERAL";
         ratingPanel.hidden = true;
+        answerLocked = false;
         ratingPanel.querySelectorAll("button").forEach(button => button.disabled = false);
         if (mode === "flashcards") {
             $("study-word").textContent = currentWord.word;
@@ -498,7 +503,8 @@
             }
 
             button.addEventListener("click", () => {
-                if (saving || button.disabled) return;
+                if (answerLocked || button.disabled) return;
+                answerLocked = true;
                 const correct = option.id === currentWord.id;
                 answerCount++;
                 if (correct) correctCount++;
@@ -759,7 +765,8 @@
     }
 
     function checkRecall() {
-        if (!currentWord || saving || $("study-answer").disabled) return;
+        if (!currentWord || answerLocked || $("study-answer").disabled) return;
+        answerLocked = true;
         const rawAnswer = $("study-answer").value.trim();
         if (!rawAnswer) {
             $("recall-feedback").textContent = "Enter your French answer first.";
@@ -783,9 +790,10 @@
         ratingPanel.hidden = false;
     }
 
-    async function rateCard(rating) {
-        if (!currentWord || saving || !ratings.includes(rating)) return;
-        saving = true;
+    function rateCard(rating) {
+        if (!currentWord || ratingLocked || !ratings.includes(rating)) return;
+        ratingLocked = true;
+        answerLocked = true;
         const buttons = [...ratingPanel.querySelectorAll("[data-rating]")];
         buttons.forEach(button => button.disabled = true);
         const reviewed = currentWord;
@@ -798,11 +806,13 @@
         completedCount++;
         currentWord = null;
 
-        // Render the next question immediately. Persistence continues in the
-        // background so database round-trips do not hold the learner at this card.
+        // Release the interaction lock before rendering. Review persistence is
+        // serialized separately so slow Supabase writes cannot block the next
+        // question or its difficulty rating.
+        ratingLocked = false;
         renderCard();
 
-        try {
+        reviewSaveQueue = reviewSaveQueue.then(async () => {
             if (sessionConfig?.collectionId) {
                 if (scheduleReady) {
                     const state = await saveExamCollectionReview(sessionConfig.collectionId, reviewed, rating);
@@ -822,22 +832,18 @@
                     );
                 }
             }
-        } catch (error) {
+        }).catch(error => {
             console.error("Unable to save study review:", error);
             const message = error.message === "STUDY_REVIEW_TABLE_MISSING"
                 ? "Run the Supabase migration before using long-term review scheduling."
                 : error.message === "BOOK_REVIEW_TABLE_MISSING"
                     ? "词书复习记录暂时无法保存，请检查网络连接后重试。"
                     : "Could not save this review. Check your connection and try again.";
-            const feedbackId = getMode() === "flashcards" ? "flashcard-feedback" : getMode() === "recall" ? "recall-feedback" : getMode() === "listening" ? "listening-feedback" : "choice-feedback";
-            const feedback = $(feedbackId);
-            if (feedback) {
-                feedback.textContent = message;
-                feedback.className = "study-feedback is-incorrect";
+            if (loadMessage) {
+                loadMessage.hidden = false;
+                loadMessage.textContent = message;
             }
-        } finally {
-            saving = false;
-        }
+        });
     }
 
     function finishSession() {
