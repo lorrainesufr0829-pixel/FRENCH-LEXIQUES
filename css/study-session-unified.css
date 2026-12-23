@@ -93,3 +93,31 @@ body[data-study-page="session"] .study-rating-note { color:var(--lexique-muted,#
 body[data-study-page="session"] #study-complete.study-complete:not([hidden]) { background:transparent!important; }
 body[data-study-page="session"] #study-complete .study-eyebrow { display:block; padding:0!important; border:0!important; border-radius:0!important; background:transparent!important; color:var(--lexique-accent,#1d8f5a)!important; font-weight:850!important; transform:none!important; }
 body[data-study-page="session"] #study-complete h3 { margin-top:0!important; font-size:clamp(38px,5.5vw,66px)!important; text-shadow:none!important; }
+
+
+/* Final page-owner overrides: neutralize legacy !important declarations. */
+body[data-study-page="session"] .study-session-top {
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+body[data-study-page="session"] .study-session-top h3 {
+    color: var(--lexique-text, #202923) !important;
+    text-shadow: none !important;
+}
+body[data-study-page="session"] .study-progress-track {
+    border: 0 !important;
+    border-radius: 999px !important;
+    box-shadow: none !important;
+}
+body[data-study-page="session"] #study-progress-fill {
+    background: var(--lexique-accent, #1d8f5a) !important;
+}
+body[data-study-page="session"] #study-complete {
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+body[data-study-page="session"] #study-complete h3 {
+    text-shadow: none !important;
+}
