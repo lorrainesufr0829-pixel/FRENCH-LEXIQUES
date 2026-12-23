@@ -666,7 +666,6 @@
             }
             return;
         }
-        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
         try {
             listeningAudio.currentTime = 0;
             const playback = listeningAudio.play();
