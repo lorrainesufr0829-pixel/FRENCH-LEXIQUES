@@ -1,6 +1,5 @@
 // Supabase Edge Function: french-pronunciation
 // Prefer human-recorded French audio from fr.wiktionary.org / Wikimedia Commons.
-// Optional fallback secret: GOOGLE_TTS_API_KEY
 // Supabase supplies SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY automatically.
 const corsHeaders = {"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
 const WIKTIONARY_API = "https://fr.wiktionary.org/w/api.php";
@@ -60,12 +59,39 @@ async function uploadObject(url:string,key:string,body:Uint8Array,mime:string) {
     throw new Error(`Supabase Storage upload failed (${response.status}): ${detail || response.statusText}`);
   }
 }
-async function googleAudio(word:string,key:string) {
-  const response=await fetch(`https://texttospeech.googleapis.com/v1/text:synthesize?key=${encodeURIComponent(key)}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({input:{text:word},voice:{languageCode:"fr-FR",name:"fr-FR-Neural2-A"},audioConfig:{audioEncoding:"MP3",speakingRate:0.92}})});
-  if(!response.ok){console.error("Google TTS error:",response.status,await response.text());throw new Error("French speech generation failed. Check TTS API key and billing.");}
-  const data=await response.json();if(!data.audioContent)throw new Error("Speech provider returned empty audio.");
-  return Uint8Array.from(atob(data.audioContent),(char)=>char.charCodeAt(0));
+async function resolveHumanWordAudio(word:string,supabaseUrl:string,serviceKey:string) {
+  const safe=safeWord(word);
+  const slug=safe.normalize("NFD").replace(/\p{M}/gu,"").replace(/œ/g,"oe").replace(/æ/g,"ae").replace(/[^a-z0-9-]/g,"");
+  const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(safe));
+  const suffix=Array.from(new Uint8Array(digest).slice(0,4),(byte)=>byte.toString(16).padStart(2,"0")).join("");
+  const base=`fr/${slug}-${suffix}`,metaPath=base+".json";
+  const publicBase=`${supabaseUrl}/storage/v1/object/public/french-audio/`;
+  let cachedMeta:Record<string,unknown>={};
+  try { const response=await fetch(publicBase+metaPath,{cache:"no-store"}); if(response.ok)cachedMeta=await response.json(); } catch(_) {}
+  if(cachedMeta.source!=="Wiktionnaire / Wikimedia Commons")cachedMeta={};
+  const allowed=["ogg","mp3","wav","flac","m4a","webm"];
+  const known=typeof cachedMeta.audioPath==="string" && allowed.some(ext=>cachedMeta.audioPath===base+"."+ext) ? cachedMeta.audioPath : null;
+  if(known) {
+    const head=await fetch(publicBase+known,{method:"HEAD",cache:"no-store"});
+    if(head.ok)return {word,audioUrl:publicBase+known,...cachedMeta};
+  }
+  const recording=await wiktionaryAudio(word);
+  if(!recording)return null;
+  const media=await fetch(recording.url,{headers:{"User-Agent":USER_AGENT}});
+  if(!media.ok)throw new Error(`Wikimedia recording download failed (${media.status}).`);
+  const bytes=new Uint8Array(await media.arrayBuffer());
+  const responseMime=(media.headers.get("content-type")||"").split(";")[0].trim().toLowerCase();
+  const declaredMime=(recording.mime||"").split(";")[0].trim().toLowerCase();
+  const candidates=[responseMime,declaredMime],isOgg=/\.ogg$/i.test(new URL(recording.url).pathname);
+  const mime=candidates.find(type=>type.startsWith("audio/"))||(isOgg&&candidates.includes("application/ogg")?"audio/ogg":candidates.find(Boolean)||"application/octet-stream");
+  if(!mime.startsWith("audio/"))throw new Error("Wikimedia returned a file that is not recognized as audio.");
+  const audioPath=base+"."+audioExtension(mime);
+  await uploadObject(`${supabaseUrl}/storage/v1/object/french-audio/${audioPath}`,serviceKey,bytes,mime);
+  const metadata={source:"Wiktionnaire / Wikimedia Commons",sourceUrl:recording.descriptionUrl,attribution:recording.artist,license:recording.license,licenseUrl:recording.licenseUrl,audioMime:mime,audioPath};
+  await uploadObject(`${supabaseUrl}/storage/v1/object/french-audio/${metaPath}`,serviceKey,new TextEncoder().encode(JSON.stringify(metadata)),"application/json");
+  return {word,audioUrl:publicBase+audioPath,...metadata};
 }
+
 Deno.serve(async(req)=>{
   if(req.method==="OPTIONS")return new Response("ok",{headers:corsHeaders});
   if(req.method!=="POST")return json({error:"Method not allowed"},405);
@@ -90,8 +116,9 @@ Deno.serve(async(req)=>{
       if(metadataResponse.ok)cachedMeta=await metadataResponse.json();
     } catch(_) {}
 
+    const hasHumanCache=cachedMeta.source==="Wiktionnaire / Wikimedia Commons";
     const allowedExtensions=["ogg","mp3","wav","flac","m4a","webm"];
-    const knownAudioPath=typeof cachedMeta.audioPath==="string" &&
+    const knownAudioPath=hasHumanCache && typeof cachedMeta.audioPath==="string" &&
       cachedMeta.audioPath.startsWith(base+".") &&
       allowedExtensions.some(extension=>cachedMeta.audioPath===base+"."+extension)
       ? cachedMeta.audioPath : null;
@@ -103,11 +130,11 @@ Deno.serve(async(req)=>{
 
     // Backward compatibility for audio uploaded before audioPath was added to metadata.
     // Check legacy extensions concurrently instead of waiting through six serial HEAD requests.
-    const cacheChecks=await Promise.all(allowedExtensions.map(async extension=>{
+    const cacheChecks=hasHumanCache ? await Promise.all(allowedExtensions.map(async extension=>{
       const path=base+"."+extension;
       const response=await fetch(publicBase+path,{method:"HEAD",cache:"no-store"});
       return response.ok?path:null;
-    }));
+    })) : [];
     const legacyAudioPath=cacheChecks.find(Boolean);
     if(legacyAudioPath)return json({audioUrl:publicBase+legacyAudioPath,cached:true,...cachedMeta,audioPath:legacyAudioPath});
     let recording: Awaited<ReturnType<typeof wiktionaryAudio>> = null;
@@ -133,25 +160,36 @@ Deno.serve(async(req)=>{
           return json({audioUrl:publicBase+audioPath,cached:false,...metadata});
         } catch(error) {
           humanRecordingError=error;
-          console.warn("Human French recording was found but could not be stored; trying configured fallback.",error);
+          console.warn("Human French recording was found but could not be stored; continuing human-recording lookup.",error);
         }
       }
     } catch(error) {
       humanRecordingError=error;
-      console.warn("Wiktionnaire/Wikimedia lookup failed; trying configured fallback.",error);
+      console.warn("Wiktionnaire/Wikimedia lookup failed; continuing human-recording lookup.",error);
     }
-    const googleKey=Deno.env.get("GOOGLE_TTS_API_KEY");
-    if(!googleKey){
-      const detail=humanRecordingError instanceof Error?humanRecordingError.message:"";
-      return json({error:detail
-        ? `Human recording lookup failed and no cloud fallback is configured. ${detail}`
-        : "No human recording was found for this word. Optional cloud TTS fallback is not configured."},404);
+
+    // Exact phrase lookup has already been attempted. If no phrase recording exists,
+    // retrieve independently verified human recordings for its lexical tokens.
+    const tokens=Array.from(word.matchAll(/[\p{L}\p{M}]+(?:[’'-][\p{L}\p{M}]+)*/gu),match=>match[0]);
+    const uniqueTokens=[...new Set(tokens.map(token=>token.normalize("NFC")))];
+    if(uniqueTokens.length>1) {
+      const resolved=await Promise.all(uniqueTokens.map(async token=>{
+        try { return await resolveHumanWordAudio(token,supabaseUrl,serviceKey); }
+        catch(error) { console.warn("Human recording lookup failed for phrase token:",token,error); return null; }
+      }));
+      const available=resolved.filter(Boolean) as Array<NonNullable<(typeof resolved)[number]>>;
+      if(available.length) {
+        const first=available[0];
+        return json({
+          phrase:word,
+          playbackMode:"word-by-word",
+          audioSegments:available.map(({word:token,audioUrl,source,sourceUrl,attribution,license,licenseUrl})=>({word:token,audioUrl,source,sourceUrl,attribution,license,licenseUrl})),
+          missingWords:uniqueTokens.filter(token=>!available.some(item=>item.word===token)),
+          source:first.source,sourceUrl:first.sourceUrl,attribution:first.attribution,license:first.license,licenseUrl:first.licenseUrl
+        });
+      }
     }
-    const bytes=await googleAudio(word,googleKey);
-    const audioPath=base+".mp3";
-    await uploadObject(`${supabaseUrl}/storage/v1/object/french-audio/${audioPath}`,serviceKey,bytes,"audio/mpeg");
-    const metadata={source:"Google Cloud Text-to-Speech",sourceUrl:"https://cloud.google.com/text-to-speech",attribution:"Synthetic French voice",license:"Provider-generated audio",licenseUrl:"https://cloud.google.com/terms",audioMime:"audio/mpeg",audioPath};
-    await uploadObject(`${supabaseUrl}/storage/v1/object/french-audio/${metaPath}`,serviceKey,new TextEncoder().encode(JSON.stringify(metadata)),"application/json");
-    return json({audioUrl:publicBase+audioPath,cached:false,...metadata});
+    const detail=humanRecordingError instanceof Error?humanRecordingError.message:"";
+    return json({error:detail ? `No verified human recording could be retrieved. ${detail}` : "No human recording was found for this word or phrase."},404);
   }catch(error){console.error("Pronunciation function error:",error);return json({error:error instanceof Error?error.message:"Unexpected pronunciation service error."},500);}
 });

@@ -492,7 +492,6 @@
         }
         listeningAudioWord = "";
         listeningAudioReady = false;
-        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     }
 
     function renderAudioAttribution(data) {
@@ -528,26 +527,34 @@
         const key = cleanPronunciationWord(word);
         if (!key) return Promise.reject(new Error("Invalid pronunciation word."));
         if (listeningAudioAssets.has(key)) return listeningAudioAssets.get(key);
-
         const assetPromise = (async () => {
-            const { data, error } = await supabaseClient.functions.invoke(
-                "french-pronunciation",
-                { body: { word: key } }
-            );
+            const { data, error } = await supabaseClient.functions.invoke("french-pronunciation", { body: { word: key } });
             if (error) throw error;
-            if (!data || typeof data.audioUrl !== "string" || !data.audioUrl) {
-                throw new Error(data?.error || "No pronunciation audio is available for this word.");
-            }
-            const audio = new Audio();
-            audio.preload = "auto";
-            audio.src = data.audioUrl;
-            audio.load();
-            return { data, audio };
-        })().catch(error => {
-            listeningAudioAssets.delete(key);
-            throw error;
-        });
-
+            const segments = Array.isArray(data?.audioSegments) ? data.audioSegments : null;
+            const urls = segments?.map(segment => segment?.audioUrl).filter(Boolean) || (data?.audioUrl ? [data.audioUrl] : []);
+            if (!urls.length) throw new Error(data?.error || "No human pronunciation recording is available.");
+            const media = urls.map(url => { const element = new Audio(); element.preload = "auto"; element.src = url; element.load(); return element; });
+            let endedHandler = null;
+            const controller = {
+                currentTime: 0, error: null, oncanplay: null, onended: null, onerror: null,
+                get readyState() { return media[0]?.readyState || 0; },
+                load() { media.forEach(element => element.load()); },
+                play() {
+                    const playAt = index => {
+                        if (index >= media.length) { endedHandler?.(); return Promise.resolve(); }
+                        const element = media[index];
+                        element.currentTime = 0;
+                        element.onended = () => index + 1 < media.length ? playAt(index + 1) : endedHandler?.();
+                        return element.play();
+                    };
+                    return playAt(0);
+                }
+            };
+            Object.defineProperty(controller,"oncanplay",{set(handler){media[0].oncanplay=handler;},get(){return media[0].oncanplay;}});
+            Object.defineProperty(controller,"onended",{set(handler){endedHandler=handler;},get(){return endedHandler;}});
+            Object.defineProperty(controller,"onerror",{set(handler){media.forEach(element=>{element.onerror=()=>{controller.error=element.error||new Error("Audio segment failed to load.");handler?.();};});},get(){return media.find(element=>element.error)?.error||null;}});
+            return { data, audio: controller };
+        })().catch(error => { listeningAudioAssets.delete(key); throw error; });
         listeningAudioAssets.set(key, assetPromise);
         return assetPromise;
     }
@@ -621,7 +628,8 @@
             audio.oncanplay = markReady;
             audio.onended = () => {
                 if (requestId !== listeningAudioRequest || listeningAudio !== audio) return;
-                status.textContent = "Listen again or choose the word you heard.";
+                const missing = Array.isArray(data.missingWords) && data.missingWords.length ? " No human recording for: " + data.missingWords.join(", ") + "." : "";
+                status.textContent = "Listen again or choose the word you heard." + missing;
                 button.textContent = "Replay pronunciation";
             };
             audio.onerror = markFailed;
@@ -640,7 +648,7 @@
             listeningAudioReady = false;
             button.disabled = false;
             button.textContent = "Retry pronunciation";
-            status.textContent = error?.message || "No French audio could be found for this word. Tap to retry.";
+            status.textContent = error?.message || "No human recording could be found for this word or phrase. Tap to retry.";
         }
     }
 
@@ -658,7 +666,6 @@
             }
             return;
         }
-        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
         try {
             listeningAudio.currentTime = 0;
             const playback = listeningAudio.play();
