@@ -406,3 +406,13 @@
   }
   body.lx-mobile-app .reading-vocab-status { line-height: 1.5; }
 }
+
+
+/* HarmonyOS touch dragging: prevent the browser from treating mascot drags as page gestures. */
+@media (max-width: 768px) {
+  body.lx-mobile-app .lx-floating-mascot .lx-floating-mascot-button {
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+}
