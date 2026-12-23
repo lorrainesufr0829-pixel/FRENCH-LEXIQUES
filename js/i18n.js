@@ -1922,7 +1922,7 @@
       if (language === "fr") return `${match[1]} mots`;
     }
 
-    if ((match = value.match(/^Permanently delete "(.+)"\\? This cannot be undone\\. Books with learners, review history, or a newer version cannot be deleted\\. You can still unpublish those books\\.$/))) {
+    if ((match = value.match(/^Permanently delete "(.+)"\? This cannot be undone\. Books with learners, review history, or a newer version cannot be deleted\. You can still unpublish those books\.$/))) {
       if (language === "zh") return `确定永久删除“${match[1]}”吗？此操作无法撤销。已有学习者、复习记录或更新版本的词书不能永久删除，但仍可下架。`;
       if (language === "fr") return `Supprimer définitivement « ${match[1]} » ? Cette action est irréversible. Les recueils ayant des apprenants, un historique de révision ou une version plus récente ne peuvent pas être supprimés, mais peuvent être dépubliés.`;
     }
@@ -1942,7 +1942,7 @@
       if (language === "zh") return `新版本已保存，但旧版本无法下架：${match[1]}`;
       if (language === "fr") return `La nouvelle version est enregistrée, mais l’ancienne n’a pas pu être dépubliée : ${match[1]}`;
     }
-    if ((match = value.match(/^Imported (\d+) vocabulary entries\\. Review them before saving\\.$/))) {
+    if ((match = value.match(/^Imported (\d+) vocabulary entries\. Review them before saving\.$/))) {
       if (language === "zh") return `已导入 ${match[1]} 条词汇，请检查后再保存。`;
       if (language === "fr") return `${match[1]} entrées de vocabulaire importées. Vérifiez-les avant l’enregistrement.`;
     }
@@ -1950,27 +1950,27 @@
       if (language === "zh") return `正在保存词汇… ${match[1]} / ${match[2]} 条`;
       if (language === "fr") return `Enregistrement du vocabulaire… ${match[1]} / ${match[2]} entrées`;
     }
-    if ((match = value.match(/^Saving collection… Please wait\\.$/))) {
+    if ((match = value.match(/^Saving collection… Please wait\.$/))) {
       if (language === "zh") return "正在保存词书，请稍候…";
       if (language === "fr") return "Enregistrement du recueil… Veuillez patienter.";
     }
-    if ((match = value.match(/^Vocabulary import stopped after (\d+) of (\d+) entries \\(batch (\d+)\\): (.+)\\. You can retry safely; existing entries are matched by collection and word\\.$/))) {
+    if ((match = value.match(/^Vocabulary import stopped after (\d+) of (\d+) entries \(batch (\d+)\): (.+)\. You can retry safely; existing entries are matched by collection and word\.$/))) {
       if (language === "zh") return `词汇导入在第 ${match[3]} 批后中止：已处理 ${match[1]} / ${match[2]} 条。错误：${match[4]}。可以安全重试；已有条目会按词书和单词匹配。`;
-      if (language === "fr") return `Importation interrompue après ${match[1]} entrées sur ${match[2]} (lot ${match[3])}. Erreur : ${match[4]}. Vous pouvez réessayer ; les entrées existantes sont rapprochées par recueil et mot.`;
+      if (language === "fr") return `Importation interrompue après ${match[1]} entrées sur ${match[2]} (lot ${match[3]}. Erreur : ${match[4]}. Vous pouvez réessayer ; les entrées existantes sont rapprochées par recueil et mot.`;
     }
-    if ((match = value.match(/^Vocabulary was submitted \\((\d+) entries\\), but final count verification failed: (.+)$/))) {
+    if ((match = value.match(/^Vocabulary was submitted \((\d+) entries\), but final count verification failed: (.+)$/))) {
       if (language === "zh") return `已提交 ${match[1]} 条词汇，但最终数量核验失败：${match[2]}`;
       if (language === "fr") return `${match[1]} entrées ont été envoyées, mais la vérification finale du nombre a échoué : ${match[2]}`;
     }
-    if ((match = value.match(/^Vocabulary import verification mismatch: expected (\d+) entries, found (\d+)\\. Existing entries were not deleted; retry the save to reconcile\\.$/))) {
+    if ((match = value.match(/^Vocabulary import verification mismatch: expected (\d+) entries, found (\d+)\. Existing entries were not deleted; retry the save to reconcile\.$/))) {
       if (language === "zh") return `词汇导入核验不一致：预期 ${match[1]} 条，实际 ${match[2]} 条。现有条目未被删除；请重试保存以完成校准。`;
       if (language === "fr") return `Écart lors de la vérification : ${match[1]} entrées attendues, ${match[2]} trouvées. Les entrées existantes n’ont pas été supprimées ; relancez l’enregistrement pour réconcilier les données.`;
     }
-    if ((match = value.match(/^Permanently deleted "(.+)"\\.$/))) {
+    if ((match = value.match(/^Permanently deleted "(.+)"\.$/))) {
       if (language === "zh") return `已永久删除“${match[1]}”。`;
       if (language === "fr") return `« ${match[1]} » a été supprimé définitivement.`;
     }
-    if ((match = value.match(/^Collection (unpublished|published)\\.$/))) {
+    if ((match = value.match(/^Collection (unpublished|published)\.$/))) {
       if (language === "zh") return match[1] === "published" ? "词书已发布。" : "词书已下架。";
       if (language === "fr") return match[1] === "published" ? "Recueil publié." : "Recueil dépublié.";
     }
