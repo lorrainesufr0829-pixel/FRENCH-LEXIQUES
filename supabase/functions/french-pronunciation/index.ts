@@ -178,15 +178,23 @@ Deno.serve(async(req)=>{
         catch(error) { console.warn("Human recording lookup failed for phrase token:",token,error); return null; }
       }));
       const available=resolved.filter(Boolean) as Array<NonNullable<(typeof resolved)[number]>>;
-      if(available.length) {
+      const missingWords=uniqueTokens.filter(token=>!available.some(item=>item.word===token));
+      // Never return a phrase as playable when only some lexical segments were found.
+      // A partial response made the listening exercise sound as if the phrase had ended.
+      if(available.length && missingWords.length===0) {
         const first=available[0];
         return json({
           phrase:word,
           playbackMode:"word-by-word",
           audioSegments:available.map(({word:token,audioUrl,source,sourceUrl,attribution,license,licenseUrl})=>({word:token,audioUrl,source,sourceUrl,attribution,license,licenseUrl})),
-          missingWords:uniqueTokens.filter(token=>!available.some(item=>item.word===token)),
           source:first.source,sourceUrl:first.sourceUrl,attribution:first.attribution,license:first.license,licenseUrl:first.licenseUrl
         });
+      }
+      if(missingWords.length) {
+        return json({
+          error:"A complete human recording could not be assembled for this phrase.",
+          missingWords
+        },404);
       }
     }
     const detail=humanRecordingError instanceof Error?humanRecordingError.message:"";
