@@ -17,7 +17,7 @@
       file.startsWith("library") ? "library" :
       file.startsWith("study") ? "study" :
       file.startsWith("statistics") ? "statistics" :
-      file.startsWith("settings") ? "settings" : "";
+      file.startsWith("settings") || file.startsWith("import") ? "settings" :\n      file.startsWith("reading") ? "index" : "";
 
     const nav = document.createElement("nav");
     nav.className = "lx-mobile-bottom-nav";
