@@ -1582,6 +1582,27 @@
     "Every word needs a French word and Chinese meaning":"Chaque mot doit comporter un mot français et son sens en chinois."
   });
 
+
+  // Remaining fixed labels on the main learning pages and authentication callback.
+  Object.assign(dictionaries.zh, {
+    "WEEKLY TARGET":"每周目标","Monthly Learning Goal":"每月学习目标","An original French reading selection prepared for B2–C1 learners.":"为 B2–C1 学习者准备的原创法语阅读材料。",
+    "YOUR LEARNING SPACE":"你的学习空间","TRAINING MODE":"训练模式","SESSION SETTINGS":"学习设置","READY WHEN YOU ARE":"准备就绪，随时开始",
+    "Supported formats: Excel (.xlsx) / CSV (.csv)":"支持格式：Excel（.xlsx）/ CSV（.csv）","My Vocabulary Books":"我的词书","Loading personal books…":"正在加载个人词书…",
+    "Website Updates":"网站更新","A record of website improvements, fixes and new features. Every entry is reviewed before publication.":"记录网站的改进、修复和新功能。每条更新都会经过审核后发布。",
+    "Confirming your email…":"正在确认邮箱…","Please keep this page open while we verify your email address.":"验证邮箱期间，请保持此页面打开。",
+    "New password":"新密码","Confirm new password":"确认新密码","Update password":"更新密码","Return to sign in":"返回登录",
+    "French Vocabulary Learning Platform":"法语词汇学习平台","Daily Reading":"每日阅读","Loading…":"正在加载…"
+  });
+  Object.assign(dictionaries.fr, {
+    "WEEKLY TARGET":"OBJECTIF HEBDOMADAIRE","Monthly Learning Goal":"Objectif mensuel d’apprentissage",
+    "An original French reading selection prepared for B2–C1 learners.":"Un texte de lecture original en français destiné aux apprenants de niveau B2–C1.",
+    "YOUR LEARNING SPACE":"VOTRE ESPACE D’APPRENTISSAGE","TRAINING MODE":"MODE D’ENTRAÎNEMENT","SESSION SETTINGS":"PARAMÈTRES DE LA SÉANCE","READY WHEN YOU ARE":"PRÊT QUAND VOUS LE SEREZ",
+    "Supported formats: Excel (.xlsx) / CSV (.csv)":"Formats pris en charge : Excel (.xlsx) / CSV (.csv)","My Vocabulary Books":"Mes recueils de vocabulaire","Loading personal books…":"Chargement de vos recueils…",
+    "Website Updates":"Actualités du site","A record of website improvements, fixes and new features. Every entry is reviewed before publication.":"Historique des améliorations, corrections et nouvelles fonctionnalités du site. Chaque entrée est vérifiée avant publication.",
+    "Confirming your email…":"Confirmation de votre adresse e-mail…","Please keep this page open while we verify your email address.":"Veuillez laisser cette page ouverte pendant la vérification de votre adresse e-mail.",
+    "New password":"Nouveau mot de passe","Confirm new password":"Confirmer le nouveau mot de passe","Update password":"Mettre à jour le mot de passe","Return to sign in":"Retour à la connexion",
+    "French Vocabulary Learning Platform":"Plateforme d’apprentissage du vocabulaire français","Daily Reading":"Lecture quotidienne","Loading…":"Chargement…"
+  });
   const current = () => localStorage.getItem(storageKey) || "en";
   const originalText = new WeakMap();
   const originalAttributes = new WeakMap();
