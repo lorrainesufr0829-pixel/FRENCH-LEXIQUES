@@ -6,10 +6,12 @@
 
   const registerServiceWorker = () => {
     if (!("serviceWorker" in navigator) || !window.isSecureContext) return;
-    window.addEventListener("load", () => {
+    const register = () => {
       navigator.serviceWorker.register("./service-worker.js", { scope: "./" })
         .catch(error => console.warn("[LEXIQUE] PWA offline shell registration failed:", error));
-    }, { once: true });
+    };
+    if (document.readyState === "complete") register();
+    else window.addEventListener("load", register, { once: true });
   };
 
   const isStandalone = () =>
