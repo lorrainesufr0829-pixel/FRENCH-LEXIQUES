@@ -375,3 +375,28 @@ body[data-study-page="session"] .study-rating-buttons{
 }
 @media (max-width: 640px) {.vocabulary-workspace.library-container{ width: calc(100% - 28px); padding: 22px 0 48px; }.vocabulary-center-tabs{ flex-wrap: nowrap; }.vocabulary-category-sidebar ul{ flex-wrap: nowrap; }.vocabulary-word-content .word-row{ padding: 14px 2px; }
 }
+
+/* LEXIQUE GLOBAL TYPOGRAPHY — final cascade
+   Loaded after shared and page-level stylesheets on all standard pages. */
+:root{
+  --lx-type-h1:32px;--lx-type-h2:25px;--lx-type-h3:21px;
+  --lx-type-body:17px;--lx-type-word:27px;--lx-type-meaning:17px;
+  --lx-type-small:15px;--lx-type-label:15px;--lx-type-control:16px;
+}
+body{font-family:var(--lx-font-ui,Inter,"Noto Sans SC","Microsoft YaHei",sans-serif);font-size:var(--lx-type-body);line-height:1.7}
+body :is(p,li,dd,dt,blockquote){font-size:var(--lx-type-body);line-height:1.75}
+body :is(label,legend,summary){font-size:var(--lx-type-label)}
+body :is(small,.small,.helper-text,.form-hint,.muted-text,.eyebrow){font-size:var(--lx-type-small)}
+body :is(button,.primary-button,.secondary-button,.study-primary-button,.study-reveal-button){font-size:var(--lx-type-control)}
+body :is(input,select,textarea){font-size:17px}
+body h1{font-size:var(--lx-type-h1);line-height:1.2}
+body h2{font-size:var(--lx-type-h2);line-height:1.3}
+body h3{font-size:var(--lx-type-h3);line-height:1.35}
+body :is(.study-card-front h1,.flashcard-question h1,.mode-target-word,.study-word,.word-display,#study-word){font-size:var(--lx-type-word)}
+body :is(.study-meaning,#study-meaning,.word-meaning){font-size:var(--lx-type-meaning)}
+@media(max-width:640px){
+ :root{--lx-type-h1:27px;--lx-type-h2:22px;--lx-type-h3:19px;--lx-type-body:16px;--lx-type-word:24px;--lx-type-meaning:16px;--lx-type-small:14px}
+ body{font-size:16px}
+ body :is(input,select,textarea){font-size:16px;min-height:44px}
+ body :is(button,.primary-button,.secondary-button,.study-primary-button){font-size:16px;min-height:44px}
+}
