@@ -2269,7 +2269,7 @@
       if (result && result !== part) changed = true;
       return result || part;
     });
-    return changed ? translated.join(" · ") : null;
+    return changed ? translated.join(" · ").trimStart() : null;
   }
 
   function translateNode(node, language) {
