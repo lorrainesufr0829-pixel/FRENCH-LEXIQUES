@@ -17,6 +17,35 @@
     try { sessionConfig = JSON.parse(sessionStorage.getItem("lexique_study_session") || "null"); }
     catch (_) { sessionConfig = null; }
     const getMode = () => isSessionPage ? (sessionConfig?.mode || "flashcards") : modeSelect.value;
+
+    function renderCollectionTitle() {
+        if (!categorySelect || !sessionConfig?.collectionId) return;
+        const option = document.createElement("option");
+        option.value = "all";
+        option.dataset.noTranslate = "true";
+        option.textContent = String(sessionConfig.collectionTitle || "正在加载词书名称…");
+        categorySelect.replaceChildren(option);
+        categorySelect.value = "all";
+        categorySelect.disabled = true;
+    }
+
+    async function resolveCollectionTitle() {
+        if (!sessionConfig?.collectionId || String(sessionConfig.collectionTitle || "").trim()) return;
+        try {
+            const { data, error } = await supabaseClient
+                .from("exam_collections")
+                .select("title")
+                .eq("id", sessionConfig.collectionId)
+                .maybeSingle();
+            if (!error && data?.title) {
+                sessionConfig.collectionTitle = data.title;
+                sessionStorage.setItem("lexique_study_session", JSON.stringify(sessionConfig));
+                renderCollectionTitle();
+            }
+        } catch (error) {
+            console.warn("Collection title lookup failed:", error);
+        }
+    }
     const session = $("study-session");
     const complete = $("study-complete");
     const ratingPanel = $("study-rating");
@@ -100,6 +129,7 @@
     }
 
     async function loadStudyVocabulary() {
+        renderCollectionTitle();
         if (startButton) startButton.disabled = true;
         if (loadMessage) loadMessage.textContent = isSessionPage
             ? "Loading your vocabulary and review schedule…"
@@ -109,6 +139,7 @@
             // its controls. Load the review schedule once, on the actual session
             // page, instead of fetching the same schedule before and after navigation.
             const collectionMode = Boolean(sessionConfig?.collectionId);
+            const titlePromise = resolveCollectionTitle();
             const vocabularyPromise = collectionMode
                 ? fetchAllCollectionWords(sessionConfig.collectionId)
                 : getVocabulary();
@@ -122,7 +153,8 @@
 
             const [loadedVocabulary, reviewResult] = await Promise.all([
                 vocabularyPromise,
-                reviewPromise
+                reviewPromise,
+                titlePromise
             ]);
 
             vocabulary = (loadedVocabulary || []).filter(word =>
@@ -151,12 +183,7 @@
             if (categorySelect) {
                 populateCategories();
                 if (sessionConfig?.collectionId) {
-                    const collectionOption = document.createElement("option");
-                    collectionOption.value = "all";
-                    collectionOption.textContent = sessionConfig.collectionTitle || "Exam Collection";
-                    categorySelect.replaceChildren(collectionOption);
-                    categorySelect.value = "all";
-                    categorySelect.disabled = true;
+                    renderCollectionTitle();
                 } else {
                     categorySelect.disabled = false;
                     if (sessionConfig?.category) categorySelect.value = sessionConfig.category;
