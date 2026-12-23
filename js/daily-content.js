@@ -220,8 +220,7 @@
       }
     });
     // Reuse the same pronunciation service as the Study interface.
-    // The Edge Function prefers human-recorded Wiktionary / Wikimedia audio,
-    // then applies its configured fallback only when no recording is available.
+    // The Edge Function returns verified human recordings only; no TTS fallback is used.
     let dailyAudio = null;
     let dailyAudioWord = "";
     let dailyAudioReady = false;
