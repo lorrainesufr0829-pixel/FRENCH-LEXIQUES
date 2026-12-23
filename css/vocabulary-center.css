@@ -85,3 +85,42 @@
  .vocabulary-book-row{align-items:flex-start;flex-direction:column;gap:10px}
  .vocabulary-book-row button{width:100%}
 }
+
+/* Personal book learning progress and vocabulary details */
+.personal-book-progress{padding:22px 4px;border-bottom:1px solid var(--lexique-border,#e5eae5)}
+.personal-book-progress:last-child{border-bottom:0}
+.personal-book-progress-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px}
+.personal-book-progress-heading h3{margin:0 0 6px;color:var(--lexique-text,#26372d);font-size:17px;font-weight:650}
+.personal-book-progress-heading p{margin:0;color:var(--lexique-muted,#6c786f);font-size:13px;line-height:1.5}
+.personal-book-progress-heading>button{flex:none;min-height:39px;padding:0 15px;border:1px solid var(--lexique-accent,#2f7049);border-radius:7px;background:var(--lexique-accent,#2f7049);color:#fff;font:inherit;font-size:13px;font-weight:650;cursor:pointer}
+.personal-book-progress-heading>button:hover{background:#245b39}
+.personal-book-progress-stats{display:flex;flex-wrap:wrap;gap:26px;margin:17px 0 10px}
+.personal-book-progress-stats span{color:var(--lexique-muted,#6c786f);font-size:13px}
+.personal-book-progress-stats strong{margin-right:4px;color:var(--lexique-text,#26372d);font-size:17px;font-variant-numeric:tabular-nums}
+.personal-book-progress-track{height:7px;overflow:hidden;border-radius:99px;background:var(--lexique-accent-soft,#e9eee9)}
+.personal-book-progress-track span{display:block;height:100%;border-radius:inherit;background:var(--lexique-accent,#2f7049);transition:width .2s ease}
+.personal-book-detail-toolbar{display:flex;justify-content:flex-end;margin-top:13px}
+.personal-book-toggle{padding:5px 0;border:0;background:transparent;color:var(--lexique-accent,#2f7049);font:inherit;font-size:13px;font-weight:650;cursor:pointer}
+.personal-book-details{margin-top:15px;padding-top:15px;border-top:1px solid var(--lexique-border,#e5eae5)}
+.personal-book-detail-filters{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.personal-book-detail-filters input,.personal-book-detail-filters select{min-height:40px;padding:0 11px;border:1px solid var(--lexique-border,#d7dfd8);border-radius:7px;background:var(--lexique-surface,#fff);color:var(--lexique-text,#26372d);font:inherit;font-size:13px}
+.personal-book-detail-filters input{flex:1;min-width:0}
+.personal-book-detail-filters span{flex:none;color:var(--lexique-muted,#778078);font-size:12px}
+.personal-book-word-list{max-height:440px;overflow:auto}
+.personal-book-word-row{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:10px;padding:11px 4px;border-bottom:1px solid var(--lexique-border,#edf0ec)}
+.personal-book-word-index{color:var(--lexique-muted,#9aa29b);font-size:11px;font-variant-numeric:tabular-nums}
+.personal-book-word-main{display:flex;flex-direction:column;gap:3px;min-width:0}
+.personal-book-word-main strong{color:var(--lexique-text,#26372d);font-size:14px;font-weight:650}
+.personal-book-word-main>span{color:var(--lexique-muted,#6c786f);font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+.personal-book-word-status{padding:4px 8px;border-radius:4px;font-size:11px;white-space:nowrap}
+.personal-book-word-status.is-learned{background:var(--lexique-accent-soft,#e8f1e9);color:var(--lexique-accent,#245b39)}
+.personal-book-word-status.is-unlearned{background:#f2f3ef;color:#737c73}
+.personal-book-empty{padding:20px 8px;color:var(--lexique-muted,#778078);font-size:13px;text-align:center}
+@media(max-width:600px){
+ .personal-book-progress-heading{flex-direction:column;gap:12px}
+ .personal-book-progress-heading>button{width:100%}
+ .personal-book-progress-stats{gap:15px}
+ .personal-book-detail-filters{align-items:stretch;flex-direction:column}
+ .personal-book-detail-filters input,.personal-book-detail-filters select{width:100%}
+ .personal-book-detail-filters span{align-self:flex-end}
+}
