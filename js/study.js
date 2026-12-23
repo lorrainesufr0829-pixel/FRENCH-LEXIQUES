@@ -262,6 +262,7 @@
                 .from("vocabulary_review_state")
                 .select("vocabulary_id,due_at,interval_days,ease_factor,repetitions,lapses,last_rating,last_reviewed_at")
                 .eq("user_id", userId)
+                .order("vocabulary_id", { ascending: true })
                 .range(offset, offset + pageSize - 1);
             if (error) {
                 if (error.code === "42P01" || error.code === "PGRST205") throw new Error("STUDY_REVIEW_TABLE_MISSING");
@@ -307,6 +308,7 @@
                 .select("collection_word_id,due_at,interval_days,ease_factor,repetitions,lapses,last_rating,last_reviewed_at")
                 .eq("user_id", userId)
                 .eq("collection_id", sessionConfig.collectionId)
+                .order("collection_word_id", { ascending: true })
                 .range(offset, offset + pageSize - 1);
             if (error) {
                 if (error.code === "42P01" || error.code === "PGRST205") throw new Error("BOOK_REVIEW_TABLE_MISSING");
