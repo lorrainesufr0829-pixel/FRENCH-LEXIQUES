@@ -4,6 +4,17 @@
   let deferredInstallPrompt = null;
   let installBanner = null;
   let appInstalled = false;
+  const INSTALL_DISMISSED_KEY = "lexique:pwa-install-dismissed:v1";
+
+  const isInstallDismissed = () => {
+    try { return window.localStorage.getItem(INSTALL_DISMISSED_KEY) === "1"; }
+    catch (error) { return false; }
+  };
+
+  const rememberInstallDismissal = () => {
+    try { window.localStorage.setItem(INSTALL_DISMISSED_KEY, "1"); }
+    catch (error) { console.warn("[LEXIQUE] Could not persist install prompt dismissal:", error); }
+  };
 
   const registerServiceWorker = () => {
     if (!("serviceWorker" in navigator) || !window.isSecureContext) return;
@@ -68,8 +79,8 @@
     updateNativeInstallButton();
   };
 
-  const setupInstallPrompt = () => {
-    if (isStandalone() || appInstalled || document.querySelector(".lx-pwa-install-banner")) return;
+  const setupInstallPrompt = ({ force = false } = {}) => {
+    if (isStandalone() || appInstalled || (!force && isInstallDismissed()) || document.querySelector(".lx-pwa-install-banner")) return;
     const banner = document.createElement("section");
     banner.className = "lx-pwa-install-banner";
     banner.setAttribute("aria-label", "安装 LEXIQUE");
@@ -118,6 +129,7 @@
     nativeAction.addEventListener("click", attemptSystemInstall);
 
     dismiss.addEventListener("click", () => {
+      rememberInstallDismissal();
       banner.remove();
       if (installBanner === banner) installBanner = null;
     });
@@ -169,7 +181,16 @@
       }).join("");
       document.body.appendChild(nav);
     }
-    if (window.matchMedia("(max-width: 768px)").matches) setupInstallPrompt();
+    if (window.matchMedia("(max-width: 768px)").matches) {
+      setupInstallPrompt();
+      document.querySelectorAll("[data-lx-open-install-guide]").forEach(trigger => {
+        trigger.addEventListener("click", event => {
+          event.preventDefault();
+          setupInstallPrompt({ force: true });
+          showInstallHelp();
+        });
+      });
+    }
     registerServiceWorker();
   };
 
