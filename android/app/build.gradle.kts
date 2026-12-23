@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "com.lexique.app"
+    namespace = "com.rexique.app"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.lexique.app"
+        applicationId = "com.rexique.app"
         minSdk = 23
         targetSdk = 35
         versionCode = 1
