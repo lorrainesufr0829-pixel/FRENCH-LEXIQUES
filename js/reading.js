@@ -77,10 +77,10 @@ const vocabHtml=vocabulary.length?'<section class="reading-vocab"><h2>Vocabulary
  '<button type="button" class="reading-add-button">Add to my Library</button>'+
  '<p class="reading-vocab-status" role="status" aria-live="polite"></p></div></li>'
  ).join("")+'</ul></section>':'';
-root.innerHTML='<p>'+e(data.source_name||"LEXIQUE · DAILY READING")+'</p><p>'+e(data.level)+' · '+e(data.published_at)+'</p><h1>'+e(data.title)+'</h1>'+
+root.innerHTML='<p data-no-translate>'+e(data.source_name||"LEXIQUE · DAILY READING")+'</p><p data-no-translate>'+e(data.level)+' · '+e(data.published_at)+'</p><h1 data-no-translate>'+e(data.title)+'</h1>'+
  (data.summary_zh?'<div class="reading-summary" data-no-translate>'+e(data.summary_zh)+'</div>':'')+
  '<div class="reading-body" lang="fr" data-no-translate>'+e(data.content_fr)+'</div>'+vocabHtml+
- (data.source_url?'<p>Source: '+e(data.source_title||data.source_name||"Original source")+'</p>':'');
+ (data.source_url?'<p><span>Source:</span> <span data-no-translate>'+e(data.source_title||data.source_name||"Original source")+'</span></p>':'');
 root.querySelectorAll(".reading-vocab-item").forEach((row,i)=>{
  const button=row.querySelector(".reading-add-button");
  button.addEventListener("click",()=>addWordToLibrary(vocabulary[i],row.querySelector(".reading-category").value,row.querySelector(".reading-level").value,button,row.querySelector(".reading-vocab-status")));
