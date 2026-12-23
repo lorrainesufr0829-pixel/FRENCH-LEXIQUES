@@ -113,6 +113,7 @@
     let preparedCollectionSession = null;
     let setupCollectionWords = [];
     let setupCollectionGroup = 0;
+    let setupCollectionGroupSize = 20;
     let setupReviewReady = false;
     let setupReviewError = null;
 
@@ -331,8 +332,8 @@
             if (focus === "due") count = scoped.filter(isDue).length;
             if (focus === "weak") count = scoped.filter(isWeak).length;
             if (focus === "new" && setupCollectionGroup > 0) {
-                const start = (setupCollectionGroup - 1) * 20;
-                const end = setupCollectionGroup * 20;
+                const start = (setupCollectionGroup - 1) * setupCollectionGroupSize;
+                const end = setupCollectionGroup * setupCollectionGroupSize;
                 const groupWords = setupCollectionWords.slice(start, end);
                 count = groupWords.filter(word => selectedTopic === "all"
                     || String(word.topic || "").toLowerCase() === selectedTopic.toLowerCase()).length;
@@ -419,6 +420,7 @@
                 } else if (collectionMode) {
                     setupCollectionWords = setupReviewResult?.data?.words || [];
                     setupCollectionGroup = setupReviewResult?.data?.groupNumber || 0;
+                    setupCollectionGroupSize = setupReviewResult?.data?.groupSize || 20;
                     reviewStates = setupReviewResult?.data?.states || {};
                     setupReviewReady = true;
                     setupReviewError = null;
