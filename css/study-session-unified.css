@@ -121,3 +121,230 @@ body[data-study-page="session"] #study-complete {
 body[data-study-page="session"] #study-complete h3 {
     text-shadow: none !important;
 }
+
+
+/* First-screen workspace revision: one-line session header and viewport-bounded layout. */
+html body[data-study-page="session"] {
+    height: 100vh;
+    height: 100svh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+}
+body[data-study-page="session"] .study-immersive-shell {
+    height: 100vh;
+    height: 100svh;
+    height: 100dvh;
+    min-height: 0;
+    box-sizing: border-box;
+    padding: clamp(6px, 1.4vh, 14px) 0 clamp(8px, 1.6vh, 16px);
+    overflow: hidden;
+}
+body[data-study-page="session"] .immersive-topbar {
+    flex: 0 0 auto;
+    min-height: 42px;
+    gap: 12px;
+    margin: 0 0 clamp(8px, 1.5vh, 14px);
+    padding: 0 0 8px;
+}
+body[data-study-page="session"] .immersive-topbar .study-session-top {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    min-width: 0;
+    margin: 0;
+}
+body[data-study-page="session"] .immersive-topbar .study-session-top > div {
+    display: flex;
+    align-items: baseline;
+    gap: clamp(8px, 1.4vw, 16px);
+    min-width: 0;
+    width: 100%;
+}
+body[data-study-page="session"] .immersive-topbar .study-eyebrow {
+    flex: 0 1 auto;
+    max-width: 48%;
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    color: var(--lexique-muted, #6d7770);
+    font-size: 10px;
+    font-weight: 750;
+    letter-spacing: .08em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+body[data-study-page="session"] .immersive-topbar .study-session-top h3 {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    color: var(--lexique-text, #202923);
+    font-size: clamp(17px, 2.1vw, 24px);
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+body[data-study-page="session"] .immersive-topbar #exit-study-btn {
+    flex: 0 0 auto;
+    min-height: 38px;
+    padding-inline: clamp(11px, 1.5vw, 16px);
+    white-space: nowrap;
+}
+body[data-study-page="session"] .study-session {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+}
+body[data-study-page="session"] .study-session-top,
+body[data-study-page="session"] .study-progress-line,
+body[data-study-page="session"] .study-word-meta {
+    flex: 0 0 auto;
+}
+body[data-study-page="session"] .study-progress-line {
+    margin-bottom: clamp(6px, 1vh, 10px);
+}
+body[data-study-page="session"] .study-word-meta {
+    margin-bottom: clamp(6px, 1vh, 10px);
+}
+body[data-study-page="session"] .mode-panel {
+    flex: 1 1 0;
+    min-height: 0;
+    max-height: 100%;
+    padding: clamp(12px, 2.4vh, 30px) clamp(14px, 3vw, 42px);
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+body[data-study-page="session"] .mode-flashcards .flashcard-question {
+    min-height: 0;
+}
+body[data-study-page="session"] .study-rating {
+    flex: 0 0 auto;
+    margin: clamp(6px, 1vh, 12px) auto 0;
+    padding: 5px 0 0 !important;
+}
+body[data-study-page="session"] .study-rating > p {
+    margin-bottom: 7px;
+}
+body[data-study-page="session"] .study-rating-buttons button {
+    min-height: 42px !important;
+}
+body[data-study-page="session"] .study-rating-note {
+    margin-top: 5px;
+}
+body[data-study-page="session"] .study-complete,
+body[data-study-page="session"] #study-complete.study-complete:not([hidden]) {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+body[data-study-page="session"] #study-complete.study-complete:not([hidden]) {
+    padding-block: clamp(12px, 2.5vh, 30px);
+    gap: clamp(10px, 1.8vh, 18px);
+}
+body[data-study-page="session"] #study-complete .study-result-grid > div {
+    min-height: clamp(76px, 12vh, 132px);
+}
+body[data-study-page="session"]:has(.study-rating:not([hidden])) .mode-panel {
+    padding-block: clamp(8px, 1.5vh, 18px);
+}
+body[data-study-page="session"]:has(.study-rating:not([hidden])) .mode-kicker {
+    margin-bottom: clamp(6px, 1vh, 12px);
+}
+body[data-study-page="session"]:has(.study-rating:not([hidden])) .mode-listening .listening-audio-orb {
+    min-height: 0;
+    margin-bottom: 10px;
+    padding: 10px 14px;
+}
+body[data-study-page="session"]:has(.study-rating:not([hidden])) .mode-listening .listening-sound-icon {
+    margin-bottom: 5px;
+    font-size: 28px;
+}
+body[data-study-page="session"]:has(.study-rating:not([hidden])) .mode-listening .listening-audio-orb > p {
+    margin-top: 5px;
+}
+body[data-study-page="session"]:has(.study-rating:not([hidden])) .mode-choice .choice-meaning-options,
+body[data-study-page="session"]:has(.study-rating:not([hidden])) .mode-listening .listening-word-options {
+    gap: 7px;
+    margin-top: 8px;
+}
+body[data-study-page="session"]:has(.study-rating:not([hidden])) .mode-choice .choice-meaning-options .study-choice-option,
+body[data-study-page="session"]:has(.study-rating:not([hidden])) .mode-listening .listening-word-options .study-choice-option {
+    min-height: 42px;
+    padding-block: 8px;
+}
+@media (max-width: 760px) {
+    body[data-study-page="session"] .study-immersive-shell {
+        width: calc(100% - 28px);
+    }
+    body[data-study-page="session"] .immersive-topbar {
+        gap: 8px;
+        margin-bottom: 8px;
+    }
+    body[data-study-page="session"] .immersive-topbar .study-session-top > div {
+        gap: 7px;
+    }
+    body[data-study-page="session"] .immersive-topbar .study-eyebrow {
+        max-width: 42%;
+        font-size: 9px;
+    }
+    body[data-study-page="session"] .immersive-topbar .study-session-top h3 {
+        font-size: clamp(15px, 2.8vw, 20px);
+    }
+    body[data-study-page="session"] .immersive-topbar #exit-study-btn {
+        min-height: 36px;
+        padding-inline: 10px;
+        font-size: 11px;
+    }
+    body[data-study-page="session"] .study-rating-buttons {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (max-width: 600px) {
+    body[data-study-page="session"] .study-immersive-shell {
+        width: calc(100% - 24px);
+    }
+    body[data-study-page="session"] .study-session-top h3 {
+        font-size: 19px;
+    }
+    body[data-study-page="session"] .study-word-meta {
+        font-size: 9px;
+    }
+    body[data-study-page="session"] .mode-panel {
+        padding-inline: 12px;
+        border-radius: 14px;
+    }
+    body[data-study-page="session"] .study-rating-buttons {
+        gap: 7px;
+    }
+    body[data-study-page="session"] .study-rating-buttons button {
+        min-height: 40px !important;
+    }
+    body[data-study-page="session"] #study-complete .study-result-grid {
+        gap: 7px;
+    }
+    body[data-study-page="session"] #study-complete .study-result-grid > div {
+        min-height: 68px;
+        padding: 9px 6px;
+    }
+}
+@media (max-height: 720px) {
+    body[data-study-page="session"] .study-session-top h3 {
+        font-size: clamp(16px, 2.1vh, 21px);
+    }
+    body[data-study-page="session"] .study-rating-buttons button {
+        min-height: 38px !important;
+    }
+    body[data-study-page="session"] #study-complete.study-complete:not([hidden]) {
+        gap: 9px;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    body[data-study-page="session"] .study-progress-track,
+    body[data-study-page="session"] #study-progress-fill {
+        transition: none;
+    }
+}
