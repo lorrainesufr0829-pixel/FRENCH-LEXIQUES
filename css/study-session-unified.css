@@ -348,3 +348,189 @@ body[data-study-page="session"]:has(.study-rating:not([hidden])) .mode-listening
         transition: none;
     }
 }
+
+
+/* 2026-12-23: single-row session heading and collision-free answer rating.
+   The session title and exit action share one header. All question content,
+   listening attribution and rating controls remain in normal document flow. */
+body[data-study-page="session"] .immersive-topbar {
+  box-sizing: border-box;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  min-height: 56px;
+  margin: 0 0 clamp(14px, 2.2vh, 22px);
+  padding: 0 0 10px;
+}
+
+body[data-study-page="session"] .immersive-topbar > .study-session-top {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: flex-start;
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  margin: 0 !important;
+}
+
+body[data-study-page="session"] .immersive-topbar .study-session-top > div {
+  min-width: 0;
+}
+
+body[data-study-page="session"] .immersive-topbar #session-category-label {
+  display: none !important;
+}
+
+body[data-study-page="session"] .immersive-topbar #session-mode-title {
+  margin: 0;
+  color: var(--lexique-text, #202923);
+  font-size: clamp(24px, 3.2vw, 38px) !important;
+  line-height: 1.18;
+  overflow-wrap: anywhere;
+}
+
+body[data-study-page="session"] .immersive-topbar #exit-study-btn {
+  flex: 0 0 auto;
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+body[data-study-page="session"] #study-session > .mode-panel {
+  flex: 0 0 auto;
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+  justify-content: flex-start;
+}
+
+body[data-study-page="session"] #study-session > #study-rating {
+  position: static;
+  flex: 0 0 auto;
+  clear: both;
+  transform: none;
+  margin: clamp(16px, 2.5vh, 26px) auto 0;
+  padding: 8px 12px 4px;
+}
+
+body[data-study-page="session"] #study-session .mode-listening {
+  gap: 0;
+}
+
+body[data-study-page="session"] #study-session .mode-listening > * {
+  position: static;
+  flex: 0 0 auto;
+  float: none;
+  transform: none;
+  box-sizing: border-box;
+}
+
+body[data-study-page="session"] #study-session .mode-listening .mode-kicker {
+  width: 100%;
+  margin: 0 0 12px;
+  line-height: 1.5;
+}
+
+body[data-study-page="session"] #study-session .mode-listening .listening-audio-orb {
+  display: flex;
+  position: static;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: flex-start;
+  box-sizing: border-box;
+  width: min(100%, 560px);
+  max-width: 560px;
+  min-height: 0;
+  height: auto;
+  margin: 0 auto 16px;
+  padding: 18px 20px;
+  overflow: visible;
+  gap: 0;
+}
+
+body[data-study-page="session"] #study-session .mode-listening .listening-sound-icon {
+  position: static;
+  display: block;
+  flex: 0 0 auto;
+  margin: 0 0 10px;
+  font-size: 34px;
+  line-height: 1.15;
+}
+
+body[data-study-page="session"] #study-session .mode-listening .study-audio-button {
+  position: static;
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+body[data-study-page="session"] #study-session .mode-listening .listening-audio-orb > p {
+  position: static;
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 440px;
+  margin: 10px 0 0;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+body[data-study-page="session"] #study-session .mode-listening .listening-options-prompt {
+  width: 100%;
+  margin: 0 0 8px;
+  line-height: 1.5;
+}
+
+body[data-study-page="session"] #study-session .mode-listening .listening-word-options {
+  margin: 8px auto 0;
+}
+
+body[data-study-page="session"] #study-session .mode-listening .listening-feedback,
+body[data-study-page="session"] #study-session .mode-listening .listening-answer-reveal {
+  width: 100%;
+  margin: 12px 0 0;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 760px) {
+  body[data-study-page="session"] .immersive-topbar {
+    gap: 10px;
+    min-height: 48px;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+  }
+
+  body[data-study-page="session"] .immersive-topbar #session-mode-title {
+    font-size: clamp(20px, 5vw, 27px) !important;
+  }
+
+  body[data-study-page="session"] .immersive-topbar #exit-study-btn {
+    min-height: 38px;
+    padding-inline: 12px;
+    font-size: 12px;
+  }
+
+  body[data-study-page="session"] #study-session > .mode-panel {
+    padding-block: 18px;
+  }
+
+  body[data-study-page="session"] #study-session > #study-rating {
+    margin-top: 14px;
+  }
+}
+
+@media (max-width: 380px) {
+  body[data-study-page="session"] .immersive-topbar {
+    gap: 6px;
+  }
+
+  body[data-study-page="session"] .immersive-topbar #session-mode-title {
+    font-size: 19px !important;
+  }
+
+  body[data-study-page="session"] .immersive-topbar #exit-study-btn {
+    padding-inline: 9px;
+    font-size: 11px;
+  }
+}
