@@ -1629,6 +1629,78 @@
     "你好！":"Bonjour !"
   });
 
+
+  // Additional administrator form labels, placeholders and release-review copy.
+  Object.assign(dictionaries.en, {
+    "AI ACCESS CONTROL":"AI ACCESS CONTROL","ADMINISTRATOR SETTINGS":"ADMINISTRATOR SETTINGS","AI 专属访问管理":"AI access management",
+    "这里设置的是学习者进入 AI 智能体时使用的共享口令，不是 LEXIQUE 邮箱登录密码，也不是服务器 Session Secret。":"Set the shared password learners use to access the AI agent here. It is not a LEXIQUE email password or the server Session Secret.",
+    "输入 Function Secret：LEXIQUE_AI_ACCESS_TOKEN":"Enter Function Secret: LEXIQUE_AI_ACCESS_TOKEN",
+    "新的 AI 专属口令（至少 12 位）":"New dedicated AI password (at least 12 characters)","设置供 AI 使用者输入的口令":"Set the password that AI users will enter",
+    "更新口令会立即使所有旧 AI 会话失效。普通 LEXIQUE 登录账户不受影响。请勿在公共设备保存管理员服务口令。":"Updating the password immediately invalidates all existing AI sessions. Regular LEXIQUE accounts are unaffected. Do not save the administrator service token on a public device.",
+    "AI 专属口令已更新，旧 AI 会话已全部失效。更新时间：":"The dedicated AI password has been updated. All previous AI sessions have been invalidated. Updated: ",
+    "Checking permissions…":"Checking permissions…","New word":"New word","例如：enjeu":"e.g. enjeu","例如：重大议题":"e.g. a major issue",
+    "Une phrase qui contient ce mot…":"A sentence containing this word…","例句的中文翻译（可选）":"Example translation (Chinese, optional)",
+    "版本号（必填）":"Version (required)","格式：MAJOR.MINOR.PATCH；不可重复；新发布版本必须高于最新已发布版本。":"Format: MAJOR.MINOR.PATCH; must be unique; a new release must be higher than the latest published version.",
+    "更新类型（必选）":"Update type (required)","更新标题（必填）":"Update title (required)","更新摘要（必填）":"Update summary (required)",
+    "公开更新详情（必填；每行一项）":"Public update details (required; one item per line)","用一至两句话说明更新内容及用户价值":"Describe the update and its value to users in one or two sentences",
+    "例如 0.9.0":"e.g. 0.9.0","例如：优化每日精选词汇展示":"e.g. Improve the display of the daily featured word",
+    "例如：统一法语例句与中文释义的排版样式。":"e.g. Standardize the layout of French examples and Chinese definitions.",
+    "不要直接保留文件路径、commit 信息或纯技术操作；请改写成学习者能理解的内容。":"Do not leave file paths, commit details or purely technical changes in the public text. Rewrite them in language learners can understand.",
+    "GitHub 变更证据（仅供审核，不会作为公开文案）":"GitHub change evidence (for review only; not part of the public release notes)",
+    "文件信息未提供":"File information not provided","检查 GitHub 提交 ↗":"Review GitHub commit ↗","保存草稿":"Save draft",
+    "删除记录":"Delete entry","审核通过并发布":"Approve and publish","撤回更新日志":"Withdraw release note","待审核":"Pending review","已发布":"Published","已撤回":"Withdrawn",
+    "目前没有待审核草稿。":"There are no drafts awaiting review.","暂无历史记录。":"There is no history yet.",
+    "已添加到词库，且已关联所选分类。":"Added to your Library and linked to the selected categories.",
+    "该单词已在词库中，已添加所选分类。":"This word was already in your Library; the selected categories have been added.",
+    "无法创建或读取词库分类，请检查分类表权限。":"Could not create or retrieve Library categories. Check category-table permissions.",
+    "Library categories could not be created or retrieved. Check category table permissions.":"Library categories could not be created or retrieved. Check category table permissions.",
+    "The selected categories have been added.":"The selected categories have been added."
+  });
+  Object.assign(dictionaries.zh, {
+    "AI ACCESS CONTROL":"AI 访问控制","ADMINISTRATOR SETTINGS":"管理员设置","AI access management":"AI 专属访问管理",
+    "Set the shared password learners use to access the AI agent here. It is not a LEXIQUE email password or the server Session Secret.":"这里设置的是学习者进入 AI 智能体时使用的共享口令，不是 LEXIQUE 邮箱登录密码，也不是服务器 Session Secret。",
+    "Enter Function Secret: LEXIQUE_AI_ACCESS_TOKEN":"输入 Function Secret：LEXIQUE_AI_ACCESS_TOKEN",
+    "New dedicated AI password (at least 12 characters)":"新的 AI 专属口令（至少 12 位）","Set the password that AI users will enter":"设置供 AI 使用者输入的口令",
+    "Updating the password immediately invalidates all existing AI sessions. Regular LEXIQUE accounts are unaffected. Do not save the administrator service token on a public device.":"更新口令会立即使所有旧 AI 会话失效。普通 LEXIQUE 登录账户不受影响。请勿在公共设备保存管理员服务口令。",
+    "The dedicated AI password has been updated. All previous AI sessions have been invalidated. Updated: ":"AI 专属口令已更新，旧 AI 会话已全部失效。更新时间：",
+    "Checking permissions…":"正在检查权限…","New word":"新单词","e.g. enjeu":"例如：enjeu","e.g. a major issue":"例如：重大议题",
+    "A sentence containing this word…":"一个包含该单词的例句…","Example translation (Chinese, optional)":"例句的中文翻译（可选）",
+    "Version (required)":"版本号（必填）","Format: MAJOR.MINOR.PATCH; must be unique; a new release must be higher than the latest published version.":"格式：MAJOR.MINOR.PATCH；不可重复；新发布版本必须高于最新已发布版本。",
+    "Update type (required)":"更新类型（必选）","Update title (required)":"更新标题（必填）","Update summary (required)":"更新摘要（必填）",
+    "Public update details (required; one item per line)":"公开更新详情（必填；每行一项）","Describe the update and its value to users in one or two sentences":"用一至两句话说明更新内容及用户价值",
+    "e.g. 0.9.0":"例如 0.9.0","e.g. Improve the display of the daily featured word":"例如：优化每日精选词汇展示",
+    "e.g. Standardize the layout of French examples and Chinese definitions.":"例如：统一法语例句与中文释义的排版样式。",
+    "Do not leave file paths, commit details or purely technical changes in the public text. Rewrite them in language learners can understand.":"不要直接保留文件路径、commit 信息或纯技术操作；请改写成学习者能理解的内容。",
+    "GitHub change evidence (for review only; not part of the public release notes)":"GitHub 变更证据（仅供审核，不会作为公开文案）",
+    "File information not provided":"文件信息未提供","Review GitHub commit ↗":"检查 GitHub 提交 ↗","Save draft":"保存草稿",
+    "Delete entry":"删除记录","Approve and publish":"审核通过并发布","Withdraw release note":"撤回更新日志","Pending review":"待审核","Published":"已发布","Withdrawn":"已撤回",
+    "Added to your Library and linked to the selected categories.":"已添加到词库，且已关联所选分类。",
+    "This word was already in your Library; the selected categories have been added.":"该单词已在词库中，已添加所选分类。",
+    "Could not create or retrieve Library categories. Check category-table permissions.":"无法创建或读取词库分类，请检查分类表权限。"
+  });
+  Object.assign(dictionaries.fr, {
+    "AI ACCESS CONTROL":"CONTRÔLE D’ACCÈS À L’IA","ADMINISTRATOR SETTINGS":"PARAMÈTRES ADMINISTRATEUR","AI 专属访问管理":"Gestion des accès dédiés à l’IA",
+    "这里设置的是学习者进入 AI 智能体时使用的共享口令，不是 LEXIQUE 邮箱登录密码，也不是服务器 Session Secret。":"Définissez ici le mot de passe partagé utilisé par les apprenants pour accéder à l’agent IA. Il ne s’agit ni du mot de passe de connexion LEXIQUE ni du secret de session du serveur.",
+    "输入 Function Secret：LEXIQUE_AI_ACCESS_TOKEN":"Saisissez le secret de fonction : LEXIQUE_AI_ACCESS_TOKEN",
+    "新的 AI 专属口令（至少 12 位）":"Nouveau mot de passe dédié à l’IA (12 caractères minimum)","设置供 AI 使用者输入的口令":"Définissez le mot de passe utilisé par les utilisateurs de l’IA",
+    "更新口令会立即使所有旧 AI 会话失效。普通 LEXIQUE 登录账户不受影响。请勿在公共设备保存管理员服务口令。":"La mise à jour du mot de passe invalide immédiatement toutes les anciennes sessions IA. Les comptes LEXIQUE habituels ne sont pas affectés. Ne conservez pas le jeton administrateur sur un appareil public.",
+    "AI 专属口令已更新，旧 AI 会话已全部失效。更新时间：":"Le mot de passe dédié à l’IA a été mis à jour. Toutes les anciennes sessions IA ont été invalidées. Mise à jour : ",
+    "Checking permissions…":"Vérification des autorisations…","New word":"Nouveau mot","例如：enjeu":"ex. : enjeu","例如：重大议题":"ex. : enjeu majeur",
+    "Une phrase qui contient ce mot…":"Une phrase qui contient ce mot…","例句的中文翻译（可选）":"Traduction chinoise de l’exemple (facultatif)",
+    "版本号（必填）":"Version (obligatoire)","格式：MAJOR.MINOR.PATCH；不可重复；新发布版本必须高于最新已发布版本。":"Format : MAJOR.MINOR.PATCH ; la version doit être unique et supérieure à la dernière version publiée.",
+    "更新类型（必选）":"Type de mise à jour (obligatoire)","更新标题（必填）":"Titre de la mise à jour (obligatoire)","更新摘要（必填）":"Résumé de la mise à jour (obligatoire)",
+    "公开更新详情（必填；每行一项）":"Détails publics (obligatoires ; un élément par ligne)","用一至两句话说明更新内容及用户价值":"Décrivez la mise à jour et son intérêt pour les utilisateurs en une ou deux phrases",
+    "例如 0.9.0":"ex. : 0.9.0","例如：优化每日精选词汇展示":"ex. : améliorer l’affichage du mot du jour",
+    "例如：统一法语例句与中文释义的排版样式。":"ex. : harmoniser la présentation des exemples français et des définitions chinoises.",
+    "不要直接保留文件路径、commit 信息或纯技术操作；请改写成学习者能理解的内容。":"Ne conservez pas les chemins de fichiers, les informations de commit ou les détails purement techniques. Reformulez-les pour qu’ils soient compréhensibles par les apprenants.",
+    "GitHub 变更证据（仅供审核，不会作为公开文案）":"Preuves des modifications GitHub (réservées à la vérification, non publiées)",
+    "文件信息未提供":"Informations sur le fichier non fournies","检查 GitHub 提交 ↗":"Vérifier le commit GitHub ↗","保存草稿":"Enregistrer le brouillon",
+    "删除记录":"Supprimer l’entrée","审核通过并发布":"Valider et publier","撤回更新日志":"Retirer la note de version","待审核":"En attente de validation","已发布":"Publié","已撤回":"Retiré",
+    "该单词已在词库中，已添加所选分类。":"Ce mot figurait déjà dans votre bibliothèque ; les catégories choisies ont été ajoutées.",
+    "已添加到词库，且已关联所选分类。":"Mot ajouté à votre bibliothèque et associé aux catégories choisies.",
+    "无法创建或读取词库分类，请检查分类表权限。":"Impossible de créer ou de récupérer les catégories de la bibliothèque. Vérifiez les autorisations de la table."
+  });
+
   const current = () => localStorage.getItem(storageKey) || "en";
   const originalText = new WeakMap();
   const originalAttributes = new WeakMap();
