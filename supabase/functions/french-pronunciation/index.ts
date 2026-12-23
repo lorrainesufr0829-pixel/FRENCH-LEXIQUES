@@ -61,7 +61,7 @@ async function uploadObject(url:string,key:string,body:Uint8Array,mime:string) {
 }
 async function resolveHumanWordAudio(word:string,supabaseUrl:string,serviceKey:string) {
   const safe=safeWord(word);
-  const slug=safe.normalize("NFD").replace(/\\p{M}/gu,"").replace(/œ/g,"oe").replace(/æ/g,"ae").replace(/[^a-z0-9-]/g,"");
+  const slug=safe.normalize("NFD").replace(/\p{M}/gu,"").replace(/œ/g,"oe").replace(/æ/g,"ae").replace(/[^a-z0-9-]/g,"");
   const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(safe));
   const suffix=Array.from(new Uint8Array(digest).slice(0,4),(byte)=>byte.toString(16).padStart(2,"0")).join("");
   const base=`fr/${slug}-${suffix}`,metaPath=base+".json";
@@ -170,7 +170,7 @@ Deno.serve(async(req)=>{
 
     // Exact phrase lookup has already been attempted. If no phrase recording exists,
     // retrieve independently verified human recordings for its lexical tokens.
-    const tokens=Array.from(word.matchAll(/[\\p{L}\\p{M}]+(?:[’'-][\\p{L}\\p{M}]+)*/gu),match=>match[0]);
+    const tokens=Array.from(word.matchAll(/[\p{L}\p{M}]+(?:[’'-][\p{L}\p{M}]+)*/gu),match=>match[0]);
     const uniqueTokens=[...new Set(tokens.map(token=>token.normalize("NFC")))];
     if(uniqueTokens.length>1) {
       const resolved=await Promise.all(uniqueTokens.map(async token=>{
