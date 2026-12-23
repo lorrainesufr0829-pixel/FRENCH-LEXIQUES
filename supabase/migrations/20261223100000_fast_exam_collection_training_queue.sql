@@ -8,7 +8,7 @@ create or replace function public.get_exam_collection_training_queue(
 )
 returns jsonb
 language plpgsql
-stable
+volatile
 security invoker
 set search_path = pg_catalog, public
 as $function$
