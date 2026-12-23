@@ -1,9 +1,8 @@
-/* LEXIQUE — Keep new-word SM-2 ratings directly beside the learning card.
-   Applies only while the current item is genuinely new; reviewed words and
-   non-new sessions retain the existing vertical layout. */
+/* LEXIQUE — Keep SM-2 ratings beside the learning card for every word.
+   New words and reviewed words share one consistent desktop layout. */
 
 @media (min-width: 761px) {
-  body[data-study-page="session"] #study-session.is-new-word {
+  body[data-study-page="session"] #study-session {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(230px, 290px);
     grid-template-rows: auto auto auto minmax(420px, auto);
@@ -11,13 +10,13 @@
     align-items: stretch;
   }
 
-  body[data-study-page="session"] #study-session.is-new-word > .study-session-top,
-  body[data-study-page="session"] #study-session.is-new-word > .study-progress-line,
-  body[data-study-page="session"] #study-session.is-new-word > .study-word-meta {
+  body[data-study-page="session"] #study-session > .study-session-top,
+  body[data-study-page="session"] #study-session > .study-progress-line,
+  body[data-study-page="session"] #study-session > .study-word-meta {
     grid-column: 1 / -1;
   }
 
-  body[data-study-page="session"] #study-session.is-new-word > .mode-panel {
+  body[data-study-page="session"] #study-session > .mode-panel {
     grid-column: 1;
     grid-row: 4;
     min-height: clamp(420px, calc(100svh - 300px), 700px);
@@ -25,7 +24,7 @@
     align-self: stretch;
   }
 
-  body[data-study-page="session"] #study-session.is-new-word > #study-rating {
+  body[data-study-page="session"] #study-session > #study-rating {
     grid-column: 2;
     grid-row: 4;
     align-self: center;
@@ -40,7 +39,7 @@
     text-align: center;
   }
 
-  body[data-study-page="session"] #study-session.is-new-word .study-rating-buttons {
+  body[data-study-page="session"] #study-session .study-rating-buttons {
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -48,18 +47,18 @@
     max-width: none;
   }
 
-  body[data-study-page="session"] #study-session.is-new-word .study-rating-buttons button {
+  body[data-study-page="session"] #study-session .study-rating-buttons button {
     width: 100%;
     min-height: 54px;
   }
 }
 
 @media (max-width: 760px) {
-  body[data-study-page="session"] #study-session.is-new-word {
+  body[data-study-page="session"] #study-session {
     display: block;
   }
 
-  body[data-study-page="session"] #study-session.is-new-word > #study-rating {
+  body[data-study-page="session"] #study-session > #study-rating {
     margin-top: 16px;
   }
 }
