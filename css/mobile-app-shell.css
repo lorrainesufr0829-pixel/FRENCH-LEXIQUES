@@ -105,3 +105,137 @@
 @media (prefers-reduced-motion: no-preference) and (max-width: 768px) {
   .lx-mobile-bottom-nav a { transition: background-color .16s ease, color .16s ease; }
 }
+
+
+/* Page-level mobile composition. These rules only run on phone/tablet widths. */
+@media (max-width: 768px) {
+  /* Home: compact editorial sections with clear separation. */
+  body.lx-mobile-app .featured-word,
+  body.lx-mobile-app .daily-content-section {
+    margin: 12px 0;
+    padding: 17px;
+    border: 0;
+    border-radius: 18px;
+    background: var(--lexique-surface, #fffefa);
+    box-shadow: 0 8px 24px rgba(36, 64, 49, .045);
+  }
+  body.lx-mobile-app .featured-word > h2,
+  body.lx-mobile-app .daily-content-heading h2 {
+    margin-top: 0;
+  }
+  body.lx-mobile-app .word-card {
+    margin: 10px 0 0;
+    padding: 16px;
+    border-radius: 14px;
+    background: #edf3eb;
+  }
+  body.lx-mobile-app .daily-content-entry {
+    padding: 14px 0 0;
+  }
+
+  /* Library: horizontally browsable category chips, not a squeezed sidebar. */
+  body.lx-mobile-app .vocabulary-workspace.library-container {
+    width: auto;
+    max-width: none;
+    margin: 0 14px;
+    padding-top: 14px;
+  }
+  body.lx-mobile-app .vocabulary-center-tabs {
+    display: flex;
+    gap: 22px;
+    overflow-x: auto;
+    padding: 0 2px 3px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  body.lx-mobile-app .vocabulary-center-tabs::-webkit-scrollbar,
+  body.lx-mobile-app .vocabulary-category-sidebar ul::-webkit-scrollbar { display: none; }
+  body.lx-mobile-app .vocabulary-panel-toolbar {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  body.lx-mobile-app .vocabulary-category-sidebar {
+    padding: 0;
+    border: 0;
+  }
+  body.lx-mobile-app .vocabulary-section-label { margin-bottom: 7px; }
+  body.lx-mobile-app .vocabulary-category-sidebar ul {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 7px;
+    overflow-x: auto;
+    padding: 1px 1px 8px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  body.lx-mobile-app .vocabulary-category-sidebar li { flex: 0 0 auto; }
+  body.lx-mobile-app .vocabulary-category-sidebar li button {
+    width: auto;
+    min-height: 36px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: #eef2ec;
+    white-space: nowrap;
+  }
+  body.lx-mobile-app .vocabulary-category-sidebar li.active button {
+    background: var(--lx-mobile-green);
+    color: #fff;
+  }
+  body.lx-mobile-app .vocabulary-word-toolbar {
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+  }
+  body.lx-mobile-app .vocabulary-word-toolbar .library-search {
+    flex: 1 1 100%;
+  }
+  body.lx-mobile-app .vocabulary-word-content .word-info {
+    grid-template-columns: 22px minmax(0, 1fr);
+    gap: 3px 9px;
+  }
+  body.lx-mobile-app .vocabulary-word-content .word-info h3 { grid-column: 2; }
+  body.lx-mobile-app .vocabulary-word-content .word-info p { grid-column: 2; }
+  body.lx-mobile-app .vocabulary-word-content .library-word-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding-left: 31px;
+  }
+
+  /* Study setup: preserve the four modes while making controls thumb-friendly. */
+  body.lx-mobile-app .study-workspace {
+    padding-bottom: 8px;
+  }
+  body.lx-mobile-app .study-workspace-hero {
+    padding: 14px 0 8px;
+  }
+  body.lx-mobile-app .study-workspace-section {
+    margin-top: 17px;
+  }
+  body.lx-mobile-app .study-mode-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  body.lx-mobile-app .study-mode-card {
+    min-height: 104px;
+    padding: 14px 8px;
+    border-radius: 15px;
+  }
+  body.lx-mobile-app .study-parameters-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  body.lx-mobile-app .study-workspace-summary {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 13px;
+    padding-top: 17px;
+  }
+  body.lx-mobile-app .study-workspace-start {
+    width: 100%;
+    min-width: 0;
+    min-height: 52px;
+  }
+}
