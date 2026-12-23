@@ -628,7 +628,8 @@
             audio.oncanplay = markReady;
             audio.onended = () => {
                 if (requestId !== listeningAudioRequest || listeningAudio !== audio) return;
-                status.textContent = "Listen again or choose the word you heard.";
+                const missing = Array.isArray(data.missingWords) && data.missingWords.length ? " No human recording for: " + data.missingWords.join(", ") + "." : "";
+                status.textContent = "Listen again or choose the word you heard." + missing;
                 button.textContent = "Replay pronunciation";
             };
             audio.onerror = markFailed;
