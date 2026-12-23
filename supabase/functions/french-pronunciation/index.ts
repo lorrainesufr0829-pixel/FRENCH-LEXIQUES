@@ -11,20 +11,51 @@ function cleanInputWord(value: unknown): string {
   return String(value ?? "").replace(/[\u00A0\u202F]/g, " ").replace(/[\u200B-\u200D\uFEFF]/g, "").normalize("NFC").replace(/\(\s*e\s*\)/giu, "").replace(/\*+\s*$/u, "").trim();
 }
 function safeWord(word:string) { const safe=word.normalize("NFC").toLocaleLowerCase("fr-FR").trim().replace(/[’']/g,"-").replace(/\s+/g,"-").replace(/[^\p{L}\p{N}-]/gu,"").replace(/-+/g,"-").replace(/^-|-$/g,""); if(!safe||safe.length>80) throw new Error("Invalid French word"); return safe; }
-function extractFrenchAudioFile(wikitext:string,word:string):string|null {
-  const templates=wikitext.matchAll(/\{\{\s*(écouter|audio)\s*\|([^{}]*?)\}\}/giu);
-  for(const match of templates) {
-    const template=match[1].toLocaleLowerCase("fr-FR"), params=match[2].split("|").map((part:string)=>part.trim());
-    const named:Record<string,string>={}, positional:string[]=[];
-    for(const param of params){const equal=param.indexOf("=");if(equal>=0)named[param.slice(0,equal).trim().toLowerCase()]=param.slice(equal+1).trim();else positional.push(param);}
-    let language="",filename="";
-    if(template==="écouter"){language=named.lang||positional[2]||"";filename=named.audio||"";const spoken=named.titre;if(spoken&&spoken.normalize("NFC").toLocaleLowerCase("fr-FR")!==word.normalize("NFC").toLocaleLowerCase("fr-FR"))continue;}
-    else {language=positional[0]||named.lang||"";filename=positional[1]||named.audio||"";}
-    if(language.toLowerCase()!=="fr"||!filename)continue;
-    filename=filename.replace(/^File:/i,"").replace(/^Fichier:/i,"").trim();
-    if(filename&&!/[\[\]{}|<>]/.test(filename))return filename;
+function splitTemplateParams(value:string):string[] {
+  const params:string[]=[];
+  let start=0,depth=0;
+  for(let i=0;i<value.length;i++) {
+    if(value.startsWith("{{",i)){depth++;i++;continue;}
+    if(value.startsWith("}}",i)){depth=Math.max(0,depth-1);i++;continue;}
+    if(value[i]==="|"&&depth===0){params.push(value.slice(start,i).trim());start=i+1;}
   }
-  return null;
+  params.push(value.slice(start).trim());
+  return params;
+}
+function extractFrenchAudioFile(wikitext:string,word:string):string|null {
+  const source=wikitext, lowerWord=word.normalize("NFC").toLocaleLowerCase("fr-FR");
+  const candidates:string[]=[];
+  // Walk balanced braces: location/formatting templates can be nested inside écouter.
+  for(let i=0;i<source.length-1;i++) {
+    if(!source.startsWith("{{",i))continue;
+    let depth=0,end=-1;
+    for(let j=i;j<source.length-1;j++) {
+      if(source.startsWith("{{",j)){depth++;j++;continue;}
+      if(source.startsWith("}}",j)){depth--;j++;if(depth===0){end=j+1;break;}}
+    }
+    if(end<0)continue;
+    const raw=source.slice(i+2,end-2),firstPipe=raw.indexOf("|");
+    if(firstPipe<0){i=end-1;continue;}
+    const template=raw.slice(0,firstPipe).trim().toLocaleLowerCase("fr-FR");
+    if(template!=="écouter"&&template!=="audio"){i=end-1;continue;}
+    const params=splitTemplateParams(raw.slice(firstPipe+1));
+    const named:Record<string,string>={},positional:string[]=[];
+    for(const param of params) {
+      const equal=param.indexOf("=");
+      if(equal>=0)named[param.slice(0,equal).trim().toLowerCase()]=param.slice(equal+1).trim();
+      else positional.push(param);
+    }
+    const language=named.lang||(template==="écouter"?positional[2]:positional[0])||"";
+    let filename=named.audio||(template==="audio"?positional[1]:"")||"";
+    const spoken=named.titre;
+    if(spoken&&spoken.normalize("NFC").toLocaleLowerCase("fr-FR")!==lowerWord){i=end-1;continue;}
+    if(language.toLowerCase()==="fr"&&filename) {
+      filename=filename.replace(/^File:/i,"").replace(/^Fichier:/i,"").trim();
+      if(filename&&!/[\[\]{}|<>]/.test(filename))candidates.push(filename);
+    }
+    i=end-1;
+  }
+  return candidates[0]||null;
 }
 async function renderedFrenchAudioFile(title:string):Promise<string|null> {
   // Some Wiktionary entries render pronunciation players even when their
@@ -35,18 +66,21 @@ async function renderedFrenchAudioFile(title:string):Promise<string|null> {
   if(!response.ok)throw new Error("Wiktionnaire rendered-page lookup failed.");
   const data=await response.json();
   const html=typeof data?.parse?.text==="string"?data.parse.text:"";
-  const audioBlocks=html.match(/<audio\b[\s\S]*?<\/audio>/giu)||[];
-  for(const block of audioBlocks) {
-    const sources=Array.from(block.matchAll(/(?:src|href)\s*=\s*["']([^"']+)["']/giu),match=>match[1]);
-    for(const source of sources) {
-      let parsed:URL;
-      try { parsed=new URL(source.startsWith("//")?"https:"+source:source,"https://fr.wiktionary.org"); }
-      catch(_) { continue; }
-      if(!/(?:upload\.wikimedia\.org|commons\.wikimedia\.org)$/i.test(parsed.hostname))continue;
-      if(!/\.(?:ogg|oga|mp3|wav|flac|m4a|webm)$/i.test(parsed.pathname))continue;
-      const filename=decodeURIComponent(parsed.pathname.split("/").pop()||"").replace(/_/g," ").trim();
-      if(filename)return filename;
+  // Player URLs may be in audio/source elements, lazy data-src attributes,
+  // or Commons file-description links rather than an <audio> element.
+  const attributes=Array.from(html.matchAll(/(?:src|href|data-src)\s*=\s*["']([^"']+)["']/giu),match=>match[1]);
+  for(const source of attributes) {
+    let parsed:URL;
+    try { parsed=new URL(source.startsWith("//")?"https:"+source:source,"https://fr.wiktionary.org"); }
+    catch(_) { continue; }
+    let filename="";
+    if(/(?:upload\.wikimedia\.org|commons\.wikimedia\.org)$/i.test(parsed.hostname)) {
+      filename=decodeURIComponent(parsed.pathname.split("/").pop()||"").replace(/_/g," ").trim();
+    } else if(/(?:fr\.wiktionary\.org|commons\.wikimedia\.org)$/i.test(parsed.hostname)) {
+      const match=parsed.pathname.match(/\/(?:wiki\/)?(?:File|Fichier):(.+)$/i);
+      if(match)filename=decodeURIComponent(match[1]).replace(/_/g," ").trim();
     }
+    if(/\.(?:ogg|oga|mp3|wav|flac|m4a|webm)$/i.test(filename))return filename;
   }
   return null;
 }
