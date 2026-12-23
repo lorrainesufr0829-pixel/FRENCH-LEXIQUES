@@ -1848,6 +1848,51 @@
 
   Object.assign(dictionaries.zh, {"MAJOR":"重大版本","MINOR":"次要版本","PATCH":"修订版本"});
   Object.assign(dictionaries.fr, {"← Previous":"← Précédent","Next →":"Suivant →"});
+
+  // Floating AI assistant interface; chat messages themselves remain untranslated.
+  Object.assign(dictionaries.en, {
+    "打开 LEXIQUE AI 助手":"Open the LEXIQUE AI assistant","LEXIQUE AI 对话侧边栏":"LEXIQUE AI conversation panel","关闭 AI 助手":"Close AI assistant",
+    "请先登录 LEXIQUE 账户。":"Please sign in to your LEXIQUE account.","请先登录 LEXIQUE 账户，再使用 AI 智能体。":"Please sign in to your LEXIQUE account before using the AI assistant.",
+    "前往登录":"Go to sign in","Bienvenue dans LEXIQUE AI":"Welcome to LEXIQUE AI","Votre assistant personnel":"Your personal assistant",
+    "你的 LEXIQUE 账户已登录。请输入 AI 专属口令，开启智能词汇学习。":"Your LEXIQUE account is signed in. Enter the dedicated AI password to start intelligent vocabulary learning.",
+    "AI 专属口令":"Dedicated AI password","请输入 AI 使用口令":"Enter the AI access password","验证并开始使用":"Verify and continue",
+    "正在验证…":"Verifying…","Bonjour !":"Hello!","我可以结合你的词汇库和学习进度，帮助你安排更有针对性的法语学习。":"I can use your vocabulary library and learning progress to help you plan more targeted French study.",
+    "主题词汇推荐":"Thematic vocabulary","请结合我的学习记录，推荐一个适合 B2–C1 的法语主题词汇组。":"Based on my learning history, recommend a French thematic vocabulary set suitable for B2–C1.",
+    "词义辨析":"Nuance and meaning","帮我分析 incontournable 的词义、搭配和语境。":"Explain the meaning, collocations and contexts of incontournable.",
+    "语境练习":"Contextual practice","根据我的学习水平，给我一道 B2–C1 法语词汇练习。":"Give me a B2–C1 French vocabulary exercise suited to my level.",
+    "AI 会根据当前账户授权范围内的学习数据提供建议。":"The AI assistant uses learning data authorized for the current account to provide suggestions.",
+    "输入你的法语学习问题…":"Ask your French-learning question…","发送":"Send","Enter 发送 · Shift + Enter 换行":"Enter to send · Shift + Enter for a new line",
+    "暂时没有收到回复。":"No response was received.","暂时无法完成请求：":"Unable to complete the request: "
+  });
+  Object.assign(dictionaries.zh, {
+    "Open the LEXIQUE AI assistant":"打开 LEXIQUE AI 助手","LEXIQUE AI conversation panel":"LEXIQUE AI 对话侧边栏","Close AI assistant":"关闭 AI 助手",
+    "Please sign in to your LEXIQUE account.":"请先登录 LEXIQUE 账户。","Please sign in to your LEXIQUE account before using the AI assistant.":"请先登录 LEXIQUE 账户，再使用 AI 智能体。",
+    "Go to sign in":"前往登录","Welcome to LEXIQUE AI":"Bienvenue dans LEXIQUE AI","Your personal assistant":"Votre assistant personnel",
+    "Your LEXIQUE account is signed in. Enter the dedicated AI password to start intelligent vocabulary learning.":"你的 LEXIQUE 账户已登录。请输入 AI 专属口令，开启智能词汇学习。",
+    "Dedicated AI password":"AI 专属口令","Enter the AI access password":"请输入 AI 使用口令","Verify and continue":"验证并开始使用",
+    "Verifying…":"正在验证…","Hello!":"Bonjour !","I can use your vocabulary library and learning progress to help you plan more targeted French study.":"我可以结合你的词汇库和学习进度，帮助你安排更有针对性的法语学习。",
+    "Thematic vocabulary":"主题词汇推荐","Based on my learning history, recommend a French thematic vocabulary set suitable for B2–C1.":"请结合我的学习记录，推荐一个适合 B2–C1 的法语主题词汇组。",
+    "Nuance and meaning":"词义辨析","Explain the meaning, collocations and contexts of incontournable.":"帮我分析 incontournable 的词义、搭配和语境。",
+    "Contextual practice":"语境练习","Give me a B2–C1 French vocabulary exercise suited to my level.":"根据我的学习水平，给我一道 B2–C1 法语词汇练习。",
+    "The AI assistant uses learning data authorized for the current account to provide suggestions.":"AI 会根据当前账户授权范围内的学习数据提供建议。",
+    "Ask your French-learning question…":"输入你的法语学习问题…","Send":"发送","Enter to send · Shift + Enter for a new line":"Enter 发送 · Shift + Enter 换行",
+    "No response was received.":"暂时没有收到回复。"
+  });
+  Object.assign(dictionaries.fr, {
+    "打开 LEXIQUE AI 助手":"Ouvrir l’assistant LEXIQUE AI","LEXIQUE AI 对话侧边栏":"Panneau de conversation LEXIQUE AI","关闭 AI 助手":"Fermer l’assistant IA",
+    "请先登录 LEXIQUE 账户。":"Veuillez vous connecter à votre compte LEXIQUE.","请先登录 LEXIQUE 账户，再使用 AI 智能体。":"Veuillez vous connecter à votre compte LEXIQUE avant d’utiliser l’assistant IA.",
+    "前往登录":"Se connecter","Bienvenue dans LEXIQUE AI":"Bienvenue dans LEXIQUE AI","Votre assistant personnel":"Votre assistant personnel",
+    "你的 LEXIQUE 账户已登录。请输入 AI 专属口令，开启智能词汇学习。":"Votre compte LEXIQUE est connecté. Saisissez le mot de passe dédié à l’IA pour commencer l’apprentissage intelligent du vocabulaire.",
+    "AI 专属口令":"Mot de passe dédié à l’IA","请输入 AI 使用口令":"Saisissez le mot de passe d’accès à l’IA","验证并开始使用":"Vérifier et continuer",
+    "正在验证…":"Vérification…","Bonjour !":"Bonjour !","我可以结合你的词汇库和学习进度，帮助你安排更有针对性的法语学习。":"Je peux m’appuyer sur votre bibliothèque de vocabulaire et votre progression pour vous aider à organiser un apprentissage du français plus ciblé.",
+    "主题词汇推荐":"Vocabulaire thématique","请结合我的学习记录，推荐一个适合 B2–C1 的法语主题词汇组。":"À partir de mon historique d’apprentissage, proposez un ensemble de vocabulaire thématique en français adapté au niveau B2–C1.",
+    "词义辨析":"Nuances de sens","帮我分析 incontournable 的词义、搭配和语境。":"Analysez le sens, les associations lexicales et les contextes d’emploi d’incontournable.",
+    "语境练习":"Exercice en contexte","根据我的学习水平，给我一道 B2–C1 法语词汇练习。":"Proposez-moi un exercice de vocabulaire français de niveau B2–C1 adapté à mon niveau.",
+    "AI 会根据当前账户授权范围内的学习数据提供建议。":"L’assistant IA formule ses suggestions à partir des données d’apprentissage autorisées pour le compte actuel.",
+    "输入你的法语学习问题…":"Posez votre question sur l’apprentissage du français…","发送":"Envoyer","Enter 发送 · Shift + Enter 换行":"Entrée pour envoyer · Maj + Entrée pour un saut de ligne",
+    "暂时没有收到回复。":"Aucune réponse n’a été reçue.","暂时无法完成请求：":"Impossible de terminer la demande : "
+  });
+
   const current = () => localStorage.getItem(storageKey) || "en";
   const originalText = new WeakMap();
   const originalAttributes = new WeakMap();
