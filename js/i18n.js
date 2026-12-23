@@ -1789,6 +1789,62 @@
     "确认撤回这条更新日志？":"Confirmer le retrait de cette note de version ?","Collection unpublished.":"Recueil dépublié.","Collection published.":"Recueil publié."
   });
 
+
+  // Final static gaps found by extracting visible text nodes from all newly integrated pages.
+  Object.assign(dictionaries.zh, {
+    "LEXIQUE — Apprendre le français, un mot à la fois":"LEXIQUE — 一次一个词，学习法语",
+    "LE FRANÇAIS, À VOTRE RYTHME":"法语学习，按照自己的节奏","Un mot après l’autre. À votre rythme.":"一次一个词，按照自己的节奏。",
+    "Bonjour":"你好","Apprenons":"让我们学习","ensemble":"一起","PRÊT·E À COMMENCER ?":"准备好开始了吗？",
+    "Apprendre le français, un mot à la fois.":"一次一个词，学习法语。",
+    "Confirming email | LEXIQUE":"确认邮箱 | LEXIQUE","Daily Reading · LEXIQUE":"每日阅读 · LEXIQUE",
+    "管理员平台 | LEXIQUE":"管理员平台 | LEXIQUE","AI 访问管理 | LEXIQUE":"AI 访问管理 | LEXIQUE","更新日志审核 · LEXIQUE":"更新日志审核 · LEXIQUE",
+    "Exam Collections Admin · LEXIQUE":"考试词书管理 · LEXIQUE","Daily Reading Admin · LEXIQUE":"每日阅读管理 · LEXIQUE",
+    "Exam Collections Administration":"考试词书管理","Choose what you want to do. The editing workspace and book list stay closed until you open them.":"选择要执行的操作。编辑工作区和词书列表会在你主动打开前保持关闭。",
+    "Set up a new collection and add words manually or import a CSV file.":"创建新词书，并手动添加单词或导入 CSV 文件。",
+    "View your saved collections, update their contents, or change publication status.":"查看已保存的词书、更新内容或更改发布状态。",
+    "← Back to options":"← 返回选项","Only the administrator can create, edit, import or publish exam vocabulary collections. Save as draft first; publish when the content is ready.":"只有管理员可以创建、编辑、导入或发布考试词书。请先保存为草稿，内容准备就绪后再发布。",
+    "Progressive vocabulary":"渐进式词汇","Media & current affairs":"媒体与时事","Exam preparation":"考试备考","Other":"其他",
+    "Add words manually or import a CSV. Required columns: word, meaning_zh. Optional: meaning_en, meaning_fr, part_of_speech, example_fr, example_translation, topic.":"手动添加单词或导入 CSV。必填列：word、meaning_zh。可选列：meaning_en、meaning_fr、part_of_speech、example_fr、example_translation、topic。",
+    "0 words":"0 个单词","← Previous":"← 上一页","Next →":"下一页 →",
+    "Daily Reading Administration":"每日阅读管理","Publish original French learning content or adapted summaries. Do not paste full copyrighted articles.":"发布原创法语学习内容或改编摘要。请勿粘贴受版权保护的完整文章。",
+    "Add words one by one. Only the French word and Chinese meaning are required; examples and translations are optional.":"逐个添加词汇。法语单词和中文释义为必填项，例句和翻译为选填项。",
+    "Archived":"已归档","设置":"设置","首页":"首页","登录":"登录",
+    "版本号：MAJOR.MINOR.PATCH":"版本号：MAJOR.MINOR.PATCH",
+    "：重大架构或不兼容变更，例如 1.2.3 → 2.0.0。":"：重大架构或不兼容变更，例如 1.2.3 → 2.0.0。",
+    "：新增用户可感知功能，例如 0.9.0 → 0.10.0。":"：新增用户可感知功能，例如 0.9.0 → 0.10.0。",
+    "：问题修复或细节优化，例如 0.9.0 → 0.9.1。":"：问题修复或细节优化，例如 0.9.0 → 0.9.1。",
+    "LEXIQUE 当前建议从":"LEXIQUE 当前建议从","Beta 起步；不必为每次 Git 提交单独增加版本号。一个正式版本可以包含多个提交。":"Beta 起步；不必为每次 Git 提交单独增加版本号。一个正式版本可以包含多个提交。"
+  });
+  Object.assign(dictionaries.en, {
+    "版本号：MAJOR.MINOR.PATCH":"Version: MAJOR.MINOR.PATCH",
+    "：重大架构或不兼容变更，例如 1.2.3 → 2.0.0。":": Major architectural or incompatible changes, e.g. 1.2.3 → 2.0.0.",
+    "：新增用户可感知功能，例如 0.9.0 → 0.10.0。":": New user-facing features, e.g. 0.9.0 → 0.10.0.",
+    "：问题修复或细节优化，例如 0.9.0 → 0.9.1。":": Bug fixes or minor improvements, e.g. 0.9.0 → 0.9.1.",
+    "LEXIQUE 当前建议从":"LEXIQUE currently recommends starting at ",
+    "Beta 起步；不必为每次 Git 提交单独增加版本号。一个正式版本可以包含多个提交。":"Beta. A new version is not required for every Git commit; one release may include multiple commits.",
+    "管理员平台 | LEXIQUE":"Administrator platform | LEXIQUE","AI 访问管理 | LEXIQUE":"AI access management | LEXIQUE",
+    "更新日志审核 · LEXIQUE":"Release notes review · LEXIQUE","登录":"Log in",
+    "Exam Collections Admin · LEXIQUE":"Exam collections admin · LEXIQUE","Daily Reading Admin · LEXIQUE":"Daily reading admin · LEXIQUE",
+    "进入 LEXIQUE":"Enter LEXIQUE"
+  });
+  Object.assign(dictionaries.fr, {
+    "进入 LEXIQUE":"Entrer dans LEXIQUE","设置":"Paramètres","首页":"Accueil","登录":"Se connecter",
+    "版本号：MAJOR.MINOR.PATCH":"Version : MAJOR.MINOR.PATCH",
+    "：重大架构或不兼容变更，例如 1.2.3 → 2.0.0。":" : changements architecturaux majeurs ou incompatibles, par ex. 1.2.3 → 2.0.0.",
+    "：新增用户可感知功能，例如 0.9.0 → 0.10.0。":" : nouvelles fonctionnalités visibles par les utilisateurs, par ex. 0.9.0 → 0.10.0.",
+    "：问题修复或细节优化，例如 0.9.0 → 0.9.1。":" : corrections de bugs ou améliorations mineures, par ex. 0.9.0 → 0.9.1.",
+    "LEXIQUE 当前建议从":"LEXIQUE recommande actuellement de commencer par ",
+    "Beta 起步；不必为每次 Git 提交单独增加版本号。一个正式版本可以包含多个提交。":"Beta. Il n’est pas nécessaire de créer une version pour chaque commit Git ; une version officielle peut regrouper plusieurs commits.",
+    "Confirming email | LEXIQUE":"Confirmation de l’adresse e-mail | LEXIQUE","Daily Reading · LEXIQUE":"Lecture quotidienne · LEXIQUE",
+    "管理员平台 | LEXIQUE":"Plateforme d’administration | LEXIQUE","AI 访问管理 | LEXIQUE":"Gestion des accès IA | LEXIQUE",
+    "更新日志审核 · LEXIQUE":"Validation des notes de version · LEXIQUE",
+    "Exam Collections Admin · LEXIQUE":"Administration des recueils d’examen · LEXIQUE",
+    "Daily Reading Admin · LEXIQUE":"Administration des lectures quotidiennes · LEXIQUE",
+    "← Back to options":"← Retour aux options","Progressive vocabulary":"Vocabulaire progressif","Media & current affairs":"Médias et actualité",
+    "Exam preparation":"Préparation aux examens","Other":"Autre","Archived":"Archivé","Draft":"Brouillon","Published":"Publié",
+    "0 words":"0 mot"
+  });
+
   const current = () => localStorage.getItem(storageKey) || "en";
   const originalText = new WeakMap();
   const originalAttributes = new WeakMap();
