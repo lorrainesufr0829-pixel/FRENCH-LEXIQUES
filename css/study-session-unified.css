@@ -79,3 +79,17 @@ body[data-study-page="session"] :where(button,input,a):focus-visible{outline:3px
 @media(prefers-reduced-motion:reduce){
  body[data-study-page="session"] *,body[data-study-page="session"] *::before,body[data-study-page="session"] *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* Explicitly neutralize the older comic-theme !important rules on this page.
+   This keeps the approved forest-green / off-white direction and removes hard shadows. */
+body[data-study-page="session"] .study-rating { padding:12px 0 4px!important; border:0!important; background:transparent!important; box-shadow:none!important; }
+body[data-study-page="session"] .study-rating-buttons button { min-height:48px!important; border:0!important; border-radius:12px!important; color:#fff!important; font-weight:750!important; box-shadow:none!important; }
+body[data-study-page="session"] .study-rating-buttons .rating-again { background:#a64f43!important; }
+body[data-study-page="session"] .study-rating-buttons .rating-hard { background:#a77c35!important; }
+body[data-study-page="session"] .study-rating-buttons .rating-good { background:#487b60!important; }
+body[data-study-page="session"] .study-rating-buttons .rating-easy { background:#315f4c!important; }
+body[data-study-page="session"] .study-rating-buttons button:hover:not(:disabled) { box-shadow:none!important; transform:translateY(-1px); }
+body[data-study-page="session"] .study-rating-note { color:var(--lexique-muted,#6d7770)!important; }
+body[data-study-page="session"] #study-complete.study-complete:not([hidden]) { background:transparent!important; }
+body[data-study-page="session"] #study-complete .study-eyebrow { display:block; padding:0!important; border:0!important; border-radius:0!important; background:transparent!important; color:var(--lexique-accent,#1d8f5a)!important; font-weight:850!important; transform:none!important; }
+body[data-study-page="session"] #study-complete h3 { margin-top:0!important; font-size:clamp(38px,5.5vw,66px)!important; text-shadow:none!important; }
