@@ -305,3 +305,27 @@ body[data-theme="dark"] .study-mode-card.is-selected {
   .study-mode-card,
   .study-workspace-start { transition: none; }
 }
+
+
+/* Empty-state guidance for the selected study focus. */
+.study-focus-empty-state {
+  margin: 2px 0 0;
+  padding: 10px 13px;
+  border-radius: 9px;
+  background: var(--lexique-accent-soft, #e8f2eb);
+  color: var(--lexique-accent, #245b42);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.study-focus-empty-state.is-error {
+  background: color-mix(in srgb, #b7791f 10%, var(--lexique-surface, #fff));
+  color: var(--lexique-text, #202923);
+}
+
+.study-focus-empty-state[hidden] { display: none; }
+
+body[data-theme="dark"] .study-focus-empty-state {
+  background: color-mix(in srgb, var(--lexique-accent, #7ebc95) 18%, var(--lexique-surface, #222));
+  color: var(--lexique-text, #f4f4f4);
+}
