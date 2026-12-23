@@ -1,12 +1,14 @@
-/* LEXIQUE — Keep SM-2 ratings beside the learning card for every word.
-   New words and reviewed words share one consistent desktop layout. */
+/* LEXIQUE — Unified learning workspace for every question type.
+   All four modes share one desktop composition: learning content on the left,
+   SM-2 memory rating on the right. Mobile/tablet remains stacked. */
 
-@media (min-width: 761px) {
+@media (min-width: 900px) {
   body[data-study-page="session"] #study-session {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(230px, 290px);
-    grid-template-rows: auto auto auto minmax(420px, auto);
-    column-gap: clamp(24px, 4vw, 64px);
+    grid-template-columns: minmax(0, 1fr) minmax(250px, 300px);
+    grid-template-rows: auto auto auto minmax(480px, 1fr);
+    column-gap: clamp(28px, 4vw, 64px);
+    row-gap: 0;
     align-items: stretch;
   }
 
@@ -16,12 +18,32 @@
     grid-column: 1 / -1;
   }
 
+  body[data-study-page="session"] #study-session > .study-session-top {
+    grid-row: 1;
+  }
+
+  body[data-study-page="session"] #study-session > .study-progress-line {
+    grid-row: 2;
+  }
+
+  body[data-study-page="session"] #study-session > .study-word-meta {
+    grid-row: 3;
+  }
+
   body[data-study-page="session"] #study-session > .mode-panel {
     grid-column: 1;
     grid-row: 4;
-    min-height: clamp(420px, calc(100svh - 300px), 700px);
-    padding-inline: clamp(24px, 4vw, 72px);
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    min-height: clamp(480px, calc(100svh - 300px), 760px);
+    margin: 0;
+    padding: clamp(32px, 4vw, 68px);
     align-self: stretch;
+    justify-content: center;
+    gap: 16px;
+    text-align: center;
   }
 
   body[data-study-page="session"] #study-session > #study-rating {
@@ -29,6 +51,7 @@
     grid-row: 4;
     align-self: center;
     justify-self: stretch;
+    box-sizing: border-box;
     width: 100%;
     max-width: none;
     margin: 0;
@@ -39,12 +62,74 @@
     text-align: center;
   }
 
+  /* Flashcards: keep the prompt and revealed meaning centered in the same
+     content workspace, without changing the reveal interaction. */
+  body[data-study-page="session"] #study-session .mode-flashcards .flashcard-face {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  body[data-study-page="session"] #study-session .mode-flashcards .flashcard-question {
+    min-height: 300px;
+    justify-content: center;
+  }
+
+  body[data-study-page="session"] #study-session .mode-flashcards .study-meaning {
+    max-width: 100%;
+  }
+
+  /* Multiple choice: options occupy the full content column. */
+  body[data-study-page="session"] #study-session .mode-choice .choice-instruction,
+  body[data-study-page="session"] #study-session .mode-choice .choice-feedback {
+    max-width: 100%;
+  }
+
+  body[data-study-page="session"] #study-session .mode-choice .choice-meaning-options {
+    width: 100%;
+    max-width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-self: stretch;
+  }
+
+  /* Active recall: prompt, input, and feedback share the same left column. */
+  body[data-study-page="session"] #study-session .mode-recall .mode-meaning-prompt,
+  body[data-study-page="session"] #study-session .mode-recall .recall-instruction,
+  body[data-study-page="session"] #study-session .mode-recall .recall-feedback,
+  body[data-study-page="session"] #study-session .mode-recall .mode-answer-reveal {
+    max-width: 100%;
+  }
+
+  body[data-study-page="session"] #study-session .mode-recall .recall-answer-form {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  /* Listening: audio and answer options use the same content-column width. */
+  body[data-study-page="session"] #study-session .mode-listening .listening-audio-orb {
+    width: min(100%, 620px);
+    max-width: 100%;
+  }
+
+  body[data-study-page="session"] #study-session .mode-listening .listening-word-options {
+    width: 100%;
+    max-width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-self: stretch;
+  }
+
+  body[data-study-page="session"] #study-session .mode-listening .listening-feedback,
+  body[data-study-page="session"] #study-session .mode-listening .listening-answer-reveal {
+    max-width: 100%;
+  }
+
+  /* The four memory ratings are consistently stacked in the side panel. */
   body[data-study-page="session"] #study-session .study-rating-buttons {
     display: flex;
     flex-direction: column;
     gap: 12px;
     width: 100%;
     max-width: none;
+    margin-inline: 0;
   }
 
   body[data-study-page="session"] #study-session .study-rating-buttons button {
@@ -53,12 +138,58 @@
   }
 }
 
-@media (max-width: 760px) {
+/* Tablet and mobile: retain one-column reading order, with ratings below
+   the active question instead of squeezing either column. */
+@media (max-width: 899px) {
   body[data-study-page="session"] #study-session {
     display: block;
   }
 
+  body[data-study-page="session"] #study-session > .mode-panel {
+    width: 100%;
+    max-width: none;
+    min-height: 440px;
+    margin-inline: 0;
+    padding: clamp(24px, 4vw, 40px);
+  }
+
   body[data-study-page="session"] #study-session > #study-rating {
-    margin-top: 16px;
+    width: 100%;
+    max-width: none;
+    margin-top: 18px;
+  }
+
+  body[data-study-page="session"] #study-session .study-rating-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    width: 100%;
+    max-width: none;
+  }
+
+  body[data-study-page="session"] #study-session .study-rating-buttons button {
+    width: 100%;
+    min-height: 48px;
+  }
+}
+
+@media (max-width: 600px) {
+  body[data-study-page="session"] #study-session > .mode-panel {
+    min-height: 420px;
+    padding: 24px 0;
+  }
+
+  body[data-study-page="session"] #study-session .mode-choice .choice-meaning-options,
+  body[data-study-page="session"] #study-session .mode-listening .listening-word-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  body[data-study-page="session"] #study-session .mode-recall .recall-answer-form {
+    flex-direction: column;
+  }
+
+  body[data-study-page="session"] #study-session .mode-recall .recall-answer-form input,
+  body[data-study-page="session"] #study-session .mode-recall .recall-answer-form button {
+    width: 100%;
   }
 }
