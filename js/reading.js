@@ -69,17 +69,17 @@ const {data,error}=await window.supabaseClient.from("daily_readings").select("*"
 if(error||!data){root.textContent="This reading is unavailable.";return;}
 const vocabulary=Array.isArray(data.vocabulary)?data.vocabulary:[];
 const vocabHtml=vocabulary.length?'<section class="reading-vocab"><h2>Vocabulary</h2><ul class="reading-vocab-list">'+vocabulary.map((v,i)=>
- '<li class="reading-vocab-item" data-vocab-index="'+i+'"><h3>'+e(v.word)+'</h3><p>'+e(v.meaning)+'</p>'+
- (v.example?'<p class="vocab-example">'+e(v.example)+'</p>':'')+
- (v.translation?'<p class="vocab-translation">'+e(v.translation)+'</p>':'')+
+ '<li class="reading-vocab-item" data-vocab-index="'+i+'"><h3 data-no-translate>'+e(v.word)+'</h3><p data-no-translate>'+e(v.meaning)+'</p>'+
+ (v.example?'<p class="vocab-example" data-no-translate>'+e(v.example)+'</p>':'')+
+ (v.translation?'<p class="vocab-translation" data-no-translate>'+e(v.translation)+'</p>':'')+
  '<div class="reading-vocab-actions"><select class="reading-category" aria-label="Library category">'+optionList(categories,"Select category")+'</select>'+
  '<select class="reading-level" aria-label="Library level">'+optionList(levels,"Select level")+'</select>'+
  '<button type="button" class="reading-add-button">Add to my Library</button>'+
  '<p class="reading-vocab-status" role="status" aria-live="polite"></p></div></li>'
  ).join("")+'</ul></section>':'';
 root.innerHTML='<p>'+e(data.source_name||"LEXIQUE · DAILY READING")+'</p><p>'+e(data.level)+' · '+e(data.published_at)+'</p><h1>'+e(data.title)+'</h1>'+
- (data.summary_zh?'<div class="reading-summary">'+e(data.summary_zh)+'</div>':'')+
- '<div class="reading-body" lang="fr">'+e(data.content_fr)+'</div>'+vocabHtml+
+ (data.summary_zh?'<div class="reading-summary" data-no-translate>'+e(data.summary_zh)+'</div>':'')+
+ '<div class="reading-body" lang="fr" data-no-translate>'+e(data.content_fr)+'</div>'+vocabHtml+
  (data.source_url?'<p>Source: '+e(data.source_title||data.source_name||"Original source")+'</p>':'');
 root.querySelectorAll(".reading-vocab-item").forEach((row,i)=>{
  const button=row.querySelector(".reading-add-button");
