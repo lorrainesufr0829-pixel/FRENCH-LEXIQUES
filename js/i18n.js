@@ -1585,7 +1585,7 @@
 
   // Remaining fixed labels on the main learning pages and authentication callback.
   Object.assign(dictionaries.zh, {
-    "WEEKLY TARGET":"每周目标","Monthly Learning Goal":"每月学习目标","An original French reading selection prepared for B2–C1 learners.":"为 B2–C1 学习者准备的原创法语阅读材料。",
+    "VOCABULARY CENTER":"词汇中心","WEEKLY TARGET":"每周目标","Weekly Learning Goal":"每周学习目标","MONTHLY TARGET":"每月目标","Monthly Learning Goal":"每月学习目标","An original French reading selection prepared for B2–C1 learners.":"为 B2–C1 学习者准备的原创法语阅读材料。",
     "YOUR LEARNING SPACE":"你的学习空间","TRAINING MODE":"训练模式","SESSION SETTINGS":"学习设置","READY WHEN YOU ARE":"准备就绪，随时开始",
     "Supported formats: Excel (.xlsx) / CSV (.csv)":"支持格式：Excel（.xlsx）/ CSV（.csv）","My Vocabulary Books":"我的词书","Loading personal books…":"正在加载个人词书…",
     "Website Updates":"网站更新","A record of website improvements, fixes and new features. Every entry is reviewed before publication.":"记录网站的改进、修复和新功能。每条更新都会经过审核后发布。",
@@ -1594,7 +1594,7 @@
     "French Vocabulary Learning Platform":"法语词汇学习平台","Daily Reading":"每日阅读","Loading…":"正在加载…"
   });
   Object.assign(dictionaries.fr, {
-    "WEEKLY TARGET":"OBJECTIF HEBDOMADAIRE","Monthly Learning Goal":"Objectif mensuel d’apprentissage",
+    "VOCABULARY CENTER":"CENTRE DE VOCABULAIRE","WEEKLY TARGET":"OBJECTIF HEBDOMADAIRE","Weekly Learning Goal":"Objectif d’apprentissage hebdomadaire","MONTHLY TARGET":"OBJECTIF MENSUEL","Monthly Learning Goal":"Objectif mensuel d’apprentissage",
     "An original French reading selection prepared for B2–C1 learners.":"Un texte de lecture original en français destiné aux apprenants de niveau B2–C1.",
     "YOUR LEARNING SPACE":"VOTRE ESPACE D’APPRENTISSAGE","TRAINING MODE":"MODE D’ENTRAÎNEMENT","SESSION SETTINGS":"PARAMÈTRES DE LA SÉANCE","READY WHEN YOU ARE":"PRÊT QUAND VOUS LE SEREZ",
     "Supported formats: Excel (.xlsx) / CSV (.csv)":"Formats pris en charge : Excel (.xlsx) / CSV (.csv)","My Vocabulary Books":"Mes recueils de vocabulaire","Loading personal books…":"Chargement de vos recueils…",
