@@ -44,6 +44,7 @@ class MainActivity : Activity() {
                 javaScriptCanOpenWindowsAutomatically = false
                 setSupportMultipleWindows(false)
                 loadsImagesAutomatically = true
+                cacheMode = WebSettings.LOAD_DEFAULT
                 if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
                     safeBrowsingEnabled = true
                 }
@@ -71,8 +72,13 @@ class MainActivity : Activity() {
             )
         )
 
-        if (savedInstanceState != null) {
-            webView.restoreState(savedInstanceState)
+        // Clear only WebView's HTTP resource cache on app launch.
+        // Cookies and DOM storage remain intact, preserving the app's web session and local data.
+        webView.clearCache(true)
+
+        if (savedInstanceState != null && webView.restoreState(savedInstanceState) != null) {
+            // Restore the last in-app route, then fetch its current online version.
+            webView.reload()
         } else {
             webView.loadUrl(START_URL)
         }
