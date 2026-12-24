@@ -18,8 +18,8 @@ class MainActivity : Activity() {
     private lateinit var webView: WebView
 
     companion object {
-        private const val START_URL = "https://french-lexiques.pages.dev/"
-        private const val ALLOWED_HOST = "french-lexiques.pages.dev"
+        private const val START_URL = "https://feat-android-native-webview.french-lexiques.pages.dev/"
+        private const val ALLOWED_HOST = "feat-android-native-webview.french-lexiques.pages.dev"
         private const val ALLOWED_PATH_PREFIX = "/"
     }
 
