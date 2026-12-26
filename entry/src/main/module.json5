@@ -29,6 +29,18 @@
             "actions": [
               "action.system.home"
             ]
+          },
+          {
+            "actions": [
+              "ohos.want.action.viewData"
+            ],
+            "uris": [
+              {
+                "scheme": "rexique",
+                "host": "auth",
+                "path": "callback"
+              }
+            ]
           }
         ]
       }
