@@ -1,11 +1,32 @@
-import { UIAbility } from '@kit.AbilityKit';
+import { AbilityConstant, UIAbility, Want } from '@kit.AbilityKit';
 import { window } from '@kit.ArkUI';
-import { Want } from '@kit.AbilityKit';
 
 export default class EntryAbility extends UIAbility {
-  onCreate(_want: Want): void {
-    // App initialization is intentionally kept free of network calls.
-    // Authentication and remote data loading will be added in dedicated services.
+  static pendingAuthUri: string = '';
+  static authUriHandler: ((uri: string) => void) | undefined = undefined;
+
+  static consumePendingAuthUri(): string {
+    const uri = EntryAbility.pendingAuthUri;
+    EntryAbility.pendingAuthUri = '';
+    return uri;
+  }
+
+  private captureAuthUri(want: Want): void {
+    const uri = want?.uri || '';
+    if (!uri || uri.toLowerCase().indexOf('rexique://auth/callback') !== 0) return;
+    if (EntryAbility.authUriHandler) {
+      EntryAbility.authUriHandler(uri);
+    } else {
+      EntryAbility.pendingAuthUri = uri;
+    }
+  }
+
+  onCreate(want: Want, _launchParam: AbilityConstant.LaunchParam): void {
+    this.captureAuthUri(want);
+  }
+
+  onNewWant(want: Want, _launchParam: AbilityConstant.LaunchParam): void {
+    this.captureAuthUri(want);
   }
 
   onWindowStageCreate(windowStage: window.WindowStage): void {

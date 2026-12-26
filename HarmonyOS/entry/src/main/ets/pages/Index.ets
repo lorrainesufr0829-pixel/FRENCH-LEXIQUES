@@ -6,6 +6,7 @@ import { StatisticsPage } from './StatisticsPage';
 import { SettingsPage } from './SettingsPage';
 import { AuthPage } from './AuthPage';
 import { AuthService, AuthUser } from '../services/AuthService';
+import EntryAbility from '../entryability/EntryAbility';
 
 @Entry
 @Component
@@ -13,21 +14,47 @@ struct Index {
   @State selectedTab: number = 0;
   @State initialized: boolean = false;
   @State authenticated: boolean = false;
+  @State recoveryMode: boolean = false;
   @State userEmail: string = '';
+  @State authMessage: string = '';
 
   private tabLabels: string[] = ['首页', '词库', '学习', '统计', '设置'];
   private tabSymbols: string[] = ['⌂', '文', '✦', '▥', '⚙'];
 
   async aboutToAppear(): Promise<void> {
+    EntryAbility.authUriHandler = (uri: string) => {
+      this.processAuthCallback(uri);
+    };
     try {
       await AuthService.initialize(getContext(this));
       const session = await AuthService.restoreSession();
       this.authenticated = session !== undefined;
       this.userEmail = session?.user.email || '';
+      const pendingUri = EntryAbility.consumePendingAuthUri();
+      if (pendingUri) await this.processAuthCallback(pendingUri);
     } catch (error) {
+      this.authMessage = error instanceof Error ? error.message : '认证初始化失败，请重试。';
       console.error('Rexique auth initialization failed: ' + String(error));
     } finally {
       this.initialized = true;
+    }
+  }
+
+  private async processAuthCallback(uri: string): Promise<void> {
+    try {
+      await AuthService.initialize(getContext(this));
+      const callbackType = await AuthService.handleRedirectUri(uri);
+      const user: AuthUser | undefined = AuthService.getCurrentUser();
+      this.userEmail = user?.email || '';
+      this.authenticated = true;
+      this.recoveryMode = callbackType === 'recovery';
+      this.authMessage = this.recoveryMode ? '' : '邮箱验证成功，欢迎使用 Rexique。';
+      this.selectedTab = 0;
+    } catch (error) {
+      this.recoveryMode = false;
+      this.authMessage = error instanceof Error ? error.message : '验证链接处理失败，请重新申请。';
+      this.authenticated = false;
+      console.error('Rexique auth callback failed: ' + String(error));
     }
   }
 
@@ -35,6 +62,14 @@ struct Index {
     const user: AuthUser | undefined = AuthService.getCurrentUser();
     this.userEmail = user?.email || '';
     this.authenticated = true;
+    this.authMessage = '';
+  }
+
+  private onPasswordUpdated(): void {
+    this.recoveryMode = false;
+    this.authenticated = true;
+    this.authMessage = '';
+    this.selectedTab = 0;
   }
 
   private async logout(): Promise<void> {
@@ -44,6 +79,7 @@ struct Index {
       console.error('Rexique sign-out failed: ' + String(error));
     }
     this.authenticated = false;
+    this.recoveryMode = false;
     this.userEmail = '';
     this.selectedTab = 0;
   }
@@ -79,8 +115,16 @@ struct Index {
       .height('100%')
       .justifyContent(FlexAlign.Center)
       .backgroundColor(DesignTokens.canvas)
+    } else if (this.recoveryMode) {
+      AuthPage({
+        recoveryMode: true,
+        onPasswordUpdated: () => { this.onPasswordUpdated(); }
+      })
     } else if (!this.authenticated) {
-      AuthPage({ onAuthenticated: () => { this.onAuthenticated(); } })
+      AuthPage({
+        initialMessage: this.authMessage,
+        onAuthenticated: () => { this.onAuthenticated(); }
+      })
     } else {
       Column() {
         Column() {

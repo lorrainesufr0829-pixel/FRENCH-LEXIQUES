@@ -20,6 +20,8 @@ interface AuthResponse {
   refresh_token?: string;
   expires_in?: number;
   user?: AuthUser;
+  id?: string;
+  email?: string;
   msg?: string;
   message?: string;
   error_description?: string;
@@ -30,14 +32,13 @@ export class AuthService {
   private static readonly SUPABASE_URL: string = 'https://uccznppecrkdbgykrucx.supabase.co';
   private static readonly PUBLIC_KEY: string = 'sb_publishable_TWW6H1Xuq8gXp1xgDRKSbA_Gq2aNXwA';
   private static readonly SESSION_KEY: string = 'rexique.auth.session.v1';
+  private static readonly AUTH_REDIRECT: string = 'rexique://auth/callback';
   private static kvManager: distributedKVStore.KVManager | undefined = undefined;
   private static kvStore: distributedKVStore.SingleKVStore | undefined = undefined;
   private static session: AuthSession | undefined = undefined;
 
   static async initialize(context: common.UIAbilityContext): Promise<void> {
-    if (AuthService.kvStore) {
-      return;
-    }
+    if (AuthService.kvStore) return;
     if (!AuthService.kvManager) {
       AuthService.kvManager = distributedKVStore.createKVManager({
         context: context,
@@ -68,20 +69,21 @@ export class AuthService {
     });
   }
 
-  private static async send(path: string, payload?: Object, accessToken?: string): Promise<AuthResponse> {
+  private static async send(
+    path: string,
+    payload?: Object,
+    accessToken?: string,
+    method: http.RequestMethod = http.RequestMethod.POST
+  ): Promise<AuthResponse> {
     const request = http.createHttp();
     try {
       const headers: Record<string, string> = {
         'Content-Type': 'application/json',
-        'apikey': AuthService.PUBLIC_KEY
+        'apikey': AuthService.PUBLIC_KEY,
+        'Authorization': accessToken ? 'Bearer ' + accessToken : 'Bearer ' + AuthService.PUBLIC_KEY
       };
-      if (accessToken) {
-        headers['Authorization'] = 'Bearer ' + accessToken;
-      } else {
-        headers['Authorization'] = 'Bearer ' + AuthService.PUBLIC_KEY;
-      }
       const response = await request.request(AuthService.SUPABASE_URL + path, {
-        method: http.RequestMethod.POST,
+        method: method,
         header: headers,
         extraData: payload ? JSON.stringify(payload) : '',
         connectTimeout: 20000,
@@ -89,9 +91,7 @@ export class AuthService {
       });
       const responseText = String(response.result);
       let data: AuthResponse = {};
-      if (response.responseCode === 204 || !responseText) {
-        return data;
-      }
+      if (response.responseCode === 204 || !responseText) return data;
       try {
         data = JSON.parse(responseText) as AuthResponse;
       } catch (_) {
@@ -139,17 +139,64 @@ export class AuthService {
   }
 
   private static async persistResponse(data: AuthResponse): Promise<AuthSession> {
-    if (!data.access_token || !data.refresh_token || !data.user) {
+    const user = data.user || (data.id && data.email ? { id: data.id, email: data.email } : undefined);
+    if (!data.access_token || !data.refresh_token || !user) {
       throw new Error('认证成功，但服务器未返回完整会话信息。');
     }
     const session: AuthSession = {
       accessToken: data.access_token,
       refreshToken: data.refresh_token,
       expiresAt: Date.now() + Number(data.expires_in || 3600) * 1000,
-      user: data.user
+      user: user
     };
     await AuthService.saveSession(session);
     return session;
+  }
+
+  private static readUriParams(value: string): Record<string, string> {
+    const result: Record<string, string> = {};
+    const parts = value.split('#');
+    const queryPart = parts[0].indexOf('?') >= 0 ? parts[0].substring(parts[0].indexOf('?') + 1) : '';
+    const fragmentPart = parts.length > 1 ? parts[1] : '';
+    const combined = queryPart + (queryPart && fragmentPart ? '&' : '') + fragmentPart;
+    combined.split('&').forEach((item: string) => {
+      if (!item) return;
+      const separator = item.indexOf('=');
+      const rawKey = separator >= 0 ? item.substring(0, separator) : item;
+      const rawValue = separator >= 0 ? item.substring(separator + 1) : '';
+      try {
+        result[decodeURIComponent(rawKey.replace(/\+/g, ' '))] =
+          decodeURIComponent(rawValue.replace(/\+/g, ' '));
+      } catch (_) {
+        result[rawKey] = rawValue;
+      }
+    });
+    return result;
+  }
+
+  static async handleRedirectUri(uri: string): Promise<string> {
+    if (!uri || uri.toLowerCase().indexOf('rexique://auth/callback') !== 0) {
+      throw new Error('这不是有效的 Rexique 认证回调地址。');
+    }
+    const params = AuthService.readUriParams(uri);
+    if (params['error'] || params['error_description']) {
+      throw new Error(AuthService.translateError(params['error_description'] || params['error']));
+    }
+    const accessToken = params['access_token'];
+    const refreshToken = params['refresh_token'];
+    if (!accessToken || !refreshToken) {
+      throw new Error('验证链接无效或已过期，请重新发送验证邮件。');
+    }
+    const user = await AuthService.send('/auth/v1/user', undefined, accessToken, http.RequestMethod.GET);
+    const response: AuthResponse = {
+      access_token: accessToken,
+      refresh_token: refreshToken,
+      expires_in: Number(params['expires_in'] || 3600),
+      id: user.id,
+      email: user.email
+    };
+    await AuthService.persistResponse(response);
+    return params['type'] || 'signup';
   }
 
   static async signIn(email: string, password: string): Promise<AuthSession> {
@@ -161,7 +208,7 @@ export class AuthService {
   }
 
   static async signUp(email: string, password: string): Promise<boolean> {
-    const redirect = encodeURIComponent('https://lorrainesufr0829-pixel.github.io/FRENCH-LEXIQUES/auth-callback.html');
+    const redirect = encodeURIComponent(AuthService.AUTH_REDIRECT);
     const data = await AuthService.send('/auth/v1/signup?redirect_to=' + redirect, {
       email: email.trim(),
       password: password,
@@ -175,7 +222,7 @@ export class AuthService {
   }
 
   static async resendConfirmation(email: string): Promise<void> {
-    const redirect = encodeURIComponent('https://lorrainesufr0829-pixel.github.io/FRENCH-LEXIQUES/auth-callback.html');
+    const redirect = encodeURIComponent(AuthService.AUTH_REDIRECT);
     await AuthService.send('/auth/v1/resend?redirect_to=' + redirect, {
       type: 'signup',
       email: email.trim()
@@ -183,10 +230,16 @@ export class AuthService {
   }
 
   static async resetPassword(email: string): Promise<void> {
-    const redirect = encodeURIComponent('https://lorrainesufr0829-pixel.github.io/FRENCH-LEXIQUES/auth-callback.html');
+    const redirect = encodeURIComponent(AuthService.AUTH_REDIRECT);
     await AuthService.send('/auth/v1/recover?redirect_to=' + redirect, {
       email: email.trim()
     });
+  }
+
+  static async updatePassword(password: string): Promise<void> {
+    const current = AuthService.session || await AuthService.restoreSession();
+    if (!current) throw new Error('密码重置会话已失效，请重新申请密码重置邮件。');
+    await AuthService.send('/auth/v1/user', { password: password }, current.accessToken, http.RequestMethod.PUT);
   }
 
   static async restoreSession(): Promise<AuthSession | undefined> {
@@ -223,7 +276,6 @@ export class AuthService {
         await AuthService.clearSession();
         return undefined;
       }
-      // Keep the encrypted refresh token on transient network/server failures.
       throw error;
     }
   }
