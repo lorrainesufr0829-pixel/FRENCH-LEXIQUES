@@ -182,6 +182,20 @@ export class AuthService {
     if (params['error'] || params['error_description']) {
       throw new Error(AuthService.translateError(params['error_description'] || params['error']));
     }
+    const tokenHash = params['token_hash'];
+    const callbackType = params['type'] || 'email';
+    if (tokenHash) {
+      // Prefer one-time email token verification: credentials are returned in the HTTPS response body,
+      // rather than being placed in the custom-scheme URI.
+      const verified = await AuthService.send('/auth/v1/verify', {
+        token_hash: tokenHash,
+        type: callbackType
+      });
+      await AuthService.persistResponse(verified);
+      return callbackType;
+    }
+
+    // Backward compatibility for existing Supabase templates using the implicit redirect response.
     const accessToken = params['access_token'];
     const refreshToken = params['refresh_token'];
     if (!accessToken || !refreshToken) {
@@ -196,7 +210,7 @@ export class AuthService {
       email: user.email
     };
     await AuthService.persistResponse(response);
-    return params['type'] || 'signup';
+    return callbackType;
   }
 
   static async signIn(email: string, password: string): Promise<AuthSession> {

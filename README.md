@@ -49,7 +49,25 @@ rexique://auth/callback
 
 Do not replace the project's Site URL and do not remove the existing GitHub Pages callback URL. This app-side change does not modify production Supabase settings or email templates.
 
-The app receives the redirect in `EntryAbility.onCreate()` or `EntryAbility.onNewWant()`, reads the access and refresh tokens returned in the URI fragment, fetches the authenticated user, and stores the session in the encrypted local KV store. Recovery callbacks open the native new-password form.
+The app receives the redirect in `EntryAbility.onCreate()` or `EntryAbility.onNewWant()`. The preferred callback carries a one-time `token_hash` and a verification `type`; the app exchanges it with Supabase over HTTPS and stores the returned session in the encrypted local KV store. Legacy implicit token-fragment callbacks are still accepted for compatibility, but new email templates should use the one-time token-hash format. Recovery callbacks open the native new-password form.
+
+### Required Supabase email template updates
+
+To avoid putting access and refresh tokens in a custom-scheme URL, update the email templates in **Authentication → Email Templates**:
+
+**Confirm signup** (link target):
+
+```html
+<a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=email">Confirm your email</a>
+```
+
+**Reset password** (link target):
+
+```html
+<a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=recovery">Reset password</a>
+```
+
+Keep the existing email copy and replace only the link target as needed. The app exchanges the one-time token hash using `POST /auth/v1/verify`; the resulting access and refresh tokens travel in the HTTPS response body, not the deep-link URL. The existing web callback remains available for the Web app, so do not change its templates globally until the Web flow has been checked. If the same templates serve both Web and HarmonyOS, use a separate app-specific email flow/template or preserve the current Web callback behavior.
 
 ## Migration boundaries
 
