@@ -1,0 +1,7 @@
+# DevEco / Hvigor generated output
+/build/
+/entry/build/
+/oh_modules/
+/.hvigor/
+/.idea/
+/.DS_Store
