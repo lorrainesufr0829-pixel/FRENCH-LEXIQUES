@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "Rexique 法语词汇学习"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "Rexique 主应用入口"
+    },
+    {
+      "name": "app_name",
+      "value": "Rexique"
+    }
+  ]
+}
