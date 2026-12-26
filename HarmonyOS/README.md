@@ -67,7 +67,7 @@ To avoid putting access and refresh tokens in a custom-scheme URL, update the em
 <a href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=recovery">Reset password</a>
 ```
 
-Keep the existing email copy and replace only the link target as needed. The app exchanges the one-time token hash using `POST /auth/v1/verify`; the resulting access and refresh tokens travel in the HTTPS response body, not the deep-link URL. The existing web callback remains available for the Web app, so do not change its templates globally until the Web flow has been checked. If the same templates serve both Web and HarmonyOS, use a separate app-specific email flow/template or preserve the current Web callback behavior.
+Keep the existing email copy and replace only the link target in both templates. This template format is compatible with both clients: the Web `auth-callback.html` already reads `token_hash` and calls Supabase `verifyOtp`, while the HarmonyOS app calls `POST /auth/v1/verify` and stores the returned session. Supabase substitutes the request-specific `{{ .RedirectTo }}`, so Web requests continue to return to the GitHub Pages callback and HarmonyOS requests return to `rexique://auth/callback`. The access and refresh tokens are returned in the HTTPS response body, not in the deep-link URL.
 
 ## Migration boundaries
 
