@@ -89,6 +89,9 @@ export class AuthService {
       });
       const responseText = String(response.result);
       let data: AuthResponse = {};
+      if (response.responseCode === 204 || !responseText) {
+        return data;
+      }
       try {
         data = JSON.parse(responseText) as AuthResponse;
       } catch (_) {
@@ -214,9 +217,14 @@ export class AuthService {
         refresh_token: previous.refreshToken
       });
       return await AuthService.persistResponse(data);
-    } catch (_) {
-      await AuthService.clearSession();
-      return undefined;
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : String(error);
+      if (/refresh token|invalid grant|session not found/i.test(detail)) {
+        await AuthService.clearSession();
+        return undefined;
+      }
+      // Keep the encrypted refresh token on transient network/server failures.
+      throw error;
     }
   }
 
