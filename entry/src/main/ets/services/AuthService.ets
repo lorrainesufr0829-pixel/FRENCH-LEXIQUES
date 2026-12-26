@@ -158,14 +158,11 @@ export class AuthService {
   }
 
   static async signUp(email: string, password: string): Promise<boolean> {
-    const data = await AuthService.send('/auth/v1/signup', {
+    const redirect = encodeURIComponent('https://lorrainesufr0829-pixel.github.io/FRENCH-LEXIQUES/auth-callback.html');
+    const data = await AuthService.send('/auth/v1/signup?redirect_to=' + redirect, {
       email: email.trim(),
       password: password,
-      data: { display_name: email.trim().split('@')[0] },
-      gotrue_meta_security: {},
-      options: {
-        emailRedirectTo: 'https://lorrainesufr0829-pixel.github.io/FRENCH-LEXIQUES/auth-callback.html'
-      }
+      data: { display_name: email.trim().split('@')[0] }
     });
     if (data.access_token && data.refresh_token && data.user) {
       await AuthService.persistResponse(data);
@@ -175,19 +172,17 @@ export class AuthService {
   }
 
   static async resendConfirmation(email: string): Promise<void> {
-    await AuthService.send('/auth/v1/resend', {
+    const redirect = encodeURIComponent('https://lorrainesufr0829-pixel.github.io/FRENCH-LEXIQUES/auth-callback.html');
+    await AuthService.send('/auth/v1/resend?redirect_to=' + redirect, {
       type: 'signup',
-      email: email.trim(),
-      options: {
-        emailRedirectTo: 'https://lorrainesufr0829-pixel.github.io/FRENCH-LEXIQUES/auth-callback.html'
-      }
+      email: email.trim()
     });
   }
 
   static async resetPassword(email: string): Promise<void> {
-    await AuthService.send('/auth/v1/recover', {
-      email: email.trim(),
-      redirectTo: 'https://lorrainesufr0829-pixel.github.io/FRENCH-LEXIQUES/auth-callback.html'
+    const redirect = encodeURIComponent('https://lorrainesufr0829-pixel.github.io/FRENCH-LEXIQUES/auth-callback.html');
+    await AuthService.send('/auth/v1/recover?redirect_to=' + redirect, {
+      email: email.trim()
     });
   }
 
