@@ -1,0 +1,9 @@
+{
+  "modelVersion": "26.0.1",
+  "description": "Rexique HarmonyOS native application",
+  "dependencies": {},
+  "devDependencies": {
+    "@ohos/hvigor": "6.26.20",
+    "@ohos/hvigor-ohos-plugin": "6.26.20"
+  }
+}
