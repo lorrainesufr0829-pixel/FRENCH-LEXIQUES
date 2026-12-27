@@ -24,6 +24,7 @@ struct Index {
   private tabSymbols: string[] = ['⌂', '文', '✦', '▥', '⚙'];
 
   async aboutToAppear(): Promise<void> {
+    AuthService.setSessionExpiredHandler(() => { this.handleSessionExpired(); });
     EntryAbility.authUriHandler = (uri: string) => { this.processAuthCallback(uri); };
     try {
       await AuthService.initialize(getContext(this));
@@ -56,6 +57,15 @@ struct Index {
       this.authenticated = false;
       console.error('Rexique auth callback failed: ' + String(error));
     }
+  }
+
+  private handleSessionExpired(): void {
+    this.authenticated = false;
+    this.recoveryMode = false;
+    this.userEmail = '';
+    this.selectedCollectionId = '';
+    this.selectedCollectionTitle = '';
+    this.selectedTab = 0;
   }
 
   private onAuthenticated(): void {
