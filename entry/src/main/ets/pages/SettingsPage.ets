@@ -12,7 +12,7 @@ export struct SettingsPage {
           .fontSize(25)
           .fontWeight(FontWeight.Bold)
           .fontColor(DesignTokens.forestDeep)
-        Text('管理账户、语言与应用偏好。')
+        Text('管理账户与应用信息。')
           .fontSize(13)
           .fontColor(DesignTokens.muted)
       }
@@ -71,9 +71,6 @@ export struct SettingsPage {
       }
       .alignItems(HorizontalAlign.Start)
       .layoutWeight(1)
-      Text('›')
-        .fontSize(21)
-        .fontColor(DesignTokens.lake)
     }
     .padding({ top: 16, bottom: 16 })
     .width('100%')
