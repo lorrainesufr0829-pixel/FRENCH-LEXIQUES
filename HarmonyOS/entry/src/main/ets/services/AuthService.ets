@@ -36,6 +36,7 @@ export class AuthService {
   private static kvManager: distributedKVStore.KVManager | undefined = undefined;
   private static kvStore: distributedKVStore.SingleKVStore | undefined = undefined;
   private static session: AuthSession | undefined = undefined;
+  private static sessionExpiredHandler: (() => void) | undefined = undefined;
 
   static async initialize(context: common.UIAbilityContext): Promise<void> {
     if (AuthService.kvStore) return;
@@ -247,8 +248,7 @@ export class AuthService {
   }
 
   static async updatePassword(password: string): Promise<void> {
-    const current = AuthService.session || await AuthService.restoreSession();
-    if (!current) throw new Error('密码重置会话已失效，请重新申请密码重置邮件。');
+    const current = await AuthService.getValidSession();
     await AuthService.send('/auth/v1/user', { password: password }, current.accessToken, http.RequestMethod.PUT);
   }
 
@@ -290,11 +290,18 @@ export class AuthService {
     }
   }
 
+  static setSessionExpiredHandler(handler: () => void): void {
+    AuthService.sessionExpiredHandler = handler;
+  }
+
   static async getValidSession(): Promise<AuthSession> {
     const current = AuthService.session;
     if (current && current.expiresAt > Date.now() + 60000) return current;
     const restored = await AuthService.restoreSession();
-    if (!restored) throw new Error('登录状态已失效，请重新登录。');
+    if (!restored) {
+      AuthService.sessionExpiredHandler?.();
+      throw new Error('登录状态已失效，请重新登录。');
+    }
     return restored;
   }
 
