@@ -63,6 +63,7 @@ struct Index {
     this.userEmail = user?.email || '';
     this.authenticated = true;
     this.authMessage = '';
+    this.selectedTab = 0;
   }
 
   private onPasswordUpdated(): void {
@@ -96,8 +97,9 @@ struct Index {
         .fontWeight(this.selectedTab === index ? FontWeight.Medium : FontWeight.Regular)
     }
     .layoutWeight(1)
-    .height(54)
+    .height(56)
     .justifyContent(FlexAlign.Center)
+    .alignItems(HorizontalAlign.Center)
     .onClick(() => {
       this.selectedTab = index;
     })
@@ -129,7 +131,7 @@ struct Index {
       Column() {
         Column() {
           if (this.selectedTab === 0) {
-            HomePage()
+            HomePage({ onStartStudy: () => { this.selectedTab = 2; } })
           } else if (this.selectedTab === 1) {
             LibraryPage()
           } else if (this.selectedTab === 2) {
@@ -149,7 +151,8 @@ struct Index {
           }, (index: number) => index.toString())
         }
         .width('100%')
-        .height(62)
+        .height(68)
+        .padding({ left: 8, right: 8, bottom: 6 })
         .backgroundColor(DesignTokens.surface)
         .border({ width: { top: 1 }, color: '#E9EDE8' })
       }

@@ -1,7 +1,27 @@
 import { DesignTokens } from '../constants/DesignTokens';
+import { SupabaseDataService } from '../services/SupabaseDataService';
+import { StudyProgress } from '../models/Vocabulary';
 
 @Component
 export struct HomePage {
+  @State progress: StudyProgress = {
+    learnedToday: 0, reviewedToday: 0, streak: 0, masteredWords: 0, dailyGoal: 20
+  };
+  @State loading: boolean = true;
+  @State errorMessage: string = '';
+  onStartStudy: () => void = () => {};
+
+  async aboutToAppear(): Promise<void> {
+    this.loading = true;
+    try {
+      this.progress = await SupabaseDataService.getProgress();
+    } catch (error) {
+      this.errorMessage = error instanceof Error ? error.message : '学习进度暂时无法同步。';
+    } finally {
+      this.loading = false;
+    }
+  }
+
   build() {
     Scroll() {
       Column({ space: 22 }) {
@@ -27,28 +47,37 @@ export struct HomePage {
             .fontSize(17)
             .fontWeight(FontWeight.Bold)
             .fontColor(DesignTokens.ink)
-          Row() {
-            Column({ space: 5 }) {
-              Text('学习目标')
-                .fontSize(12)
-                .fontColor(DesignTokens.muted)
-              Text('等待同步')
-                .fontSize(19)
-                .fontWeight(FontWeight.Bold)
-                .fontColor(DesignTokens.forest)
+          if (this.loading) {
+            Progress()
+          } else if (this.errorMessage) {
+            Text(this.errorMessage)
+              .fontSize(12)
+              .fontColor(DesignTokens.muted)
+          } else {
+            Row() {
+              Column({ space: 5 }) {
+                Text('今日新学')
+                  .fontSize(12)
+                  .fontColor(DesignTokens.muted)
+                Text(this.progress.learnedToday.toString() + ' / ' + this.progress.dailyGoal.toString())
+                  .fontSize(19)
+                  .fontWeight(FontWeight.Bold)
+                  .fontColor(DesignTokens.forest)
+              }
+              .alignItems(HorizontalAlign.Start)
+              .layoutWeight(1)
+              Column({ space: 5 }) {
+                Text('今日复习')
+                  .fontSize(12)
+                  .fontColor(DesignTokens.muted)
+                Text(this.progress.reviewedToday.toString() + ' 词')
+                  .fontSize(19)
+                  .fontWeight(FontWeight.Bold)
+                  .fontColor(DesignTokens.forest)
+              }
+              .alignItems(HorizontalAlign.Start)
+              .layoutWeight(1)
             }
-            .alignItems(HorizontalAlign.Start)
-            .layoutWeight(1)
-            Column({ space: 5 }) {
-              Text('复习进度')
-                .fontSize(12)
-                .fontColor(DesignTokens.muted)
-              Text('登录后查看')
-                .fontSize(15)
-                .fontColor(DesignTokens.ink)
-            }
-            .alignItems(HorizontalAlign.Start)
-            .layoutWeight(1)
           }
           .padding(18)
           .backgroundColor(DesignTokens.softGreen)
@@ -86,6 +115,7 @@ export struct HomePage {
           .backgroundColor(DesignTokens.surface)
           .borderRadius(18)
           .width('100%')
+          .onClick(() => { this.onStartStudy(); })
         }
         .alignItems(HorizontalAlign.Start)
         .width('100%')
