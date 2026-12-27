@@ -54,7 +54,7 @@ export struct StudyPage {
     return this.words.filter((item: Vocabulary) => {
       const state = this.reviewStates[item.id];
       if (this.selectedMode === 'new') return !item.isMastered && !state && !item.lastReviewedDate;
-      if (this.selectedMode === 'review') {
+      if (this.selectedMode === 'due') {
         if (state) return new Date(state.due_at).getTime() <= Date.now();
         return Boolean(item.lastReviewedDate && item.lastReviewedDate < today);
       }
