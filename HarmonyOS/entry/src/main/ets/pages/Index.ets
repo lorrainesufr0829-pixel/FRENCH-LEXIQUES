@@ -93,6 +93,12 @@ struct Index {
     this.selectedTab = 2;
   }
 
+  private startPersonalStudy(): void {
+    this.selectedCollectionId = '';
+    this.selectedCollectionTitle = '';
+    this.selectedTab = 2;
+  }
+
   private exitCollection(): void {
     this.selectedCollectionId = '';
     this.selectedCollectionTitle = '';
@@ -140,7 +146,7 @@ struct Index {
       Column() {
         Column() {
           if (this.selectedTab === 0) {
-            HomePage({ onStartStudy: () => { this.selectedTab = 2; } })
+            HomePage({ onStartStudy: () => { this.startPersonalStudy(); } })
           } else if (this.selectedTab === 1) {
             LibraryPage({ onStartCollection: (id: string, title: string) => { this.startCollection(id, title); } })
           } else if (this.selectedTab === 2) {

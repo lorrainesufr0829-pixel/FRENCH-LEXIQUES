@@ -47,36 +47,38 @@ export struct HomePage {
             .fontSize(17)
             .fontWeight(FontWeight.Bold)
             .fontColor(DesignTokens.ink)
-          if (this.loading) {
-            Progress()
-          } else if (this.errorMessage) {
-            Text(this.errorMessage)
-              .fontSize(12)
-              .fontColor(DesignTokens.muted)
-          } else {
-            Row() {
-              Column({ space: 5 }) {
-                Text('今日新学')
-                  .fontSize(12)
-                  .fontColor(DesignTokens.muted)
-                Text(this.progress.learnedToday.toString() + ' / ' + this.progress.dailyGoal.toString())
-                  .fontSize(19)
-                  .fontWeight(FontWeight.Bold)
-                  .fontColor(DesignTokens.forest)
+          Column() {
+            if (this.loading) {
+              Progress()
+            } else if (this.errorMessage) {
+              Text(this.errorMessage)
+                .fontSize(12)
+                .fontColor(DesignTokens.muted)
+            } else {
+              Row() {
+                Column({ space: 5 }) {
+                  Text('今日新学')
+                    .fontSize(12)
+                    .fontColor(DesignTokens.muted)
+                  Text(this.progress.learnedToday.toString() + ' / ' + this.progress.dailyGoal.toString())
+                    .fontSize(19)
+                    .fontWeight(FontWeight.Bold)
+                    .fontColor(DesignTokens.forest)
+                }
+                .alignItems(HorizontalAlign.Start)
+                .layoutWeight(1)
+                Column({ space: 5 }) {
+                  Text('今日复习')
+                    .fontSize(12)
+                    .fontColor(DesignTokens.muted)
+                  Text(this.progress.reviewedToday.toString() + ' 词')
+                    .fontSize(19)
+                    .fontWeight(FontWeight.Bold)
+                    .fontColor(DesignTokens.forest)
+                }
+                .alignItems(HorizontalAlign.Start)
+                .layoutWeight(1)
               }
-              .alignItems(HorizontalAlign.Start)
-              .layoutWeight(1)
-              Column({ space: 5 }) {
-                Text('今日复习')
-                  .fontSize(12)
-                  .fontColor(DesignTokens.muted)
-                Text(this.progress.reviewedToday.toString() + ' 词')
-                  .fontSize(19)
-                  .fontWeight(FontWeight.Bold)
-                  .fontColor(DesignTokens.forest)
-              }
-              .alignItems(HorizontalAlign.Start)
-              .layoutWeight(1)
             }
           }
           .padding(18)
