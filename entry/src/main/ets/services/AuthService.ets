@@ -185,8 +185,6 @@ export class AuthService {
     const tokenHash = params['token_hash'];
     const callbackType = params['type'] || 'email';
     if (tokenHash) {
-      // Prefer one-time email token verification: credentials are returned in the HTTPS response body,
-      // rather than being placed in the custom-scheme URI.
       const verified = await AuthService.send('/auth/v1/verify', {
         token_hash: tokenHash,
         type: callbackType
@@ -194,8 +192,6 @@ export class AuthService {
       await AuthService.persistResponse(verified);
       return callbackType;
     }
-
-    // Backward compatibility for existing Supabase templates using the implicit redirect response.
     const accessToken = params['access_token'];
     const refreshToken = params['refresh_token'];
     if (!accessToken || !refreshToken) {
@@ -292,6 +288,14 @@ export class AuthService {
       }
       throw error;
     }
+  }
+
+  static async getValidSession(): Promise<AuthSession> {
+    const current = AuthService.session;
+    if (current && current.expiresAt > Date.now() + 60000) return current;
+    const restored = await AuthService.restoreSession();
+    if (!restored) throw new Error('登录状态已失效，请重新登录。');
+    return restored;
   }
 
   static async signOut(): Promise<void> {
