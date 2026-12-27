@@ -79,12 +79,25 @@ Keep the existing email copy and replace only the link target in both templates.
 
 ## Current status
 
-- [x] Native Stage-model project scaffold added.
-- [x] ArkTS app entry and initial native tab shell added.
-- [x] Supabase password sign-in, signup, resend, recovery request, and encrypted session persistence added.
-- [x] Native URI callback handling and password update flow added.
-- [ ] Add the native redirect URI to Supabase Auth Redirect URLs.
-- [ ] Confirm local DevEco build and emulator launch.
+### Implemented in the GitHub source
+
+- [x] Native Stage-model project scaffold, ArkUI tab shell, and custom authentication callback.
+- [x] Supabase password sign-in, signup, resend, recovery request, password update, and encrypted local session persistence.
+- [x] Shared session access for page data requests, token refresh, and invalid-session handling.
+- [x] Personal vocabulary list and search, shared vocabulary categories, published exam-book discovery, and joining a personal exam book.
+- [x] Personal learning progress and statistics reads.
+- [x] Personal vocabulary training queues for new, due, and weak words, with the same SM-2-inspired rating intervals as the Web client.
+- [x] Exam-book training through the existing `get_exam_collection_scoped_training_queue` RPC and a separate `exam_collection_review_state` schedule.
+- [x] Main page actions, tab navigation, collection entry/exit, and sign-out interaction.
+- [x] Equal-width, centered bottom navigation items.
+
+### Pending verification and remaining parity
+
+- [ ] Build the current GitHub source in DevEco Studio and resolve any ArkTS/compiler or SDK compatibility issues.
+- [ ] Run the app in the DevEco emulator and verify sign-in, session restoration, vocabulary reads, study writes, exam-book joins, and review-state writes.
+- [ ] Visually verify bottom safe-area spacing and all touch targets on the emulator.
 - [ ] Exercise signup confirmation, resend, and password recovery end to end.
-- [ ] Migrate vocabulary, collections, review scheduling, and user progress.
-- [ ] Complete feature parity and regression verification.
+- [ ] Port the Web client's other study question types, pronunciation/audio playback, and advanced session options.
+- [ ] Complete regression verification before considering a merge to `main`.
+
+The code changes above do not apply database migrations, modify RLS policies, alter email templates or redirect settings, deploy the Web app, or merge this branch. The existing Supabase schema, RLS policies, and scoped exam-book RPC are reused as-is.
