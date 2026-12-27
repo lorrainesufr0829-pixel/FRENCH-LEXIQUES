@@ -3,6 +3,17 @@ import { AuthService } from './AuthService';
 import { DateUtils } from '../utils/DateUtils';
 import { Vocabulary, StudyProgress } from '../models/Vocabulary';
 
+export interface ReviewState {
+  vocabulary_id: string;
+  due_at: string;
+  interval_days: number;
+  ease_factor: number;
+  repetitions: number;
+  lapses: number;
+  last_rating: string | null;
+  last_reviewed_at: string | null;
+}
+
 interface VocabularyRow {
   id: string;
   word: string | null;
@@ -21,22 +32,6 @@ interface ProgressRow {
   mastered_words: number | null;
   daily_goal: number | null;
   last_study_date: string | null;
-}
-
-interface CategoryRow {
-  id: number;
-  name: string;
-  category_type: string;
-}
-
-interface CollectionRow {
-  id: string;
-  title: string;
-  subtitle: string | null;
-  description: string | null;
-  level: string;
-  book_type: string;
-  word_count: number;
 }
 
 interface ApiError {
@@ -94,7 +89,7 @@ export class SupabaseDataService {
     const session = await AuthService.getValidSession();
     const rows = await SupabaseDataService.request<VocabularyRow[]>(
       'vocabulary?select=id,word,meaning,category,level,is_mastered,last_reviewed_date&user_id=eq.' +
-      encodeURIComponent(session.user.id) + '&order=created_at.desc&limit=300'
+      encodeURIComponent(session.user.id) + '&order=created_at.asc&limit=1000'
     );
     return rows.map((row: VocabularyRow) => ({
       id: row.id,
@@ -133,67 +128,169 @@ export class SupabaseDataService {
     };
   }
 
-  static async getCategories(): Promise<CategoryRow[]> {
-    return await SupabaseDataService.request<CategoryRow[]>(
-      'vocabulary_categories?select=id,name,category_type&order=name.asc'
-    );
-  }
-
-  static async getPublishedCollections(): Promise<CollectionRow[]> {
-    return await SupabaseDataService.request<CollectionRow[]>(
-      'exam_collections?select=id,title,subtitle,description,level,book_type,word_count&is_published=eq.true&order=sort_order.asc'
-    );
-  }
-
-  static async markMastered(vocabularyId: string): Promise<void> {
+  static async getReviewStates(): Promise<Record<string, ReviewState>> {
     const session = await AuthService.getValidSession();
+    const rows = await SupabaseDataService.request<ReviewState[]>(
+      'vocabulary_review_state?select=vocabulary_id,due_at,interval_days,ease_factor,repetitions,lapses,last_rating,last_reviewed_at&user_id=eq.' +
+      encodeURIComponent(session.user.id) + '&limit=2000'
+    );
+    const states: Record<string, ReviewState> = {};
+    (rows || []).forEach((row: ReviewState) => { states[row.vocabulary_id] = row; });
+    return states;
+  }
+
+  private static async saveSpacedRepetitionReview(vocabularyId: string, rating: string): Promise<void> {
+    if (!['again', 'hard', 'good', 'easy'].includes(rating)) {
+      throw new Error('无效的复习评价。');
+    }
+    const session = await AuthService.getValidSession();
+    const previousRows = await SupabaseDataService.request<Array<{
+      interval_days: number;
+      ease_factor: number;
+      repetitions: number;
+      lapses: number;
+    }>>(
+      'vocabulary_review_state?select=interval_days,ease_factor,repetitions,lapses&user_id=eq.' +
+      encodeURIComponent(session.user.id) + '&vocabulary_id=eq.' + encodeURIComponent(vocabularyId) + '&limit=1'
+    );
+    const previous = previousRows && previousRows.length > 0 ? previousRows[0] : undefined;
+    const oldInterval = Number(previous?.interval_days || 0);
+    let ease = Number(previous?.ease_factor || 2.5);
+    let repetitions = Number(previous?.repetitions || 0);
+    let lapses = Number(previous?.lapses || 0);
+    let intervalDays = 1;
+
+    if (rating === 'again') {
+      repetitions = 0;
+      lapses += 1;
+      ease = Math.max(1.3, ease - 0.2);
+      intervalDays = 10 / 1440;
+    } else if (rating === 'hard') {
+      ease = Math.max(1.3, ease - 0.15);
+      intervalDays = Math.max(1, Math.ceil(oldInterval ? oldInterval * 1.2 : 1));
+      repetitions += 1;
+    } else if (rating === 'good') {
+      intervalDays = repetitions === 0 ? 1 :
+        (repetitions === 1 ? 3 : Math.max(1, Math.round(oldInterval * ease)));
+      repetitions += 1;
+    } else {
+      ease = Math.min(3.0, ease + 0.15);
+      intervalDays = repetitions === 0 ? 4 : Math.max(2, Math.round((oldInterval || 3) * ease * 1.3));
+      repetitions += 1;
+    }
+
+    const now = new Date();
+    const payload = {
+      user_id: session.user.id,
+      vocabulary_id: vocabularyId,
+      due_at: new Date(now.getTime() + intervalDays * 86400000).toISOString(),
+      interval_days: intervalDays,
+      ease_factor: Number(ease.toFixed(2)),
+      repetitions: repetitions,
+      lapses: lapses,
+      last_rating: rating,
+      last_reviewed_at: now.toISOString(),
+      updated_at: now.toISOString()
+    };
     await SupabaseDataService.request<null>(
-      'vocabulary?id=eq.' + encodeURIComponent(vocabularyId) +
-      '&user_id=eq.' + encodeURIComponent(session.user.id),
-      http.RequestMethod.PATCH,
-      { is_mastered: true, last_reviewed_date: DateUtils.localDateKey() },
-      'return=minimal'
+      'vocabulary_review_state?on_conflict=user_id%2Cvocabulary_id',
+      http.RequestMethod.POST,
+      payload,
+      'resolution=merge-duplicates,return=minimal'
     );
   }
 
-  static async recordStudy(reviewed: boolean): Promise<StudyProgress> {
+  static async recordStudyReview(vocabularyId: string, rating: string): Promise<StudyProgress> {
+    if (!['again', 'hard', 'good', 'easy'].includes(rating)) {
+      throw new Error('无效的复习评价。');
+    }
     const session = await AuthService.getValidSession();
     const today = DateUtils.localDateKey();
-    const rows = await SupabaseDataService.request<ProgressRow[]>(
+    const progressRows = await SupabaseDataService.request<ProgressRow[]>(
       'user_progress?select=id,learned_today,reviewed_today,streak,mastered_words,daily_goal,last_study_date&user_id=eq.' +
-      encodeURIComponent(session.user.id) + '&limit=1'
+      encodeURIComponent(session.user.id) + '&limit=2'
     );
-    const previous = rows && rows.length > 0 ? rows[0] : undefined;
-    const lastDate = previous?.last_study_date || '';
-    const yesterday = new Date();
-    yesterday.setDate(yesterday.getDate() - 1);
-    const yesterdayKey = DateUtils.localDateKey(yesterday);
-    const nextStreak = lastDate === today ? Number(previous?.streak || 0) :
-      (lastDate === yesterdayKey ? Number(previous?.streak || 0) + 1 : 1);
-    const payload = {
-      learned_today: (lastDate === today ? Number(previous?.learned_today || 0) : 0) + (reviewed ? 0 : 1),
-      reviewed_today: (lastDate === today ? Number(previous?.reviewed_today || 0) : 0) + (reviewed ? 1 : 0),
-      streak: nextStreak,
-      mastered_words: Number(previous?.mastered_words || 0),
-      daily_goal: Number(previous?.daily_goal || 20),
-      last_study_date: today
-    };
-    if (previous) {
-      await SupabaseDataService.request<null>(
-        'user_progress?id=eq.' + encodeURIComponent(previous.id) +
+    if (!progressRows || progressRows.length === 0) {
+      throw new Error('当前账户尚无学习进度记录，请先在网页版完成一次学习初始化。');
+    }
+    if (progressRows.length > 1) {
+      throw new Error('账户存在重复学习进度记录，需要先在网页版核对数据。');
+    }
+    const progress = progressRows[0];
+    const wordRows = await SupabaseDataService.request<Array<{
+      id: string;
+      is_mastered: boolean | null;
+      last_reviewed_date: string | null;
+    }>>(
+      'vocabulary?select=id,is_mastered,last_reviewed_date&id=eq.' + encodeURIComponent(vocabularyId) +
+      '&user_id=eq.' + encodeURIComponent(session.user.id) + '&limit=1'
+    );
+    if (!wordRows || wordRows.length === 0) throw new Error('该单词不存在或不属于当前账户。');
+    const latestWord = wordRows[0];
+    const newlyReviewed = latestWord.last_reviewed_date !== today;
+    const newlyMastered = rating === 'easy' && latestWord.is_mastered !== true;
+    const wordUpdates: Record<string, Object> = {};
+    if (newlyReviewed) wordUpdates['last_reviewed_date'] = today;
+    if (newlyMastered) wordUpdates['is_mastered'] = true;
+
+    if (Object.keys(wordUpdates).length > 0) {
+      const updated = await SupabaseDataService.request<Array<{ id: string }>>(
+        'vocabulary?id=eq.' + encodeURIComponent(vocabularyId) +
         '&user_id=eq.' + encodeURIComponent(session.user.id),
         http.RequestMethod.PATCH,
-        payload,
-        'return=minimal'
+        wordUpdates,
+        'return=representation'
       );
-    } else {
-      await SupabaseDataService.request<null>(
-        'user_progress',
-        http.RequestMethod.POST,
-        { user_id: session.user.id, ...payload },
-        'return=minimal'
-      );
+      if (!updated || updated.length === 0) {
+        throw new Error('单词状态未能保存，请检查账户权限后重试。');
+      }
     }
+
+    const lastStudyDate = progress.last_study_date || '';
+    const yesterdayDate = new Date();
+    yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+    const yesterday = DateUtils.localDateKey(yesterdayDate);
+    const newStudyDay = lastStudyDate !== today;
+    const updates = {
+      reviewed_today: (newStudyDay ? 0 : Number(progress.reviewed_today || 0)) + (newlyReviewed ? 1 : 0),
+      learned_today: (newStudyDay ? 0 : Number(progress.learned_today || 0)) + (newlyMastered ? 1 : 0),
+      mastered_words: Number(progress.mastered_words || 0) + (newlyMastered ? 1 : 0),
+      streak: newStudyDay ? (lastStudyDate === yesterday ? Number(progress.streak || 0) + 1 : 1) :
+        (Number(progress.streak || 0) === 0 ? 1 : Number(progress.streak || 0)),
+      last_study_date: today,
+      updated_at: new Date().toISOString()
+    };
+    try {
+      const saved = await SupabaseDataService.request<ProgressRow[]>(
+        'user_progress?id=eq.' + encodeURIComponent(progress.id) +
+        '&user_id=eq.' + encodeURIComponent(session.user.id),
+        http.RequestMethod.PATCH,
+        updates,
+        'return=representation'
+      );
+      if (!saved || saved.length === 0) throw new Error('学习进度没有成功写入。');
+    } catch (error) {
+      if (Object.keys(wordUpdates).length > 0) {
+        const rollback = {
+          is_mastered: latestWord.is_mastered,
+          last_reviewed_date: latestWord.last_reviewed_date
+        };
+        try {
+          await SupabaseDataService.request<null>(
+            'vocabulary?id=eq.' + encodeURIComponent(vocabularyId) +
+            '&user_id=eq.' + encodeURIComponent(session.user.id),
+            http.RequestMethod.PATCH,
+            rollback,
+            'return=minimal'
+          );
+        } catch (_) {
+          console.error('Rexique vocabulary marker rollback failed.');
+        }
+      }
+      throw error;
+    }
+
+    await SupabaseDataService.saveSpacedRepetitionReview(vocabularyId, rating);
     return await SupabaseDataService.getProgress();
   }
 }

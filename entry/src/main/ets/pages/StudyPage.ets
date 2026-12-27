@@ -1,10 +1,12 @@
 import { DesignTokens } from '../constants/DesignTokens';
-import { SupabaseDataService } from '../services/SupabaseDataService';
+import { SupabaseDataService, ReviewState } from '../services/SupabaseDataService';
 import { Vocabulary, StudyProgress } from '../models/Vocabulary';
+import { DateUtils } from '../utils/DateUtils';
 
 @Component
 export struct StudyPage {
   @State words: Vocabulary[] = [];
+  @State reviewStates: Record<string, ReviewState> = {};
   @State progress: StudyProgress = {
     learnedToday: 0, reviewedToday: 0, streak: 0, masteredWords: 0, dailyGoal: 20
   };
@@ -24,10 +26,12 @@ export struct StudyPage {
     try {
       const results = await Promise.all([
         SupabaseDataService.getVocabulary(),
-        SupabaseDataService.getProgress()
+        SupabaseDataService.getProgress(),
+        SupabaseDataService.getReviewStates()
       ]);
       this.words = results[0];
       this.progress = results[1];
+      this.reviewStates = results[2];
     } catch (error) {
       this.errorMessage = error instanceof Error ? error.message : '学习数据加载失败。';
     } finally {
@@ -36,21 +40,26 @@ export struct StudyPage {
   }
 
   private getStudyWords(): Vocabulary[] {
-    if (this.selectedMode === 'review') return this.words.filter((item: Vocabulary) => !item.isMastered);
-    if (this.selectedMode === 'weak') return this.words.filter((item: Vocabulary) => !item.isMastered);
-    return this.words.filter((item: Vocabulary) => !item.isMastered);
+    const today = DateUtils.localDateKey();
+    return this.words.filter((item: Vocabulary) => {
+      const state = this.reviewStates[item.id];
+      if (this.selectedMode === 'new') return !state && !item.lastReviewedDate;
+      if (this.selectedMode === 'review') {
+        if (state) return new Date(state.due_at).getTime() <= Date.now();
+        return Boolean(item.lastReviewedDate && item.lastReviewedDate < today);
+      }
+      return Boolean(state && (state.lapses > 0 || state.last_rating === 'again' || state.ease_factor < 2.1));
+    });
   }
 
-  private async completeWord(item: Vocabulary): Promise<void> {
+  private async completeWord(item: Vocabulary, rating: string): Promise<void> {
     if (this.saving) return;
     this.saving = true;
     this.infoMessage = '';
+    this.errorMessage = '';
     try {
-      if (this.selectedMode === 'new') {
-        await SupabaseDataService.markMastered(item.id);
-      }
-      this.progress = await SupabaseDataService.recordStudy(this.selectedMode !== 'new');
-      this.infoMessage = '已记录本次学习。';
+      this.progress = await SupabaseDataService.recordStudyReview(item.id, rating);
+      this.infoMessage = '已保存评价与复习计划。';
       await this.loadStudyData();
     } catch (error) {
       this.errorMessage = error instanceof Error ? error.message : '保存学习记录失败。';
@@ -68,7 +77,18 @@ export struct StudyPage {
       .padding({ left: 14, right: 14, top: 10, bottom: 10 })
       .backgroundColor(this.selectedMode === mode ? DesignTokens.forest : DesignTokens.softGreen)
       .borderRadius(20)
-      .onClick(() => { this.selectedMode = mode; this.infoMessage = ''; })
+      .onClick(() => { this.selectedMode = mode; this.infoMessage = ''; this.errorMessage = ''; })
+  }
+
+  @Builder
+  private RatingButton(label: string, rating: string, item: Vocabulary) {
+    Button(label)
+      .layoutWeight(1)
+      .height(40)
+      .backgroundColor(rating === 'easy' ? DesignTokens.forest : DesignTokens.softGreen)
+      .fontColor(rating === 'easy' ? Color.White : DesignTokens.forest)
+      .enabled(!this.saving)
+      .onClick(() => { this.completeWord(item, rating); })
   }
 
   build() {
@@ -78,7 +98,7 @@ export struct StudyPage {
           .fontSize(25)
           .fontWeight(FontWeight.Bold)
           .fontColor(DesignTokens.forestDeep)
-        Text('把每一次练习记录到你的账户。')
+        Text('按记忆状态筛选词汇，并为每次复习评分。')
           .fontSize(13)
           .fontColor(DesignTokens.muted)
       }
@@ -86,9 +106,9 @@ export struct StudyPage {
       .width('100%')
 
       Row({ space: 8 }) {
-        this.ModeButton('学习新词', 'new')
-        this.ModeButton('今日复习', 'review')
-        this.ModeButton('薄弱词汇', 'weak')
+        this.ModeButton('新词', 'new')
+        this.ModeButton('到期复习', 'review')
+        this.ModeButton('薄弱词', 'weak')
       }
       .width('100%')
 
@@ -106,17 +126,10 @@ export struct StudyPage {
           .fontColor('#9A5144')
         Button('重新加载')
           .onClick(() => { this.loadStudyData(); })
-      } else if (this.words.length === 0) {
-        Text('当前词库暂无个人单词。请先在网页版添加或导入词汇。')
-          .fontSize(13)
-          .fontColor(DesignTokens.muted)
-          .lineHeight(22)
-          .padding(18)
-          .backgroundColor(DesignTokens.softGreen)
-          .borderRadius(16)
       } else {
         Row() {
-          Text('待练习词汇')
+          Text(this.selectedMode === 'new' ? '尚未学习' :
+            (this.selectedMode === 'review' ? '已到复习时间' : '需要强化'))
             .fontSize(15)
             .fontWeight(FontWeight.Medium)
             .fontColor(DesignTokens.ink)
@@ -127,37 +140,49 @@ export struct StudyPage {
         }
         .width('100%')
 
-        Scroll() {
-          Column({ space: 10 }) {
-            ForEach(this.getStudyWords(), (item: Vocabulary) => {
-              Column({ space: 8 }) {
-                Text(item.word)
-                  .fontSize(19)
-                  .fontWeight(FontWeight.Bold)
-                  .fontColor(DesignTokens.forestDeep)
-                Text(item.meaningZh || '暂无释义')
-                  .fontSize(14)
-                  .fontColor(DesignTokens.muted)
-                Button(this.saving ? '正在保存…' : (this.selectedMode === 'new' ? '标记已掌握' : '完成复习'))
+        if (this.getStudyWords().length === 0) {
+          Text(this.selectedMode === 'new' ? '当前词库没有待学新词。' :
+            (this.selectedMode === 'review' ? '暂无到期复习词汇。' : '暂无需要强化的薄弱词汇。'))
+            .fontSize(13)
+            .lineHeight(22)
+            .fontColor(DesignTokens.muted)
+            .padding(18)
+            .backgroundColor(DesignTokens.softGreen)
+            .borderRadius(15)
+            .width('100%')
+        } else {
+          Scroll() {
+            Column({ space: 10 }) {
+              ForEach(this.getStudyWords(), (item: Vocabulary) => {
+                Column({ space: 9 }) {
+                  Text(item.word)
+                    .fontSize(19)
+                    .fontWeight(FontWeight.Bold)
+                    .fontColor(DesignTokens.forestDeep)
+                  Text(item.meaningZh || '暂无释义')
+                    .fontSize(14)
+                    .fontColor(DesignTokens.muted)
+                  Row({ space: 6 }) {
+                    this.RatingButton('再来', 'again', item)
+                    this.RatingButton('较难', 'hard', item)
+                    this.RatingButton('良好', 'good', item)
+                    this.RatingButton('简单', 'easy', item)
+                  }
                   .width('100%')
-                  .height(42)
-                  .backgroundColor(DesignTokens.forest)
-                  .fontColor(Color.White)
-                  .enabled(!this.saving)
-                  .onClick(() => { this.completeWord(item); })
-              }
-              .padding(16)
-              .backgroundColor(DesignTokens.surface)
-              .borderRadius(15)
-              .width('100%')
-            }, (item: Vocabulary) => item.id)
+                }
+                .padding(16)
+                .backgroundColor(DesignTokens.surface)
+                .borderRadius(15)
+                .width('100%')
+              }, (item: Vocabulary) => item.id)
+            }
+            .width('100%')
+            .padding({ bottom: 14 })
           }
+          .scrollBar(BarState.Off)
+          .layoutWeight(1)
           .width('100%')
-          .padding({ bottom: 14 })
         }
-        .scrollBar(BarState.Off)
-        .layoutWeight(1)
-        .width('100%')
       }
       if (this.infoMessage) {
         Text(this.infoMessage)
