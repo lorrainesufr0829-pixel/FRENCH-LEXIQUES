@@ -4,6 +4,7 @@ import { Vocabulary } from '../models/Vocabulary';
 
 @Component
 export struct LibraryPage {
+  onStartCollection: (collectionId: string, title: string) => void = (_id: string, _title: string) => {};
   @State words: Vocabulary[] = [];
   @State categories: VocabularyCategory[] = [];
   @State collections: ExamCollection[] = [];
@@ -211,15 +212,18 @@ export struct LibraryPage {
                   .fontSize(12)
                   .fontColor(DesignTokens.muted)
                 if (this.joinedCollectionIds.indexOf(item.id) >= 0) {
-                  Text('已加入我的词书')
-                    .fontSize(12)
-                    .fontColor(DesignTokens.forest)
-                } else {
-                  Button(this.busyCollectionId === item.id ? '正在加入…' : '加入词书')
+                  Button('开始词书训练')
                     .width('100%')
                     .height(40)
                     .backgroundColor(DesignTokens.forest)
                     .fontColor(Color.White)
+                    .onClick(() => { this.onStartCollection(item.id, item.title); })
+                } else {
+                  Button(this.busyCollectionId === item.id ? '正在加入…' : '加入词书')
+                    .width('100%')
+                    .height(40)
+                    .backgroundColor(DesignTokens.softGreen)
+                    .fontColor(DesignTokens.forest)
                     .enabled(!this.busyCollectionId)
                     .onClick(() => { this.joinCollection(item); })
                 }
