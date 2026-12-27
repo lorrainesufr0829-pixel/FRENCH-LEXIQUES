@@ -5,6 +5,9 @@ import { DateUtils } from '../utils/DateUtils';
 
 @Component
 export struct StudyPage {
+  @Prop collectionId: string = '';
+  @Prop collectionTitle: string = '';
+  onExitCollection: () => void = () => {};
   @State words: Vocabulary[] = [];
   @State reviewStates: Record<string, ReviewState> = {};
   @State progress: StudyProgress = {
@@ -24,14 +27,20 @@ export struct StudyPage {
     this.loading = true;
     this.errorMessage = '';
     try {
-      const results = await Promise.all([
-        SupabaseDataService.getVocabulary(),
-        SupabaseDataService.getProgress(),
-        SupabaseDataService.getReviewStates()
-      ]);
-      this.words = results[0];
-      this.progress = results[1];
-      this.reviewStates = results[2];
+      if (this.collectionId) {
+        const queue = await SupabaseDataService.getExamCollectionTrainingQueue(this.collectionId, this.selectedMode);
+        this.words = queue.words;
+        this.reviewStates = queue.reviewStates;
+      } else {
+        const results = await Promise.all([
+          SupabaseDataService.getVocabulary(),
+          SupabaseDataService.getProgress(),
+          SupabaseDataService.getReviewStates()
+        ]);
+        this.words = results[0];
+        this.progress = results[1];
+        this.reviewStates = results[2];
+      }
     } catch (error) {
       this.errorMessage = error instanceof Error ? error.message : '学习数据加载失败。';
     } finally {
@@ -40,10 +49,11 @@ export struct StudyPage {
   }
 
   private getStudyWords(): Vocabulary[] {
+    if (this.collectionId) return this.words;
     const today = DateUtils.localDateKey();
     return this.words.filter((item: Vocabulary) => {
       const state = this.reviewStates[item.id];
-      if (this.selectedMode === 'new') return !state && !item.lastReviewedDate;
+      if (this.selectedMode === 'new') return !item.isMastered && !state && !item.lastReviewedDate;
       if (this.selectedMode === 'review') {
         if (state) return new Date(state.due_at).getTime() <= Date.now();
         return Boolean(item.lastReviewedDate && item.lastReviewedDate < today);
@@ -52,13 +62,23 @@ export struct StudyPage {
     });
   }
 
+  private async selectMode(mode: string): Promise<void> {
+    this.selectedMode = mode;
+    this.infoMessage = '';
+    await this.loadStudyData();
+  }
+
   private async completeWord(item: Vocabulary, rating: string): Promise<void> {
     if (this.saving) return;
     this.saving = true;
     this.infoMessage = '';
     this.errorMessage = '';
     try {
-      this.progress = await SupabaseDataService.recordStudyReview(item.id, rating);
+      if (this.collectionId) {
+        await SupabaseDataService.saveExamCollectionReview(this.collectionId, item.id, rating);
+      } else {
+        this.progress = await SupabaseDataService.recordStudyReview(item.id, rating);
+      }
       this.infoMessage = '已保存评价与复习计划。';
       await this.loadStudyData();
     } catch (error) {
@@ -77,7 +97,7 @@ export struct StudyPage {
       .padding({ left: 14, right: 14, top: 10, bottom: 10 })
       .backgroundColor(this.selectedMode === mode ? DesignTokens.forest : DesignTokens.softGreen)
       .borderRadius(20)
-      .onClick(() => { this.selectedMode = mode; this.infoMessage = ''; this.errorMessage = ''; })
+      .onClick(() => { this.selectMode(mode); })
   }
 
   @Builder
@@ -93,21 +113,30 @@ export struct StudyPage {
 
   build() {
     Column({ space: 14 }) {
-      Column({ space: 5 }) {
-        Text('学习训练')
-          .fontSize(25)
-          .fontWeight(FontWeight.Bold)
-          .fontColor(DesignTokens.forestDeep)
-        Text('按记忆状态筛选词汇，并为每次复习评分。')
-          .fontSize(13)
-          .fontColor(DesignTokens.muted)
+      Row() {
+        Column({ space: 5 }) {
+          Text(this.collectionId ? this.collectionTitle : '学习训练')
+            .fontSize(25)
+            .fontWeight(FontWeight.Bold)
+            .fontColor(DesignTokens.forestDeep)
+          Text(this.collectionId ? '考试词书 · 独立保存复习进度' : '按记忆状态筛选词汇，并为每次复习评分。')
+            .fontSize(13)
+            .fontColor(DesignTokens.muted)
+        }
+        .alignItems(HorizontalAlign.Start)
+        .layoutWeight(1)
+        if (this.collectionId) {
+          Text('返回')
+            .fontSize(12)
+            .fontColor(DesignTokens.lake)
+            .onClick(() => { this.onExitCollection(); })
+        }
       }
-      .alignItems(HorizontalAlign.Start)
       .width('100%')
 
       Row({ space: 8 }) {
         this.ModeButton('新词', 'new')
-        this.ModeButton('到期复习', 'review')
+        this.ModeButton('到期复习', 'due')
         this.ModeButton('薄弱词', 'weak')
       }
       .width('100%')
@@ -129,7 +158,7 @@ export struct StudyPage {
       } else {
         Row() {
           Text(this.selectedMode === 'new' ? '尚未学习' :
-            (this.selectedMode === 'review' ? '已到复习时间' : '需要强化'))
+            (this.selectedMode === 'due' ? '已到复习时间' : '需要强化'))
             .fontSize(15)
             .fontWeight(FontWeight.Medium)
             .fontColor(DesignTokens.ink)
@@ -141,8 +170,8 @@ export struct StudyPage {
         .width('100%')
 
         if (this.getStudyWords().length === 0) {
-          Text(this.selectedMode === 'new' ? '当前词库没有待学新词。' :
-            (this.selectedMode === 'review' ? '暂无到期复习词汇。' : '暂无需要强化的薄弱词汇。'))
+          Text(this.selectedMode === 'new' ? '当前范围没有待学新词。' :
+            (this.selectedMode === 'due' ? '暂无到期复习词汇。' : '暂无需要强化的薄弱词汇。'))
             .fontSize(13)
             .lineHeight(22)
             .fontColor(DesignTokens.muted)

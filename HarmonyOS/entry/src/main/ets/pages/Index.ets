@@ -17,14 +17,14 @@ struct Index {
   @State recoveryMode: boolean = false;
   @State userEmail: string = '';
   @State authMessage: string = '';
+  @State selectedCollectionId: string = '';
+  @State selectedCollectionTitle: string = '';
 
   private tabLabels: string[] = ['首页', '词库', '学习', '统计', '设置'];
   private tabSymbols: string[] = ['⌂', '文', '✦', '▥', '⚙'];
 
   async aboutToAppear(): Promise<void> {
-    EntryAbility.authUriHandler = (uri: string) => {
-      this.processAuthCallback(uri);
-    };
+    EntryAbility.authUriHandler = (uri: string) => { this.processAuthCallback(uri); };
     try {
       await AuthService.initialize(getContext(this));
       const session = await AuthService.restoreSession();
@@ -82,7 +82,21 @@ struct Index {
     this.authenticated = false;
     this.recoveryMode = false;
     this.userEmail = '';
+    this.selectedCollectionId = '';
+    this.selectedCollectionTitle = '';
     this.selectedTab = 0;
+  }
+
+  private startCollection(collectionId: string, title: string): void {
+    this.selectedCollectionId = collectionId;
+    this.selectedCollectionTitle = title;
+    this.selectedTab = 2;
+  }
+
+  private exitCollection(): void {
+    this.selectedCollectionId = '';
+    this.selectedCollectionTitle = '';
+    this.selectedTab = 1;
   }
 
   @Builder
@@ -100,9 +114,7 @@ struct Index {
     .height(56)
     .justifyContent(FlexAlign.Center)
     .alignItems(HorizontalAlign.Center)
-    .onClick(() => {
-      this.selectedTab = index;
-    })
+    .onClick(() => { this.selectedTab = index; })
   }
 
   build() {
@@ -118,10 +130,7 @@ struct Index {
       .justifyContent(FlexAlign.Center)
       .backgroundColor(DesignTokens.canvas)
     } else if (this.recoveryMode) {
-      AuthPage({
-        recoveryMode: true,
-        onPasswordUpdated: () => { this.onPasswordUpdated(); }
-      })
+      AuthPage({ recoveryMode: true, onPasswordUpdated: () => { this.onPasswordUpdated(); } })
     } else if (!this.authenticated) {
       AuthPage({
         initialMessage: this.authMessage,
@@ -133,9 +142,13 @@ struct Index {
           if (this.selectedTab === 0) {
             HomePage({ onStartStudy: () => { this.selectedTab = 2; } })
           } else if (this.selectedTab === 1) {
-            LibraryPage()
+            LibraryPage({ onStartCollection: (id: string, title: string) => { this.startCollection(id, title); } })
           } else if (this.selectedTab === 2) {
-            StudyPage()
+            StudyPage({
+              collectionId: this.selectedCollectionId,
+              collectionTitle: this.selectedCollectionTitle,
+              onExitCollection: () => { this.exitCollection(); }
+            })
           } else if (this.selectedTab === 3) {
             StatisticsPage()
           } else {
@@ -146,9 +159,8 @@ struct Index {
         .width('100%')
 
         Row() {
-          ForEach([0, 1, 2, 3, 4], (index: number) => {
-            this.TabButton(index)
-          }, (index: number) => index.toString())
+          ForEach([0, 1, 2, 3, 4], (index: number) => { this.TabButton(index); },
+            (index: number) => index.toString())
         }
         .width('100%')
         .height(68)

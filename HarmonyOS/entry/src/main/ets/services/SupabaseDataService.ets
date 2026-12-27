@@ -30,6 +30,47 @@ export interface ExamCollection {
   word_count: number;
 }
 
+export interface ExamTrainingQueue {
+  words: Vocabulary[];
+  reviewStates: Record<string, ReviewState>;
+  groupNumber: number;
+  dueCount: number;
+  freshCount: number;
+}
+
+interface ExamQueueWord {
+  id: string;
+  word: string;
+  meaning: string;
+  meaning_zh: string | null;
+  meaning_en: string | null;
+  meaning_fr: string | null;
+  part_of_speech: string | null;
+  example_fr: string | null;
+  example_translation: string | null;
+  topic: string | null;
+}
+
+interface ExamQueueItem {
+  word: ExamQueueWord;
+  review: {
+    due_at: string;
+    interval_days: number;
+    ease_factor: number;
+    repetitions: number;
+    lapses: number;
+    last_rating: string | null;
+    last_reviewed_at: string | null;
+  } | null;
+}
+
+interface ExamQueueResponse {
+  items: ExamQueueItem[];
+  groupNumber: number;
+  dueCount: number;
+  freshCount: number;
+}
+
 interface VocabularyRow {
   id: string;
   word: string | null;
@@ -108,11 +149,8 @@ export class SupabaseDataService {
       encodeURIComponent(session.user.id) + '&order=created_at.asc&limit=1000'
     );
     return rows.map((row: VocabularyRow) => ({
-      id: row.id,
-      word: row.word || '',
-      meaningZh: row.meaning || '',
-      topic: row.category || '',
-      partOfSpeech: row.level || '',
+      id: row.id, word: row.word || '', meaningZh: row.meaning || '',
+      topic: row.category || '', partOfSpeech: row.level || '',
       isMastered: row.is_mastered === true,
       lastReviewedDate: row.last_reviewed_date || undefined
     }));
@@ -162,10 +200,103 @@ export class SupabaseDataService {
   static async joinCollection(collectionId: string): Promise<void> {
     const session = await AuthService.getValidSession();
     await SupabaseDataService.request<null>(
-      'user_exam_collections',
+      'user_exam_collections?on_conflict=user_id%2Ccollection_id',
       http.RequestMethod.POST,
       { user_id: session.user.id, collection_id: collectionId },
       'resolution=ignore-duplicates,return=minimal'
+    );
+  }
+
+  static async getExamCollectionTrainingQueue(collectionId: string, focus: string): Promise<ExamTrainingQueue> {
+    const payload = await SupabaseDataService.request<ExamQueueResponse>(
+      'rpc/get_exam_collection_scoped_training_queue',
+      http.RequestMethod.POST,
+      {
+        p_collection_id: collectionId,
+        p_requested_group_size: null,
+        p_include_choice_pool: false,
+        p_focus: focus,
+        p_topic: null
+      }
+    );
+    const words: Vocabulary[] = [];
+    const reviewStates: Record<string, ReviewState> = {};
+    (payload.items || []).forEach((item: ExamQueueItem) => {
+      const word = item.word;
+      words.push({
+        id: word.id,
+        word: word.word || '',
+        meaningZh: word.meaning || word.meaning_zh || word.meaning_en || word.meaning_fr || '',
+        meaningFr: word.meaning_fr || undefined,
+        partOfSpeech: word.part_of_speech || undefined,
+        exampleFr: word.example_fr || undefined,
+        exampleTranslation: word.example_translation || undefined,
+        topic: word.topic || undefined,
+        isMastered: false
+      });
+      if (item.review) {
+        reviewStates[word.id] = {
+          vocabulary_id: word.id,
+          due_at: item.review.due_at,
+          interval_days: Number(item.review.interval_days || 0),
+          ease_factor: Number(item.review.ease_factor || 2.5),
+          repetitions: Number(item.review.repetitions || 0),
+          lapses: Number(item.review.lapses || 0),
+          last_rating: item.review.last_rating,
+          last_reviewed_at: item.review.last_reviewed_at
+        };
+      }
+    });
+    return {
+      words: words,
+      reviewStates: reviewStates,
+      groupNumber: Number(payload.groupNumber || 0),
+      dueCount: Number(payload.dueCount || 0),
+      freshCount: Number(payload.freshCount || 0)
+    };
+  }
+
+  static async saveExamCollectionReview(collectionId: string, wordId: string, rating: string): Promise<void> {
+    if (!['again', 'hard', 'good', 'easy'].includes(rating)) throw new Error('无效的复习评价。');
+    const session = await AuthService.getValidSession();
+    const previousRows = await SupabaseDataService.request<Array<{
+      interval_days: number; ease_factor: number; repetitions: number; lapses: number;
+    }>>(
+      'exam_collection_review_state?select=interval_days,ease_factor,repetitions,lapses&user_id=eq.' +
+      encodeURIComponent(session.user.id) + '&collection_id=eq.' + encodeURIComponent(collectionId) +
+      '&collection_word_id=eq.' + encodeURIComponent(wordId) + '&limit=1'
+    );
+    const previous = previousRows && previousRows.length > 0 ? previousRows[0] : undefined;
+    const oldInterval = Number(previous?.interval_days || 0);
+    let ease = Number(previous?.ease_factor || 2.5);
+    let repetitions = Number(previous?.repetitions || 0);
+    let lapses = Number(previous?.lapses || 0);
+    let intervalDays = 1;
+    if (rating === 'again') {
+      repetitions = 0; lapses += 1; ease = Math.max(1.3, ease - 0.2); intervalDays = 10 / 1440;
+    } else if (rating === 'hard') {
+      ease = Math.max(1.3, ease - 0.15);
+      intervalDays = Math.max(1, Math.ceil(oldInterval ? oldInterval * 1.2 : 1)); repetitions += 1;
+    } else if (rating === 'good') {
+      intervalDays = repetitions === 0 ? 1 : (repetitions === 1 ? 3 : Math.max(1, Math.round(oldInterval * ease)));
+      repetitions += 1;
+    } else {
+      ease = Math.min(3.0, ease + 0.15);
+      intervalDays = repetitions === 0 ? 4 : Math.max(2, Math.round((oldInterval || 3) * ease * 1.3));
+      repetitions += 1;
+    }
+    const now = new Date();
+    await SupabaseDataService.request<null>(
+      'exam_collection_review_state?on_conflict=user_id%2Ccollection_word_id',
+      http.RequestMethod.POST,
+      {
+        user_id: session.user.id, collection_id: collectionId, collection_word_id: wordId,
+        due_at: new Date(now.getTime() + intervalDays * 86400000).toISOString(),
+        interval_days: intervalDays, ease_factor: Number(ease.toFixed(2)),
+        repetitions: repetitions, lapses: lapses, last_rating: rating,
+        last_reviewed_at: now.toISOString(), updated_at: now.toISOString()
+      },
+      'resolution=merge-duplicates,return=minimal'
     );
   }
 
@@ -209,16 +340,17 @@ export class SupabaseDataService {
       repetitions += 1;
     }
     const now = new Date();
-    const payload = {
-      user_id: session.user.id, vocabulary_id: vocabularyId,
-      due_at: new Date(now.getTime() + intervalDays * 86400000).toISOString(),
-      interval_days: intervalDays, ease_factor: Number(ease.toFixed(2)),
-      repetitions: repetitions, lapses: lapses, last_rating: rating,
-      last_reviewed_at: now.toISOString(), updated_at: now.toISOString()
-    };
     await SupabaseDataService.request<null>(
       'vocabulary_review_state?on_conflict=user_id%2Cvocabulary_id',
-      http.RequestMethod.POST, payload, 'resolution=merge-duplicates,return=minimal'
+      http.RequestMethod.POST,
+      {
+        user_id: session.user.id, vocabulary_id: vocabularyId,
+        due_at: new Date(now.getTime() + intervalDays * 86400000).toISOString(),
+        interval_days: intervalDays, ease_factor: Number(ease.toFixed(2)),
+        repetitions: repetitions, lapses: lapses, last_rating: rating,
+        last_reviewed_at: now.toISOString(), updated_at: now.toISOString()
+      },
+      'resolution=merge-duplicates,return=minimal'
     );
   }
 
@@ -255,7 +387,6 @@ export class SupabaseDataService {
       );
       if (!updated || updated.length === 0) throw new Error('单词状态未能保存，请检查账户权限后重试。');
     }
-
     const lastStudyDate = progress.last_study_date || '';
     const yesterdayDate = new Date();
     yesterdayDate.setDate(yesterdayDate.getDate() - 1);
