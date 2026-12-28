@@ -46,11 +46,6 @@ export struct StatisticsPage {
   private buildWeekActivity(states: Record<string, ReviewState>): RexiqueDayActivity[] {
     const labels: string[] = ['日', '一', '二', '三', '四', '五', '六'];
     const counts: Record<string, number> = {};
-    states['__placeholder__'] = {
-      vocabulary_id: '', due_at: '', interval_days: 0, ease_factor: 0, repetitions: 0,
-      lapses: 0, last_rating: null, last_reviewed_at: null
-    };
-    delete states['__placeholder__'];
     Object.keys(states).forEach((vocabularyId: string) => {
       const state = states[vocabularyId];
       if (state && state.last_reviewed_at) {
