@@ -27,7 +27,7 @@ jobs:
       - name: Install rsync
         run: sudo apt-get update && sudo apt-get install -y rsync
 
-      - name: Mirror HarmonyOS files to the other branch
+      - name: Safely synchronize both branches
         shell: bash
         run: |
           set -euo pipefail
@@ -35,42 +35,122 @@ jobs:
           SYNC_BRANCH="harmonyos-sync"
           FULL_BRANCH="feat/harmonyos-native-app"
           SOURCE_BRANCH="${GITHUB_REF_NAME}"
-          STAGE="${RUNNER_TEMP}/harmonyos-source"
+          STATE_FILE=".harmonyos-sync-state.json"
+          SOURCE_STAGE="${RUNNER_TEMP}/harmonyos-source"
+          TARGET_STAGE="${RUNNER_TEMP}/harmonyos-target"
+          FINAL_STAGE="${RUNNER_TEMP}/harmonyos-final"
 
-          mkdir -p "$STAGE"
+          mkdir -p "$SOURCE_STAGE" "$TARGET_STAGE" "$FINAL_STAGE"
+
+          hash_tree() {
+            (cd "$1" && find . -type f ! -path './.github/*' ! -name '.harmonyos-sync-state.json' -print0 | sort -z | xargs -0 -r sha256sum | sha256sum | awk '{print $1}')
+          }
+
+          read_state() {
+            if [[ -f "$1" ]]; then
+              jq -r '.content_sha256 // empty' "$1"
+            else
+              echo ""
+            fi
+          }
 
           if [[ "$SOURCE_BRANCH" == "$SYNC_BRANCH" ]]; then
             TARGET_BRANCH="$FULL_BRANCH"
-            echo "方向：harmonyos-sync -> feat/harmonyos-native-app:HarmonyOS/"
-            rsync -a --delete --exclude='.git/' --exclude='.github/' ./ "$STAGE/"
+            SOURCE_KIND="sync"
+            echo "来源：harmonyos-sync"
+            rsync -a --delete --exclude='.git/' --exclude='.github/' --exclude="$STATE_FILE" ./ "$SOURCE_STAGE/"
           elif [[ "$SOURCE_BRANCH" == "$FULL_BRANCH" ]]; then
             TARGET_BRANCH="$SYNC_BRANCH"
-            echo "方向：feat/harmonyos-native-app:HarmonyOS/ -> harmonyos-sync"
+            SOURCE_KIND="full"
+            echo "来源：feat/harmonyos-native-app 的 HarmonyOS/ 目录"
             test -d HarmonyOS
-            rsync -a --delete HarmonyOS/ "$STAGE/"
+            rsync -a --delete --exclude='.github/' HarmonyOS/ "$SOURCE_STAGE/"
           else
             echo "不支持的来源分支：$SOURCE_BRANCH"
             exit 1
           fi
+
+          SOURCE_HASH="$(hash_tree "$SOURCE_STAGE")"
+          SOURCE_BASE="$(read_state "$STATE_FILE")"
 
           git fetch origin "$TARGET_BRANCH"
           git switch --force-create "$TARGET_BRANCH" "origin/$TARGET_BRANCH"
 
           if [[ "$TARGET_BRANCH" == "$FULL_BRANCH" ]]; then
             mkdir -p HarmonyOS
-            rsync -a --delete --exclude='.git/' --exclude='.github/' "$STAGE/" HarmonyOS/
+            rsync -a --delete --exclude='.github/' HarmonyOS/ "$TARGET_STAGE/"
+          else
+            rsync -a --delete --exclude='.git/' --exclude='.github/' --exclude="$STATE_FILE" ./ "$TARGET_STAGE/"
+          fi
+
+          TARGET_HASH="$(hash_tree "$TARGET_STAGE")"
+          TARGET_BASE="$(read_state "$STATE_FILE")"
+
+          if [[ -n "$SOURCE_BASE" && -n "$TARGET_BASE" && "$SOURCE_BASE" != "$TARGET_BASE" ]]; then
+            echo "同步基线不一致，停止操作，未覆盖任何文件。"
+            exit 1
+          fi
+
+          BASE_HASH="$SOURCE_BASE"
+          if [[ -z "$BASE_HASH" ]]; then BASE_HASH="$TARGET_BASE"; fi
+
+          if [[ -z "$BASE_HASH" ]]; then
+            if [[ "$SOURCE_HASH" != "$TARGET_HASH" ]]; then
+              echo "首次建立同步基线时，两边内容不同。为防止覆盖，已停止同步。"
+              exit 1
+            fi
+            echo "首次同步：两边内容一致，建立安全基线。"
+            rsync -a --delete "$SOURCE_STAGE/" "$FINAL_STAGE/"
+          else
+            SOURCE_CHANGED=false
+            TARGET_CHANGED=false
+            if [[ "$SOURCE_HASH" != "$BASE_HASH" ]]; then SOURCE_CHANGED=true; fi
+            if [[ "$TARGET_HASH" != "$BASE_HASH" ]]; then TARGET_CHANGED=true; fi
+
+            if [[ "$SOURCE_CHANGED" == true && "$TARGET_CHANGED" == true && "$SOURCE_HASH" != "$TARGET_HASH" ]]; then
+              echo "检测到两边都发生了不同修改。已暂停同步，没有覆盖任何一边。"
+              exit 1
+            elif [[ "$TARGET_CHANGED" == true && "$SOURCE_CHANGED" == false ]]; then
+              echo "检测到完整项目分支有新修改，保留该版本并同步回 DevEco 分支。"
+              rsync -a --delete "$TARGET_STAGE/" "$FINAL_STAGE/"
+            else
+              echo "以来源分支的最新修改为准同步；未发现双边冲突。"
+              rsync -a --delete "$SOURCE_STAGE/" "$FINAL_STAGE/"
+            fi
+          fi
+
+          FINAL_HASH="$(hash_tree "$FINAL_STAGE")"
+          STATE_JSON="{\"content_sha256\":\"$FINAL_HASH\"}"
+
+          # 先更新目标分支
+          if [[ "$TARGET_BRANCH" == "$FULL_BRANCH" ]]; then
+            rsync -a --delete --exclude='.github/' "$FINAL_STAGE/" HarmonyOS/
             git add -A -- HarmonyOS
           else
-            rsync -a --delete --exclude='.git/' --exclude='.github/' "$STAGE/" ./
+            rsync -a --delete --exclude='.git/' --exclude='.github/' --exclude="$STATE_FILE" "$FINAL_STAGE/" ./
             git add -A
           fi
-
-          if git diff --cached --quiet; then
-            echo "两边内容相同，无需提交。"
-            exit 0
-          fi
-
+          printf '%s\n' "$STATE_JSON" > "$STATE_FILE"
+          git add "$STATE_FILE"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "chore: mirror HarmonyOS branch [skip-harmony-sync]"
-          git push origin "HEAD:$TARGET_BRANCH"
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: safe HarmonyOS sync [skip-harmony-sync]"
+            git push origin "HEAD:$TARGET_BRANCH"
+          fi
+
+          # 再更新来源分支，并写入相同基线
+          git switch --force-create "$SOURCE_BRANCH" "origin/$SOURCE_BRANCH"
+          if [[ "$SOURCE_KIND" == "full" ]]; then
+            rsync -a --delete --exclude='.github/' "$FINAL_STAGE/" HarmonyOS/
+            git add -A -- HarmonyOS
+          else
+            rsync -a --delete --exclude='.git/' --exclude='.github/' --exclude="$STATE_FILE" "$FINAL_STAGE/" ./
+            git add -A
+          fi
+          printf '%s\n' "$STATE_JSON" > "$STATE_FILE"
+          git add "$STATE_FILE"
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: safe HarmonyOS sync [skip-harmony-sync]"
+            git push origin "HEAD:$SOURCE_BRANCH"
+          fi
