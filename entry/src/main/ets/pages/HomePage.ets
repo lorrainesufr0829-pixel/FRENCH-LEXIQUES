@@ -14,7 +14,7 @@ export struct HomePage {
   async aboutToAppear(): Promise<void> {
     this.loading = true;
     try {
-      this.progress = await SupabaseDataService.getProgress();
+      this.progress = await SupabaseDataService.getProgress({ value: 0, total: 100 });
     } catch (error) {
       this.errorMessage = error instanceof Error ? error.message : '学习进度暂时无法同步。';
     } finally {
@@ -49,7 +49,7 @@ export struct HomePage {
             .fontColor(DesignTokens.ink)
           Column() {
             if (this.loading) {
-              Progress()
+              Progress({ value: 0, total: 100 })
             } else if (this.errorMessage) {
               Text(this.errorMessage)
                 .fontSize(12)
