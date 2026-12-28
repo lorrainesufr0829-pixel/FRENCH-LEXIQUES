@@ -51,17 +51,59 @@ interface ExamQueueWord {
   topic: string | null;
 }
 
+interface ExamQueueReview {
+  due_at: string;
+  interval_days: number;
+  ease_factor: number;
+  repetitions: number;
+  lapses: number;
+  last_rating: string | null;
+  last_reviewed_at: string | null;
+}
+
 interface ExamQueueItem {
   word: ExamQueueWord;
-  review: {
-    due_at: string;
-    interval_days: number;
-    ease_factor: number;
-    repetitions: number;
-    lapses: number;
-    last_rating: string | null;
-    last_reviewed_at: string | null;
-  } | null;
+  review: ExamQueueReview | null;
+}
+
+interface CollectionIdRow { collection_id: string; }
+interface ReviewMetricsRow {
+  interval_days: number;
+  ease_factor: number;
+  repetitions: number;
+  lapses: number;
+}
+interface WordStatusRow {
+  id: string;
+  is_mastered: boolean | null;
+  last_reviewed_date: string | null;
+}
+interface WordIdRow { id: string; }
+interface SupabaseRequestBody {
+  user_id?: string;
+  collection_id?: string;
+  p_collection_id?: string;
+  p_requested_group_size?: number | null;
+  p_include_choice_pool?: boolean;
+  p_focus?: string;
+  p_topic?: string | null;
+  collection_word_id?: string;
+  vocabulary_id?: string;
+  due_at?: string;
+  interval_days?: number;
+  ease_factor?: number;
+  repetitions?: number;
+  lapses?: number;
+  last_rating?: string;
+  last_reviewed_at?: string;
+  updated_at?: string;
+  is_mastered?: boolean | null;
+  last_reviewed_date?: string | null;
+  reviewed_today?: number;
+  learned_today?: number;
+  mastered_words?: number;
+  streak?: number;
+  last_study_date?: string;
 }
 
 interface ExamQueueResponse {
@@ -104,7 +146,7 @@ export class SupabaseDataService {
   private static async request<T>(
     path: string,
     method: http.RequestMethod = http.RequestMethod.GET,
-    body?: Object,
+    body?: SupabaseRequestBody,
     prefer?: string
   ): Promise<T> {
     const session = await AuthService.getValidSession();
@@ -148,7 +190,7 @@ export class SupabaseDataService {
       'vocabulary?select=id,word,meaning,category,level,is_mastered,last_reviewed_date&user_id=eq.' +
       encodeURIComponent(session.user.id) + '&order=created_at.asc&limit=1000'
     );
-    return rows.map((row: VocabularyRow) => ({
+    return rows.map((row: VocabularyRow): Vocabulary => ({
       id: row.id, word: row.word || '', meaningZh: row.meaning || '',
       topic: row.category || '', partOfSpeech: row.level || '',
       isMastered: row.is_mastered === true,
@@ -190,11 +232,11 @@ export class SupabaseDataService {
 
   static async getJoinedCollectionIds(): Promise<string[]> {
     const session = await AuthService.getValidSession();
-    const rows = await SupabaseDataService.request<Array<{ collection_id: string }>>(
+    const rows = await SupabaseDataService.request<CollectionIdRow[]>(
       'user_exam_collections?select=collection_id&user_id=eq.' + encodeURIComponent(session.user.id) +
       '&status=eq.active&limit=1000'
     );
-    return (rows || []).map((row: { collection_id: string }) => row.collection_id);
+    return (rows || []).map((row: CollectionIdRow) => row.collection_id);
   }
 
   static async joinCollection(collectionId: string): Promise<void> {
@@ -259,9 +301,7 @@ export class SupabaseDataService {
   static async saveExamCollectionReview(collectionId: string, wordId: string, rating: string): Promise<void> {
     if (!['again', 'hard', 'good', 'easy'].includes(rating)) throw new Error('无效的复习评价。');
     const session = await AuthService.getValidSession();
-    const previousRows = await SupabaseDataService.request<Array<{
-      interval_days: number; ease_factor: number; repetitions: number; lapses: number;
-    }>>(
+    const previousRows = await SupabaseDataService.request<ReviewMetricsRow[]>(
       'exam_collection_review_state?select=interval_days,ease_factor,repetitions,lapses&user_id=eq.' +
       encodeURIComponent(session.user.id) + '&collection_id=eq.' + encodeURIComponent(collectionId) +
       '&collection_word_id=eq.' + encodeURIComponent(wordId) + '&limit=1'
@@ -314,9 +354,7 @@ export class SupabaseDataService {
   private static async saveSpacedRepetitionReview(vocabularyId: string, rating: string): Promise<void> {
     if (!['again', 'hard', 'good', 'easy'].includes(rating)) throw new Error('无效的复习评价。');
     const session = await AuthService.getValidSession();
-    const previousRows = await SupabaseDataService.request<Array<{
-      interval_days: number; ease_factor: number; repetitions: number; lapses: number;
-    }>>(
+    const previousRows = await SupabaseDataService.request<ReviewMetricsRow[]>(
       'vocabulary_review_state?select=interval_days,ease_factor,repetitions,lapses&user_id=eq.' +
       encodeURIComponent(session.user.id) + '&vocabulary_id=eq.' + encodeURIComponent(vocabularyId) + '&limit=1'
     );
@@ -367,9 +405,7 @@ export class SupabaseDataService {
     }
     if (progressRows.length > 1) throw new Error('账户存在重复学习进度记录，需要先在网页版核对数据。');
     const progress = progressRows[0];
-    const wordRows = await SupabaseDataService.request<Array<{
-      id: string; is_mastered: boolean | null; last_reviewed_date: string | null;
-    }>>(
+    const wordRows = await SupabaseDataService.request<WordStatusRow[]>(
       'vocabulary?select=id,is_mastered,last_reviewed_date&id=eq.' + encodeURIComponent(vocabularyId) +
       '&user_id=eq.' + encodeURIComponent(session.user.id) + '&limit=1'
     );
@@ -377,11 +413,11 @@ export class SupabaseDataService {
     const latestWord = wordRows[0];
     const newlyReviewed = latestWord.last_reviewed_date !== today;
     const newlyMastered = rating === 'easy' && latestWord.is_mastered !== true;
-    const wordUpdates: Record<string, Object> = {};
+    const wordUpdates: SupabaseRequestBody = {};
     if (newlyReviewed) wordUpdates['last_reviewed_date'] = today;
     if (newlyMastered) wordUpdates['is_mastered'] = true;
     if (Object.keys(wordUpdates).length > 0) {
-      const updated = await SupabaseDataService.request<Array<{ id: string }>>(
+      const updated = await SupabaseDataService.request<WordIdRow[]>(
         'vocabulary?id=eq.' + encodeURIComponent(vocabularyId) + '&user_id=eq.' + encodeURIComponent(session.user.id),
         http.RequestMethod.PATCH, wordUpdates, 'return=representation'
       );
@@ -392,7 +428,7 @@ export class SupabaseDataService {
     yesterdayDate.setDate(yesterdayDate.getDate() - 1);
     const yesterday = DateUtils.localDateKey(yesterdayDate);
     const newStudyDay = lastStudyDate !== today;
-    const updates = {
+    const updates: SupabaseRequestBody = {
       reviewed_today: (newStudyDay ? 0 : Number(progress.reviewed_today || 0)) + (newlyReviewed ? 1 : 0),
       learned_today: (newStudyDay ? 0 : Number(progress.learned_today || 0)) + (newlyMastered ? 1 : 0),
       mastered_words: Number(progress.mastered_words || 0) + (newlyMastered ? 1 : 0),
@@ -419,7 +455,7 @@ export class SupabaseDataService {
           console.error('Rexique vocabulary marker rollback failed.');
         }
       }
-      throw error;
+      throw new Error(error instanceof Error ? error.message : String(error));
     }
     await SupabaseDataService.saveSpacedRepetitionReview(vocabularyId, rating);
     return await SupabaseDataService.getProgress();
