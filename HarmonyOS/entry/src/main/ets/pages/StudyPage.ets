@@ -34,7 +34,7 @@ export struct StudyPage {
       } else {
         const results = await Promise.all([
           SupabaseDataService.getVocabulary(),
-          SupabaseDataService.getProgress(),
+          SupabaseDataService.getProgress({ value: 0, total: 100 }),
           SupabaseDataService.getReviewStates()
         ]);
         this.words = results[0];
@@ -143,7 +143,7 @@ export struct StudyPage {
 
       if (this.loading) {
         Column({ space: 10 }) {
-          Progress()
+          Progress({ value: 0, total: 100 })
           Text('正在准备训练内容…')
             .fontSize(13)
             .fontColor(DesignTokens.muted)
