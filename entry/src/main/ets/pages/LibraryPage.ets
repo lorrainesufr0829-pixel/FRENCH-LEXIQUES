@@ -111,7 +111,7 @@ export struct LibraryPage {
 
       if (this.loading) {
         Column({ space: 10 }) {
-          Progress()
+          Progress({ value: 0, total: 100 })
           Text('正在同步词库数据…')
             .fontSize(13)
             .fontColor(DesignTokens.muted)
