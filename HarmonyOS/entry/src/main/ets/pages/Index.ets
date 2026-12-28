@@ -1,4 +1,5 @@
 import { DesignTokens } from '../constants/DesignTokens';
+import { AppTabBar } from '../components/AppTabBar';
 import { HomePage } from './HomePage';
 import { LibraryPage } from './LibraryPage';
 import { StudyPage } from './StudyPage';
@@ -20,9 +21,7 @@ struct Index {
   @State authMessage: string = '';
   @State selectedCollectionId: string = '';
   @State selectedCollectionTitle: string = '';
-
-  private tabLabels: string[] = ['首页', '词库', '学习', '统计', '设置'];
-  private tabSymbols: string[] = ['⌂', '文', '✦', '▥', '⚙'];
+  @State autoStartStudy: boolean = false;
 
   async aboutToAppear(): Promise<void> {
     AuthService.setSessionExpiredHandler(() => { this.handleSessionExpired(); });
@@ -39,6 +38,7 @@ struct Index {
       console.error('Rexique auth initialization failed: ' + String(error));
     } finally {
       this.initialized = true;
+      this.selectedTab = 0;
     }
   }
 
@@ -66,6 +66,7 @@ struct Index {
     this.userEmail = '';
     this.selectedCollectionId = '';
     this.selectedCollectionTitle = '';
+    this.autoStartStudy = false;
     this.selectedTab = 0;
   }
 
@@ -95,52 +96,63 @@ struct Index {
     this.userEmail = '';
     this.selectedCollectionId = '';
     this.selectedCollectionTitle = '';
+    this.autoStartStudy = false;
     this.selectedTab = 0;
   }
 
   private startCollection(collectionId: string, title: string): void {
     this.selectedCollectionId = collectionId;
     this.selectedCollectionTitle = title;
+    this.autoStartStudy = true;
     this.selectedTab = 2;
   }
 
   private startPersonalStudy(): void {
     this.selectedCollectionId = '';
     this.selectedCollectionTitle = '';
+    this.autoStartStudy = true;
     this.selectedTab = 2;
   }
 
   private exitCollection(): void {
     this.selectedCollectionId = '';
     this.selectedCollectionTitle = '';
+    this.autoStartStudy = false;
     this.selectedTab = 1;
   }
 
-  @Builder
-  private TabButton(index: number) {
-    Column({ space: 3 }) {
-      Text(this.tabSymbols[index])
-        .fontSize(21)
-        .fontColor(this.selectedTab === index ? DesignTokens.forest : DesignTokens.muted)
-      Text(this.tabLabels[index])
-        .fontSize(11)
-        .fontColor(this.selectedTab === index ? DesignTokens.forest : DesignTokens.muted)
-        .fontWeight(this.selectedTab === index ? FontWeight.Medium : FontWeight.Regular)
-    }
-    .layoutWeight(1)
-    .height(56)
-    .justifyContent(FlexAlign.Center)
-    .alignItems(HorizontalAlign.Center)
-    .onClick(() => { this.selectedTab = index; })
+  private selectTab(index: number): void {
+    this.autoStartStudy = false;
+    this.selectedTab = index;
   }
 
   build() {
     if (!this.initialized) {
-      Column({ space: 12 }) {
-        Progress({ value: 0, total: 100 })
-        Text('正在准备 Rexique…')
+      Column({ space: 14 }) {
+        Stack({ alignContent: Alignment.Center }) {
+          Column()
+            .width(108)
+            .height(108)
+            .backgroundColor(DesignTokens.primaryContainer)
+            .borderRadius(54)
+          Image($r('app.media.mascot_default'))
+            .width(84)
+            .height(84)
+            .objectFit(ImageFit.Contain)
+        }
+        Text('Rexique')
+          .fontSize(28)
+          .fontWeight(FontWeight.Bold)
+          .fontColor(DesignTokens.forestDeep)
+          .letterSpacing(1)
+        Text('apprendre chaque jour')
           .fontSize(13)
           .fontColor(DesignTokens.muted)
+        LoadingProgress()
+          .width(26)
+          .height(26)
+          .color(DesignTokens.forest)
+          .margin({ top: 12 })
       }
       .width('100%')
       .height('100%')
@@ -164,6 +176,7 @@ struct Index {
             StudyPage({
               collectionId: this.selectedCollectionId,
               collectionTitle: this.selectedCollectionTitle,
+              autoStart: this.autoStartStudy,
               onExitCollection: () => { this.exitCollection(); }
             })
           } else if (this.selectedTab === 3) {
@@ -175,15 +188,10 @@ struct Index {
         .layoutWeight(1)
         .width('100%')
 
-        Row() {
-          ForEach([0, 1, 2, 3, 4], (index: number) => { this.TabButton(index); },
-            (index: number) => index.toString())
-        }
-        .width('100%')
-        .height(68)
-        .padding({ left: 8, right: 8, bottom: 6 })
-        .backgroundColor(DesignTokens.surface)
-        .border({ width: { top: 1 }, color: '#E9EDE8' })
+        AppTabBar({
+          selectedIndex: this.selectedTab,
+          onSelect: (index: number) => { this.selectTab(index); }
+        })
       }
       .width('100%')
       .height('100%')
