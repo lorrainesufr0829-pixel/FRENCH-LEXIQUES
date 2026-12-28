@@ -34,7 +34,7 @@ export struct StudyPage {
       } else {
         const results = await Promise.all([
           SupabaseDataService.getVocabulary(),
-          SupabaseDataService.getProgress({ value: 0, total: 100 }),
+          SupabaseDataService.getProgress(),
           SupabaseDataService.getReviewStates()
         ]);
         this.words = results[0];

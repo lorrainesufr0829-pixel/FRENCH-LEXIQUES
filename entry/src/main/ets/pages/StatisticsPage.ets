@@ -11,14 +11,14 @@ export struct StatisticsPage {
   @State errorMessage: string = '';
 
   async aboutToAppear(): Promise<void> {
-    await this.loadProgress({ value: 0, total: 100 });
+    await this.loadProgress();
   }
 
-  private async loadProgress({ value: 0, total: 100 }): Promise<void> {
+  private async loadProgress(): Promise<void> {
     this.loading = true;
     this.errorMessage = '';
     try {
-      this.progress = await SupabaseDataService.getProgress({ value: 0, total: 100 });
+      this.progress = await SupabaseDataService.getProgress();
     } catch (error) {
       this.errorMessage = error instanceof Error ? error.message : '学习统计加载失败。';
     } finally {
@@ -70,7 +70,7 @@ export struct StatisticsPage {
           .fontSize(13)
           .fontColor('#9A5144')
         Button('重新加载')
-          .onClick(() => { this.loadProgress({ value: 0, total: 100 }); })
+          .onClick(() => { this.loadProgress(); })
       } else {
         Row({ space: 10 }) {
           this.Metric('今日新学', this.progress.learnedToday.toString(), '词')

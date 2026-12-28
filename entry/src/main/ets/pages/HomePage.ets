@@ -14,7 +14,7 @@ export struct HomePage {
   async aboutToAppear(): Promise<void> {
     this.loading = true;
     try {
-      this.progress = await SupabaseDataService.getProgress({ value: 0, total: 100 });
+      this.progress = await SupabaseDataService.getProgress();
     } catch (error) {
       this.errorMessage = error instanceof Error ? error.message : '学习进度暂时无法同步。';
     } finally {

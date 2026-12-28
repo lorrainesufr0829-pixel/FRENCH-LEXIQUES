@@ -414,8 +414,8 @@ export class SupabaseDataService {
     const newlyReviewed = latestWord.last_reviewed_date !== today;
     const newlyMastered = rating === 'easy' && latestWord.is_mastered !== true;
     const wordUpdates: SupabaseRequestBody = {};
-    if (newlyReviewed) wordUpdates['last_reviewed_date'] = today;
-    if (newlyMastered) wordUpdates['is_mastered'] = true;
+    if (newlyReviewed) wordUpdates.last_reviewed_date = today;
+    if (newlyMastered) wordUpdates.is_mastered = true;
     if (Object.keys(wordUpdates).length > 0) {
       const updated = await SupabaseDataService.request<WordIdRow[]>(
         'vocabulary?id=eq.' + encodeURIComponent(vocabularyId) + '&user_id=eq.' + encodeURIComponent(session.user.id),
