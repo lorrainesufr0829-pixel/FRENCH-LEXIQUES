@@ -15,6 +15,19 @@ export interface AuthSession {
   user: AuthUser;
 }
 
+interface AuthUserMetadata {
+  display_name: string;
+}
+
+interface AuthRequestPayload {
+  email?: string;
+  password?: string;
+  data?: AuthUserMetadata;
+  type?: string;
+  token_hash?: string;
+  refresh_token?: string;
+}
+
 interface AuthResponse {
   access_token?: string;
   refresh_token?: string;
@@ -72,7 +85,7 @@ export class AuthService {
 
   private static async send(
     path: string,
-    payload?: Object,
+    payload?: AuthRequestPayload,
     accessToken?: string,
     method: http.RequestMethod = http.RequestMethod.POST
   ): Promise<AuthResponse> {
@@ -286,7 +299,7 @@ export class AuthService {
         await AuthService.clearSession();
         return undefined;
       }
-      throw error;
+      throw new Error(detail);
     }
   }
 
@@ -309,7 +322,7 @@ export class AuthService {
     const current = AuthService.session || await AuthService.restoreSession();
     if (current) {
       try {
-        await AuthService.send('/auth/v1/logout', {}, current.accessToken);
+        await AuthService.send('/auth/v1/logout', undefined, current.accessToken);
       } finally {
         await AuthService.clearSession();
       }
