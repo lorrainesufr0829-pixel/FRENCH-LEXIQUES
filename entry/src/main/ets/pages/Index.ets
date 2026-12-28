@@ -5,6 +5,7 @@ import { StudyPage } from './StudyPage';
 import { StatisticsPage } from './StatisticsPage';
 import { SettingsPage } from './SettingsPage';
 import { AuthPage } from './AuthPage';
+import { common } from '@kit.AbilityKit';
 import { AuthService, AuthUser } from '../services/AuthService';
 import EntryAbility from '../entryability/EntryAbility';
 
@@ -27,7 +28,7 @@ struct Index {
     AuthService.setSessionExpiredHandler(() => { this.handleSessionExpired(); });
     EntryAbility.authUriHandler = (uri: string) => { this.processAuthCallback(uri); };
     try {
-      await AuthService.initialize(getContext(this));
+      await AuthService.initialize(getContext(this) as common.UIAbilityContext);
       const session = await AuthService.restoreSession();
       this.authenticated = session !== undefined;
       this.userEmail = session?.user.email || '';
@@ -43,7 +44,7 @@ struct Index {
 
   private async processAuthCallback(uri: string): Promise<void> {
     try {
-      await AuthService.initialize(getContext(this));
+      await AuthService.initialize(getContext(this) as common.UIAbilityContext);
       const callbackType = await AuthService.handleRedirectUri(uri);
       const user: AuthUser | undefined = AuthService.getCurrentUser();
       this.userEmail = user?.email || '';
@@ -136,7 +137,7 @@ struct Index {
   build() {
     if (!this.initialized) {
       Column({ space: 12 }) {
-        Progress()
+        Progress({ value: 0, total: 100 })
         Text('正在准备 Rexique…')
           .fontSize(13)
           .fontColor(DesignTokens.muted)
