@@ -1,4 +1,4 @@
-import { DesignTokens } from '../constants/DesignTokens';
+﻿import { DesignTokens } from '../constants/DesignTokens';
 import { UiPageHeader, UiSectionLabel } from '../components/UiKit';
 import { ThemeManager } from '../themes/ThemeManager';
 
@@ -44,18 +44,18 @@ export struct SettingsPage {
         Text(this.avatarInitial())
           .fontSize(22)
           .fontWeight(FontWeight.Bold)
-          .fontColor(DesignTokens.onHero)
+          .fontColor(DesignTokens.ink)
       }
       Column({ space: 4 }) {
         Text(this.email ? this.email : 'Rexique 学习者')
           .fontSize(15)
           .fontWeight(FontWeight.Bold)
-          .fontColor(DesignTokens.onHero)
+          .fontColor(DesignTokens.ink)
           .maxLines(1)
           .textOverflow({ overflow: TextOverflow.Ellipsis })
         Text('Rexique 学习者 · 已同步账户')
           .fontSize(12)
-          .fontColor(DesignTokens.onHeroMuted)
+          .fontColor(DesignTokens.inkSecondary)
       }
       .alignItems(HorizontalAlign.Start)
       .layoutWeight(1)
@@ -91,7 +91,7 @@ export struct SettingsPage {
           .fontColor(DesignTokens.ink)
         Text(detail)
           .fontSize(11)
-          .fontColor(DesignTokens.muted)
+          .fontColor(DesignTokens.inkSecondary)
       }
       .alignItems(HorizontalAlign.Start)
       .layoutWeight(1)
@@ -157,7 +157,7 @@ export struct SettingsPage {
 
         Text('Rexique · 法语词汇学习空间')
           .fontSize(11)
-          .fontColor(DesignTokens.muted)
+          .fontColor(DesignTokens.inkSecondary)
           .width('100%')
           .textAlign(TextAlign.Center)
       }
@@ -169,3 +169,4 @@ export struct SettingsPage {
     .height('100%')
   }
 }
+
