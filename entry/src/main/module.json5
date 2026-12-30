@@ -15,6 +15,7 @@
       {
         "name": "EntryAbility",
         "srcEntry": "./ets/entryability/EntryAbility.ets",
+        "launchType": "multiton",
         "description": "$string:EntryAbility_desc",
         "icon": "$media:app_icon",
         "label": "$string:app_name",
