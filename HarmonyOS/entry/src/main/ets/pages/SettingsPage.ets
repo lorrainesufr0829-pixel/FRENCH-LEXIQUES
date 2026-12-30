@@ -34,7 +34,9 @@ export struct SettingsPage {
         Column()
           .width(54)
           .height(54)
-          .backgroundColor('#26FFFFFF')
+          .backgroundColor(DesignTokens.glassFillSoft)
+          .backgroundBlurStyle(DesignTokens.glassBlur)
+          .border({ width: 1, color: DesignTokens.glassBorder })
           .borderRadius(27)
         Text(this.avatarInitial())
           .fontSize(22)
@@ -58,10 +60,9 @@ export struct SettingsPage {
     .padding(20)
     .width('100%')
     .borderRadius(DesignTokens.radiusLg)
-    .linearGradient({
-      angle: 155,
-      colors: [[DesignTokens.heroStart, 0], [DesignTokens.heroEnd, 1]]
-    })
+    .backgroundColor(DesignTokens.glassAccent)
+    .backgroundBlurStyle(DesignTokens.glassBlur)
+    .border({ width: 1, color: DesignTokens.glassBorder })
     .shadow({ radius: 16, color: DesignTokens.shadow, offsetX: 0, offsetY: 7 })
   }
 
@@ -72,7 +73,9 @@ export struct SettingsPage {
         Column()
           .width(34)
           .height(34)
-          .backgroundColor(DesignTokens.primaryContainer)
+          .backgroundColor(DesignTokens.glassFillSoft)
+          .backgroundBlurStyle(DesignTokens.glassBlur)
+          .border({ width: 1, color: DesignTokens.glassBorder })
           .borderRadius(12)
         SymbolGlyph(icon)
           .fontSize(17)
@@ -112,7 +115,9 @@ export struct SettingsPage {
         }
         .padding({ left: 14, right: 14, top: 4, bottom: 4 })
         .width('100%')
-        .backgroundColor(DesignTokens.surface)
+        .backgroundColor(DesignTokens.glassFill)
+        .backgroundBlurStyle(DesignTokens.glassBlur)
+        .border({ width: 1, color: DesignTokens.glassBorder })
         .borderRadius(DesignTokens.radiusLg)
         .shadow({ radius: 10, color: DesignTokens.shadow, offsetX: 0, offsetY: 3 })
 
@@ -124,7 +129,9 @@ export struct SettingsPage {
         }
         .padding({ left: 14, right: 14, top: 4, bottom: 4 })
         .width('100%')
-        .backgroundColor(DesignTokens.surface)
+        .backgroundColor(DesignTokens.glassFill)
+        .backgroundBlurStyle(DesignTokens.glassBlur)
+        .border({ width: 1, color: DesignTokens.glassBorder })
         .borderRadius(DesignTokens.radiusLg)
         .shadow({ radius: 10, color: DesignTokens.shadow, offsetX: 0, offsetY: 3 })
 
@@ -134,7 +141,9 @@ export struct SettingsPage {
           .fontSize(15)
           .fontWeight(FontWeight.Medium)
           .fontColor(DesignTokens.error)
-          .backgroundColor(DesignTokens.errorBg)
+          .backgroundColor(DesignTokens.glassErrorBg)
+          .backgroundBlurStyle(DesignTokens.glassBlur)
+          .border({ width: 1, color: DesignTokens.glassBorder })
           .borderRadius(DesignTokens.radiusPill)
           .margin({ top: 6 })
           .onClick(() => { this.confirmSignOut(); })
@@ -151,6 +160,5 @@ export struct SettingsPage {
     .scrollBar(BarState.Off)
     .width('100%')
     .height('100%')
-    .backgroundColor(DesignTokens.canvas)
   }
 }

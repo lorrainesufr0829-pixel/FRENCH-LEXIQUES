@@ -1,3 +1,4 @@
+import { window } from '@kit.ArkUI';
 import { DesignTokens } from '../constants/DesignTokens';
 import { SupabaseDataService } from '../services/SupabaseDataService';
 import { StudyProgress } from '../models/Vocabulary';
@@ -10,10 +11,35 @@ export struct HomePage {
   };
   @State loading: boolean = true;
   @State errorMessage: string = '';
+  @State statusBarHeight: number = 0;
+  @State gestureBarHeight: number = 0;
+  private tabBarHeight: number = 62;
   onStartStudy: () => void = () => {};
 
   async aboutToAppear(): Promise<void> {
+    await this.updateSafeAreaInsets();
     await this.loadProgress();
+  }
+
+  private async updateSafeAreaInsets(): Promise<void> {
+    try {
+      const mainWindow: window.Window = await window.getLastWindow(getContext(this));
+      const systemAvoid: window.AvoidArea = mainWindow.getWindowAvoidArea(window.AvoidAreaType.TYPE_SYSTEM);
+      const gestureAvoid: window.AvoidArea =
+        mainWindow.getWindowAvoidArea(window.AvoidAreaType.TYPE_NAVIGATION_INDICATOR);
+      this.statusBarHeight = px2vp(systemAvoid.topRect.height);
+      this.gestureBarHeight = px2vp(gestureAvoid.bottomRect.height);
+    } catch (error) {
+      console.error('Rexique safe area read failed: ' + String(error));
+    }
+  }
+
+  private scrollTopPadding(): number {
+    return 28 + this.statusBarHeight;
+  }
+
+  private scrollBottomPadding(): number {
+    return 28 + this.tabBarHeight + this.gestureBarHeight;
   }
 
   private async loadProgress(): Promise<void> {
@@ -50,85 +76,156 @@ export struct HomePage {
 
   @Builder
   private HeroCard() {
-    Column({ space: 14 }) {
-      Row() {
-        Column({ space: 4 }) {
-          Row({ space: 6 }) {
-            SymbolGlyph($r('sys.symbol.sun_max_fill'))
-              .fontSize(15)
-              .fontColor([DesignTokens.gooseYellow])
-            Text('今日学习')
-              .fontSize(12)
-              .fontColor(DesignTokens.onHeroMuted)
-              .letterSpacing(1)
+    Stack({ alignContent: Alignment.TopStart }) {
+      Stack() {
+        Column()
+          .width('100%')
+          .height('100%')
+          .linearGradient({
+            angle: 180,
+            colors: [
+              [DesignTokens.heroGlassPearl, 0],
+              [DesignTokens.heroGlassGoldFoil, 0.14],
+              [DesignTokens.heroGlassBeigeGold, 0.36],
+              [DesignTokens.heroGlassGoldBrown, 0.78],
+              [DesignTokens.heroGlassGoldBrown, 1]
+            ]
+          })
+
+        Column()
+          .width(260)
+          .height(210)
+          .borderRadius(140)
+          .backgroundColor(DesignTokens.heroPearl)
+          .opacity(0.92)
+          .blur(58)
+          .position({ x: -72, y: -104 })
+
+        Column()
+          .width(210)
+          .height(180)
+          .borderRadius(120)
+          .backgroundColor(DesignTokens.heroGoldFoil)
+          .opacity(0.85)
+          .blur(54)
+          .position({ x: 182, y: -84 })
+
+        Column()
+          .width(230)
+          .height(220)
+          .borderRadius(130)
+          .backgroundColor(DesignTokens.heroMistPink)
+          .opacity(0.62)
+          .blur(64)
+          .position({ x: -78, y: 72 })
+
+        Column()
+          .width(260)
+          .height(220)
+          .borderRadius(130)
+          .backgroundColor(DesignTokens.heroBeigeGold)
+          .opacity(0.66)
+          .blur(68)
+          .position({ x: 152, y: 84 })
+
+        Column()
+          .width(360)
+          .height(170)
+          .borderRadius(110)
+          .backgroundColor(DesignTokens.heroBeigeGold)
+          .opacity(0.32)
+          .blur(76)
+          .position({ x: -12, y: 150 })
+      }
+      .width('100%')
+      .height('100%')
+
+      Column({ space: 14 }) {
+        Row() {
+          Column({ space: 4 }) {
+            Row({ space: 6 }) {
+              SymbolGlyph($r('sys.symbol.sun_max_fill'))
+                .fontSize(15)
+                .fontColor([DesignTokens.heroGoldBrown])
+              Text('今日学习')
+                .fontSize(12)
+                .fontColor(DesignTokens.heroGoldBrownMuted)
+                .letterSpacing(1)
+            }
+            Row({ space: 4 }) {
+              Text(this.progress.learnedToday.toString())
+                .fontSize(38)
+                .fontWeight(FontWeight.Bold)
+                .fontColor(DesignTokens.heroGoldBrown)
+              Text('/ ' + this.progress.dailyGoal.toString() + ' 个新词')
+                .fontSize(13)
+                .fontColor(DesignTokens.heroGoldBrownMuted)
+                .margin({ bottom: 8 })
+            }
+            .alignItems(VerticalAlign.Bottom)
           }
+          .alignItems(HorizontalAlign.Start)
+          .layoutWeight(1)
+
+          UiProgressRing({
+            percent: this.dailyPercent(),
+            ringSize: 78,
+            ringColor: DesignTokens.heroGoldBrown,
+            ringTrack: DesignTokens.heroTrack,
+            labelColor: DesignTokens.heroGoldBrown
+          })
+        }
+        .width('100%')
+        .alignItems(VerticalAlign.Center)
+
+        Progress({ value: this.dailyPercent(), total: 100 })
+          .width('100%')
+          .height(8)
+          .color(DesignTokens.heroGoldFoil)
+          .backgroundColor(DesignTokens.heroTrack)
+          .borderRadius(4)
+          .style({ strokeWidth: 8 })
+
+        Row({ space: 8 }) {
           Row({ space: 4 }) {
-            Text(this.progress.learnedToday.toString())
-              .fontSize(38)
-              .fontWeight(FontWeight.Bold)
-              .fontColor(DesignTokens.onHero)
-            Text('/ ' + this.progress.dailyGoal.toString() + ' 个新词')
+            SymbolGlyph($r('sys.symbol.flame_fill'))
               .fontSize(13)
-              .fontColor(DesignTokens.onHeroMuted)
-              .margin({ bottom: 8 })
+              .fontColor([DesignTokens.heroGoldFoil])
+            Text('连续 ' + this.progress.streak.toString() + ' 天')
+              .fontSize(11)
+              .fontColor(DesignTokens.heroOnDark)
           }
-          .alignItems(VerticalAlign.Bottom)
+          .padding({ left: 10, right: 10, top: 6, bottom: 6 })
+          .backgroundColor(DesignTokens.heroChipBg)
+          .borderRadius(DesignTokens.radiusPill)
+
+          Row({ space: 4 }) {
+            SymbolGlyph($r('sys.symbol.repeat'))
+              .fontSize(13)
+              .fontColor([DesignTokens.heroOnDarkMuted])
+            Text('今日复习 ' + this.progress.reviewedToday.toString() + ' 词')
+              .fontSize(11)
+              .fontColor(DesignTokens.heroOnDark)
+          }
+          .padding({ left: 10, right: 10, top: 6, bottom: 6 })
+          .backgroundColor(DesignTokens.heroChipBg)
+          .borderRadius(DesignTokens.radiusPill)
         }
-        .alignItems(HorizontalAlign.Start)
-        .layoutWeight(1)
-
-        UiProgressRing({ percent: this.dailyPercent(), ringSize: 78 })
-      }
-      .width('100%')
-      .alignItems(VerticalAlign.Center)
-
-      Progress({ value: this.dailyPercent(), total: 100 })
         .width('100%')
-        .height(8)
-        .color(DesignTokens.gooseYellow)
-        .backgroundColor(DesignTokens.onHeroMuted)
-        .borderRadius(4)
-        .style({ strokeWidth: 8 })
 
-      Row({ space: 8 }) {
-        Row({ space: 4 }) {
-          SymbolGlyph($r('sys.symbol.flame_fill'))
-            .fontSize(13)
-            .fontColor([DesignTokens.gooseYellow])
-          Text('连续 ' + this.progress.streak.toString() + ' 天')
-            .fontSize(11)
-            .fontColor(DesignTokens.onHero)
-        }
-        .padding({ left: 10, right: 10, top: 6, bottom: 6 })
-        .backgroundColor('#26FFFFFF')
-        .borderRadius(DesignTokens.radiusPill)
-
-        Row({ space: 4 }) {
-          SymbolGlyph($r('sys.symbol.repeat'))
-            .fontSize(13)
-            .fontColor([DesignTokens.onHeroMuted])
-          Text('今日复习 ' + this.progress.reviewedToday.toString() + ' 词')
-            .fontSize(11)
-            .fontColor(DesignTokens.onHero)
-        }
-        .padding({ left: 10, right: 10, top: 6, bottom: 6 })
-        .backgroundColor('#26FFFFFF')
-        .borderRadius(DesignTokens.radiusPill)
+        Text(this.goalMessage())
+          .fontSize(12)
+          .fontColor(DesignTokens.heroOnDark)
+          .width('100%')
       }
+      .padding(20)
       .width('100%')
-
-      Text(this.goalMessage())
-        .fontSize(12)
-        .fontColor(DesignTokens.onHeroMuted)
-        .width('100%')
     }
-    .padding(20)
     .width('100%')
     .borderRadius(DesignTokens.radiusLg)
-    .linearGradient({
-      angle: 155,
-      colors: [[DesignTokens.heroStart, 0], [DesignTokens.heroEnd, 1]]
-    })
+    .clip(true)
+    .backgroundBlurStyle(DesignTokens.glassBlur)
+    .border({ width: 1, color: DesignTokens.glassBorder })
     .shadow({ radius: 18, color: DesignTokens.shadow, offsetX: 0, offsetY: 8 })
   }
 
@@ -146,6 +243,7 @@ export struct HomePage {
               .fontSize(24)
               .fontWeight(FontWeight.Bold)
               .fontColor(DesignTokens.forestDeep)
+              .textShadow({ radius: 12, color: '#D9FFFFFF', offsetX: 0, offsetY: 2 })
             Text(this.todayLabel())
               .fontSize(12)
               .fontColor(DesignTokens.muted)
@@ -153,11 +251,13 @@ export struct HomePage {
           .alignItems(HorizontalAlign.Start)
           .layoutWeight(1)
 
-          Stack({ alignContent: Alignment.Center }) {
+            Stack({ alignContent: Alignment.Center }) {
             Column()
               .width(52)
               .height(52)
-              .backgroundColor(DesignTokens.primaryContainer)
+              .backgroundColor(DesignTokens.glassFillSoft)
+              .backgroundBlurStyle(DesignTokens.glassBlur)
+              .border({ width: 1, color: DesignTokens.glassBorder })
               .borderRadius(26)
             Image($r('app.media.mascot_default'))
               .width(40)
@@ -211,7 +311,9 @@ export struct HomePage {
                   Column()
                     .width(54)
                     .height(54)
-                    .backgroundColor(DesignTokens.primaryContainer)
+                    .backgroundColor(DesignTokens.glassFillSoft)
+                    .backgroundBlurStyle(DesignTokens.glassBlur)
+                    .border({ width: 1, color: DesignTokens.glassBorder })
                     .borderRadius(18)
                   Image($r('app.media.mascot_default'))
                     .width(40)
@@ -247,14 +349,18 @@ export struct HomePage {
               }
               .width('100%')
               .height(48)
-              .backgroundColor(DesignTokens.forest)
+              .backgroundColor(DesignTokens.glassAccent)
+              .backgroundBlurStyle(DesignTokens.glassBlur)
+              .border({ width: 1, color: DesignTokens.glassBorder })
               .borderRadius(DesignTokens.radiusPill)
               .stateEffect(true)
               .onClick(() => { this.onStartStudy(); })
             }
             .padding(16)
             .width('100%')
-            .backgroundColor(DesignTokens.surface)
+            .backgroundColor(DesignTokens.glassFill)
+            .backgroundBlurStyle(DesignTokens.glassBlur)
+            .border({ width: 1, color: DesignTokens.glassBorder })
             .borderRadius(DesignTokens.radiusLg)
             .shadow({ radius: 12, color: DesignTokens.shadow, offsetX: 0, offsetY: 4 })
           }
@@ -267,10 +373,16 @@ export struct HomePage {
           .width('100%')
           .textAlign(TextAlign.Center)
       }
-      .padding({ left: 20, right: 20, top: 28, bottom: 28 })
+      .padding({
+        left: 20,
+        right: 20,
+        top: this.scrollTopPadding(),
+        bottom: this.scrollBottomPadding()
+      })
       .width('100%')
     }
     .scrollBar(BarState.Off)
+    .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
     .width('100%')
     .height('100%')
   }

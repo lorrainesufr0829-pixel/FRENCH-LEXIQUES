@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rose Gold Silk — Website Preview (16:9)</title>
+  <link rel="stylesheet" href="../css/rose-gold-silk.css">
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      color: var(--silk-text);
+      font-family: "Avenir Next", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .stage {
+      width: 100vw;
+      height: 100vh;
+    }
+
+    .page {
+      width: 1120px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 64px 0 52px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Navigation stays inside the primary content column (x: 400–1520),
+       clear of the top-corner particle fields. */
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 28px;
+      border-bottom: 1px solid rgba(58, 50, 48, 0.08);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 17px;
+      letter-spacing: 0.34em;
+      font-weight: 600;
+      color: var(--silk-text);
+    }
+
+    .brand-mark {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--silk-accent-70);
+      box-shadow: 0 0 0 4px rgba(201, 162, 39, 0.16);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 34px;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      color: var(--silk-text-muted);
+    }
+
+    .nav-links span {
+      padding: 8px 16px;
+      border-radius: 999px;
+    }
+
+    .nav-links span.is-active {
+      color: var(--silk-text);
+      background: var(--silk-accent-70);
+      font-weight: 600;
+    }
+
+    .nav-cta {
+      padding: 12px 22px;
+      font-size: 13px;
+      letter-spacing: 0.02em;
+    }
+
+    .hero {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 64px;
+      padding: 56px 0 38px;
+    }
+
+    .hero-copy {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .eyebrow {
+      margin: 0 0 22px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.3em;
+      color: var(--silk-text-muted);
+    }
+
+    h1 {
+      margin: 0 0 26px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 64px;
+      line-height: 1.06;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: var(--silk-text);
+    }
+
+    .lead {
+      margin: 0 0 36px;
+      max-width: 500px;
+      font-size: 17px;
+      line-height: 1.75;
+      color: var(--silk-text);
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 48px;
+    }
+
+    .actions .silk-btn {
+      font-size: 14px;
+      padding: 15px 28px;
+    }
+
+    .meta-row {
+      display: flex;
+      gap: 44px;
+      padding-top: 26px;
+      border-top: 1px solid rgba(58, 50, 48, 0.08);
+    }
+
+    .meta-item strong {
+      display: block;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 22px;
+      font-weight: 500;
+      margin-bottom: 6px;
+      color: var(--silk-text);
+    }
+
+    .meta-item span {
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      color: var(--silk-text-muted);
+    }
+
+    .ritual-card {
+      width: 460px;
+      flex: 0 0 460px;
+      padding: 32px;
+      border-radius: 32px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .card-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 23px;
+      font-weight: 500;
+    }
+
+    .card-tag {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--silk-accent-70);
+      color: var(--silk-text);
+    }
+
+    .ritual-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 26px;
+    }
+
+    .ritual-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      background: rgba(253, 251, 248, 0.5);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+    }
+
+    .ritual-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--silk-accent-70);
+      flex: 0 0 10px;
+    }
+
+    .ritual-item-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .ritual-item-main strong {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 3px;
+      color: var(--silk-text);
+    }
+
+    .ritual-item-main span {
+      font-size: 12px;
+      color: var(--silk-text-muted);
+    }
+
+    .ritual-item-time {
+      font-size: 12px;
+      color: var(--silk-text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--silk-text-muted);
+      margin-bottom: 10px;
+    }
+
+    .progress-track {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(58, 50, 48, 0.08);
+      overflow: hidden;
+      margin-bottom: 26px;
+    }
+
+    .progress-fill {
+      width: 78%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(201, 162, 39, 0.7), rgba(240, 216, 154, 0.9));
+    }
+
+    .ritual-card .silk-btn {
+      width: 100%;
+      padding: 15px 20px;
+      font-size: 14px;
+    }
+
+    .footer-note {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 22px;
+      border-top: 1px solid rgba(58, 50, 48, 0.08);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--silk-text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="silk-bg silk-bg--web stage">
+    <div class="silk-layer silk-layer--soft-light"></div>
+    <div class="silk-layer silk-layer--particle"></div>
+
+    <main class="silk-content page">
+      <header class="nav">
+        <div class="brand"><span class="brand-mark"></span>ROSÉ SILK</div>
+        <nav class="nav-links">
+          <span class="is-active">Atelier</span>
+          <span>Collections</span>
+          <span>Journal</span>
+          <span>Contact</span>
+        </nav>
+        <button class="silk-btn silk-btn--ghost nav-cta">Book a fitting</button>
+      </header>
+
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">QUIET LUXURY · DIGITAL ATELIER</p>
+          <h1>Rose gold silk,<br>softened for the screen.</h1>
+          <p class="lead silk-text">
+            A warm, low-contrast background system that keeps reading effortless.
+            Blush, champagne and pearl white flow gently, while light folds and
+            fine gold settle quietly at the edges.
+          </p>
+          <div class="actions">
+            <button class="silk-btn">Explore the collection</button>
+            <button class="silk-btn silk-btn--ghost">Our story</button>
+          </div>
+          <div class="meta-row">
+            <div class="meta-item">
+              <strong>12</strong>
+              <span>ATELIER EDITIONS</span>
+            </div>
+            <div class="meta-item">
+              <strong>4.5:1+</strong>
+              <span>BODY TEXT CONTRAST</span>
+            </div>
+            <div class="meta-item">
+              <strong>&lt;15%</strong>
+              <span>DECORATIVE LAYER OPACITY</span>
+            </div>
+          </div>
+        </div>
+
+        <aside class="silk-card ritual-card">
+          <div class="card-head">
+            <span class="card-title">Today's ritual</span>
+            <span class="card-tag">CALM</span>
+          </div>
+          <div class="ritual-list">
+            <div class="ritual-item">
+              <span class="ritual-dot"></span>
+              <div class="ritual-item-main">
+                <strong>Silk cleanse</strong>
+                <span>Warm water · soft cotton</span>
+              </div>
+              <span class="ritual-item-time">2 min</span>
+            </div>
+            <div class="ritual-item">
+              <span class="ritual-dot"></span>
+              <div class="ritual-item-main">
+                <strong>Gold serum</strong>
+                <span>Three gentle presses</span>
+              </div>
+              <span class="ritual-item-time">4 min</span>
+            </div>
+            <div class="ritual-item">
+              <span class="ritual-dot"></span>
+              <div class="ritual-item-main">
+                <strong>Pearl veil</strong>
+                <span>Let the day settle</span>
+              </div>
+              <span class="ritual-item-time">3 min</span>
+            </div>
+          </div>
+          <div class="progress-row">
+            <span>Ritual progress</span>
+            <span>78%</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill"></div></div>
+          <button class="silk-btn">Begin the ritual</button>
+        </aside>
+      </section>
+
+      <footer class="footer-note">
+        <span>ROSE GOLD SILK · BACKGROUND SYSTEM 01</span>
+        <span>LAYERED SVGs · CSS TOKENS · FROSTED GLASS</span>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

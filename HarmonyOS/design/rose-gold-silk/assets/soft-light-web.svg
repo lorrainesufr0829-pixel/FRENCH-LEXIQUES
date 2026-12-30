@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" fill="none">
+  <defs>
+    <linearGradient id="silkFold" x1="1" y1="0" x2="0.2" y2="1">
+      <stop offset="0" stop-color="#FFFDFC" stop-opacity="0.95"/>
+      <stop offset="0.45" stop-color="#F5E7DE" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#EBD9CD" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="coolFog" cx="0.35" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#E2ECF3" stop-opacity="0.95"/>
+      <stop offset="0.65" stop-color="#DCE7F0" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#DCE7F0" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="goldLeaf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#C9A227"/>
+      <stop offset="0.5" stop-color="#E8D2A0"/>
+      <stop offset="1" stop-color="#F0D89A"/>
+    </linearGradient>
+    <filter id="silkBlur" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="92"/>
+    </filter>
+    <filter id="fogBlur" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="104"/>
+    </filter>
+    <filter id="leafBlur" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="2.6"/>
+    </filter>
+  </defs>
+
+  <!-- Silk-fold light shape, upper-right: 10-11% opacity, Gaussian blur 86-92px -->
+  <g opacity="0.10" filter="url(#silkBlur)">
+    <path d="M 1210 -180 C 1430 90 1610 240 1940 190 L 1940 -180 Z" fill="url(#silkFold)"/>
+    <path d="M 1330 60 C 1540 230 1740 340 1940 360 L 1940 235 C 1750 210 1560 120 1330 60 Z" fill="#FFFFFF" opacity="0.85"/>
+  </g>
+
+  <!-- Cooler fog layer, upper-left: 5% opacity, Gaussian blur 92-104px -->
+  <g opacity="0.05" filter="url(#fogBlur)">
+    <ellipse cx="220" cy="130" rx="540" ry="360" fill="url(#coolFog)"/>
+    <ellipse cx="80" cy="300" rx="320" ry="260" fill="#DDE9F2" opacity="0.7"/>
+  </g>
+
+  <!-- Single gold-leaf accent cluster, outside primary content column: 12% opacity -->
+  <g opacity="0.12" filter="url(#leafBlur)" transform="translate(1700 790)">
+    <path d="M 0 30 C 10 8 28 -2 46 4 C 38 24 20 38 0 30 Z" fill="url(#goldLeaf)"/>
+    <path d="M 54 48 C 66 26 88 18 104 26 C 94 48 74 58 54 48 Z" fill="url(#goldLeaf)"/>
+    <path d="M 22 78 C 32 58 54 50 68 58 C 60 78 40 88 22 78 Z" fill="url(#goldLeaf)"/>
+    <path d="M 96 88 C 108 68 132 60 146 70 C 134 90 114 100 96 88 Z" fill="url(#goldLeaf)"/>
+    <path d="M 62 14 C 70 -2 88 -6 98 2 C 90 16 76 22 62 14 Z" fill="url(#goldLeaf)"/>
+  </g>
+</svg>

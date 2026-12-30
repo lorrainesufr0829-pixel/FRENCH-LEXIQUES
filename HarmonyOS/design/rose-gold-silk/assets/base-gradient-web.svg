@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <defs>
+    <linearGradient id="flow" x1="0.396" y1="-0.189" x2="0.604" y2="1.189">
+      <stop offset="0" stop-color="#F7E4E1"/>
+      <stop offset="0.45" stop-color="#F2E2CD"/>
+      <stop offset="1" stop-color="#FCFAF7"/>
+    </linearGradient>
+    <radialGradient id="blushUpperRight" cx="0.94" cy="0.04" r="0.72">
+      <stop offset="0" stop-color="#F7E4E1" stop-opacity="0.85"/>
+      <stop offset="0.55" stop-color="#F7E4E1" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="pearlLowerLeft" cx="0.04" cy="0.96" r="0.68">
+      <stop offset="0" stop-color="#FCFAF7" stop-opacity="0.88"/>
+      <stop offset="0.62" stop-color="#FCFAF7" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="centerNeutral" cx="0.5" cy="0.5" r="0.56">
+      <stop offset="0" stop-color="#FDFBF8" stop-opacity="0.9"/>
+      <stop offset="0.62" stop-color="#FDFBF8" stop-opacity="0.85"/>
+      <stop offset="1" stop-color="#FDFBF8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#flow)"/>
+  <rect width="1920" height="1080" fill="url(#blushUpperRight)"/>
+  <rect width="1920" height="1080" fill="url(#pearlLowerLeft)"/>
+  <rect width="1920" height="1080" fill="url(#centerNeutral)"/>
+</svg>

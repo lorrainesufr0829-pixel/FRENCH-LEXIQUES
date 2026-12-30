@@ -47,13 +47,17 @@ export struct UiSegmentedControl {
           .textAlign(TextAlign.Center)
           .height(36)
           .layoutWeight(1)
-          .backgroundColor(this.selectedKey === option.key ? DesignTokens.forest : Color.Transparent)
+          .backgroundColor(this.selectedKey === option.key ? DesignTokens.glassAccent : Color.Transparent)
+          .backgroundBlurStyle(this.selectedKey === option.key ? DesignTokens.glassBlur : BlurStyle.NONE)
+          .border({ width: this.selectedKey === option.key ? 1 : 0, color: DesignTokens.glassBorder })
           .borderRadius(DesignTokens.radiusPill)
           .onClick(() => { this.onSelect(option.key); })
       }, (option: UiSegmentOption) => option.key)
     }
     .padding(4)
-    .backgroundColor(DesignTokens.surfaceVariant)
+    .backgroundColor(DesignTokens.glassFillSoft)
+    .backgroundBlurStyle(DesignTokens.glassBlur)
+    .border({ width: 1, color: DesignTokens.glassBorder })
     .borderRadius(DesignTokens.radiusPill)
     .width('100%')
   }
@@ -71,11 +75,11 @@ export struct UiNotice {
     return DesignTokens.success;
   }
 
-  private toneBackground(): Resource {
-    if (this.tone === 'error') return DesignTokens.errorBg;
-    if (this.tone === 'info') return DesignTokens.infoBg;
-    if (this.tone === 'warning') return DesignTokens.warningBg;
-    return DesignTokens.successBg;
+  private toneBackground(): string {
+    if (this.tone === 'error') return DesignTokens.glassErrorBg;
+    if (this.tone === 'info') return DesignTokens.glassInfoBg;
+    if (this.tone === 'warning') return DesignTokens.glassWarningBg;
+    return DesignTokens.glassSuccessBg;
   }
 
   private toneIcon(): Resource {
@@ -99,6 +103,8 @@ export struct UiNotice {
       }
       .padding({ left: 12, right: 12, top: 10, bottom: 10 })
       .backgroundColor(this.toneBackground())
+      .backgroundBlurStyle(DesignTokens.glassBlur)
+      .border({ width: 1, color: DesignTokens.glassBorder })
       .borderRadius(DesignTokens.radiusSm)
       .width('100%')
     }
@@ -144,13 +150,17 @@ export struct UiStatusView {
             .height(40)
             .fontSize(13)
             .fontColor(DesignTokens.onPrimary)
-            .backgroundColor(DesignTokens.forest)
+            .backgroundColor(DesignTokens.glassAccent)
+            .backgroundBlurStyle(DesignTokens.glassBlur)
+            .border({ width: 1, color: DesignTokens.glassBorder })
             .borderRadius(DesignTokens.radiusPill)
             .padding({ left: 22, right: 22 })
             .onClick(() => { this.onRetry(); })
         }
         .padding(22)
-        .backgroundColor(DesignTokens.errorBg)
+        .backgroundColor(DesignTokens.glassErrorBg)
+        .backgroundBlurStyle(DesignTokens.glassBlur)
+        .border({ width: 1, color: DesignTokens.glassBorder })
         .borderRadius(DesignTokens.radiusMd)
         .width('100%')
       } else if (this.emptyTitle) {
@@ -171,7 +181,9 @@ export struct UiStatusView {
           }
         }
         .padding({ left: 22, right: 22, top: 26, bottom: 26 })
-        .backgroundColor(DesignTokens.primaryContainer)
+        .backgroundColor(DesignTokens.glassFillSoft)
+        .backgroundBlurStyle(DesignTokens.glassBlur)
+        .border({ width: 1, color: DesignTokens.glassBorder })
         .borderRadius(DesignTokens.radiusMd)
         .width('100%')
       }
@@ -216,7 +228,9 @@ export struct UiStatTile {
     .alignItems(HorizontalAlign.Start)
     .padding(16)
     .layoutWeight(1)
-    .backgroundColor(DesignTokens.surface)
+    .backgroundColor(DesignTokens.glassFill)
+    .backgroundBlurStyle(DesignTokens.glassBlur)
+    .border({ width: 1, color: DesignTokens.glassBorder })
     .borderRadius(DesignTokens.radiusMd)
     .shadow({ radius: 10, color: DesignTokens.shadow, offsetX: 0, offsetY: 4 })
   }

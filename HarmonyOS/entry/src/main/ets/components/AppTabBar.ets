@@ -27,7 +27,9 @@ export struct AppTabBar {
           Column()
             .width(42)
             .height(28)
-            .backgroundColor(DesignTokens.primaryContainer)
+            .backgroundColor(DesignTokens.glassFillStrong)
+            .backgroundBlurStyle(DesignTokens.glassBlur)
+            .border({ width: 1, color: DesignTokens.glassBorder })
             .borderRadius(DesignTokens.radiusPill)
         }
         SymbolGlyph(this.selectedIndex === index ? item.iconOn : item.iconOff)
@@ -57,7 +59,9 @@ export struct AppTabBar {
     .width('100%')
     .height(62)
     .padding({ left: 8, right: 8, bottom: 4 })
-    .backgroundColor(DesignTokens.surface)
-    .border({ width: { top: 1 }, color: DesignTokens.outlineSoft })
+    .backgroundColor(DesignTokens.glassFill)
+    .backgroundBlurStyle(DesignTokens.glassBlur)
+    .border({ width: { top: 1 }, color: DesignTokens.glassBorder })
+    .shadow({ radius: 18, color: '#1F3A3230', offsetX: 0, offsetY: -4 })
   }
 }
