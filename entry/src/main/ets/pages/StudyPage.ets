@@ -635,7 +635,7 @@ export struct StudyPage {
   }
 
   @Builder
-  private ResultCount(label: string, count: number, color: Resource) {
+  private ResultCount(label: string, count: number, color: string) {
     Column({ space: 4 }) {
       Text(count.toString())
         .fontSize(24)

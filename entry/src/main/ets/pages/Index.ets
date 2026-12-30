@@ -26,6 +26,7 @@ struct Index {
   @State selectedCollectionTitle: string = '';
   @State autoStartStudy: boolean = false;
   @State currentTheme: RexiqueThemeConfig = ThemeManager.getCurrentTheme();
+  @Provide('themeRevision') themeRevision: number = 0;
 
   async aboutToAppear(): Promise<void> {
     AuthService.setSessionExpiredHandler(() => { this.handleSessionExpired(); });
@@ -36,6 +37,7 @@ struct Index {
         getContext(this) as common.UIAbilityContext
       );
       this.currentTheme = ThemeManager.getCurrentTheme();
+      this.themeRevision += 1;
 
       await AuthService.initialize(getContext(this) as common.UIAbilityContext);
       const session = await AuthService.restoreSession();
