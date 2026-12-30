@@ -1,10 +1,12 @@
 import { DesignTokens } from '../constants/DesignTokens';
 import { UiPageHeader, UiSectionLabel } from '../components/UiKit';
+import { ThemeManager } from '../themes/ThemeManager';
 
 @Component
 export struct SettingsPage {
   email: string = '';
   onSignOut: () => void = () => {};
+  @State currentThemeName: string = ThemeManager.getCurrentTheme().name;
 
   private avatarInitial(): string {
     if (!this.email) return 'R';
@@ -111,7 +113,11 @@ export struct SettingsPage {
         Column() {
           this.SettingRow($r('sys.symbol.globe_and_keyboard'), '界面语言', '简体中文 · 默认')
           Divider().color(DesignTokens.outlineSoft)
-          this.SettingRow($r('sys.symbol.sun_max_fill'), '外观主题', '跟随系统 · 浅色 / 深色')
+          this.SettingRow(
+            $r('sys.symbol.sun_max_fill'),
+            '外观主题',
+            this.currentThemeName
+          )
         }
         .padding({ left: 14, right: 14, top: 4, bottom: 4 })
         .width('100%')

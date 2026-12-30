@@ -31,6 +31,12 @@ struct Index {
     AuthService.setSessionExpiredHandler(() => { this.handleSessionExpired(); });
     EntryAbility.authUriHandler = (uri: string) => { this.processAuthCallback(uri); };
     try {
+
+      await ThemeManager.initialize(
+        getContext(this) as common.UIAbilityContext
+      );
+      this.currentTheme = ThemeManager.getCurrentTheme();
+
       await AuthService.initialize(getContext(this) as common.UIAbilityContext);
       const session = await AuthService.restoreSession();
       this.authenticated = session !== undefined;
