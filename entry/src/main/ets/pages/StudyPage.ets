@@ -34,6 +34,8 @@ export struct StudyPage {
   @State countGood: number = 0;
   @State countEasy: number = 0;
   private autoStartHandled: boolean = false;
+  @Consume('themeRevision') themeRevision: number;
+
 
   private modeOptions: UiSegmentOption[] = [
     { key: 'new', label: '新词' },

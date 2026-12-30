@@ -7,6 +7,7 @@ export struct SettingsPage {
   email: string = '';
   onSignOut: () => void = () => {};
   @State currentThemeName: string = ThemeManager.getCurrentTheme().name;
+  @Consume('themeRevision') themeRevision: number;
 
   private avatarInitial(): string {
     if (!this.email) return 'R';

@@ -125,6 +125,7 @@ export struct UiStatusView {
   @Prop emptyTitle: string = '';
   @Prop emptyBody: string = '';
   onRetry: () => void = () => {};
+  @Consume('themeRevision') themeRevision: number;
 
   build() {
     Column() {

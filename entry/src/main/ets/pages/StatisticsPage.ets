@@ -20,6 +20,8 @@ export struct StatisticsPage {
   @State days: RexiqueDayActivity[] = [];
   @State loading: boolean = true;
   @State errorMessage: string = '';
+  @Consume('themeRevision') themeRevision: number;
+
 
   async aboutToAppear(): Promise<void> {
     await this.loadProgress();

@@ -9,9 +9,11 @@ interface RexiqueTabItem {
 }
 
 @Component
+
 export struct AppTabBar {
   @Prop selectedIndex: number = 0;
   onSelect: (index: number) => void = (_index: number) => {};
+  @Consume('themeRevision') themeRevision: number;
 
   private tabItems: RexiqueTabItem[] = [
     { label: '首页', iconOn: $r('sys.symbol.house_fill'), iconOff: $r('sys.symbol.house') },

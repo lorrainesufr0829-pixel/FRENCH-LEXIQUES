@@ -17,6 +17,8 @@ export struct HomePage {
   @State gestureBarHeight: number = 0;
   private tabBarHeight: number = 62;
   onStartStudy: () => void = () => {};
+  @Consume('themeRevision') themeRevision: number;
+
 
   async aboutToAppear(): Promise<void> {
     await this.updateSafeAreaInsets();

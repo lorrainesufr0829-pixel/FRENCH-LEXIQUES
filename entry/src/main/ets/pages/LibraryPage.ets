@@ -20,6 +20,8 @@ export struct LibraryPage {
   @State loadError: string = '';
   @State actionError: string = '';
   @State infoMessage: string = '';
+  @Consume('themeRevision') themeRevision: number;
+
 
   private sectionOptions: UiSegmentOption[] = [
     { key: 'words', label: '我的单词' },
