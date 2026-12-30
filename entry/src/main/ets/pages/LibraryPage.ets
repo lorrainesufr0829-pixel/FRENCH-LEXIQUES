@@ -124,9 +124,10 @@ export struct LibraryPage {
     .padding({ left: 14, right: 12 })
     .height(46)
     .width('100%')
-    .backgroundColor(DesignTokens.surface)
+    .backgroundColor(DesignTokens.glassFill)
+    .backgroundBlurStyle(DesignTokens.glassBlur)
     .borderRadius(DesignTokens.radiusPill)
-    .border({ width: 1, color: DesignTokens.outlineSoft })
+    .border({ width: 1, color: DesignTokens.glassBorder })
   }
 
   @Builder
@@ -136,7 +137,9 @@ export struct LibraryPage {
         Column()
           .width(42)
           .height(42)
-          .backgroundColor(DesignTokens.primaryContainer)
+          .backgroundColor(DesignTokens.glassFillSoft)
+          .backgroundBlurStyle(DesignTokens.glassBlur)
+          .border({ width: 1, color: DesignTokens.glassBorder })
           .borderRadius(14)
         Text(this.wordInitial(item.word))
           .fontSize(17)
@@ -158,7 +161,8 @@ export struct LibraryPage {
             .fontSize(10)
             .fontColor(DesignTokens.lake)
             .padding({ left: 7, right: 7, top: 2, bottom: 2 })
-            .backgroundColor(DesignTokens.surfaceVariant)
+            .backgroundColor(DesignTokens.glassFillSoft)
+            .border({ width: 1, color: DesignTokens.glassBorderSoft })
             .borderRadius(DesignTokens.radiusPill)
         }
       }
@@ -170,11 +174,15 @@ export struct LibraryPage {
         .fontWeight(FontWeight.Medium)
         .fontColor(item.isMastered ? DesignTokens.success : DesignTokens.muted)
         .padding({ left: 8, right: 8, top: 4, bottom: 4 })
-        .backgroundColor(item.isMastered ? DesignTokens.successBg : DesignTokens.surfaceVariant)
+        .backgroundColor(item.isMastered ? DesignTokens.glassSuccessBg : DesignTokens.glassFillSoft)
+        .backgroundBlurStyle(DesignTokens.glassBlur)
+        .border({ width: 1, color: DesignTokens.glassBorderSoft })
         .borderRadius(DesignTokens.radiusPill)
     }
     .padding(14)
-    .backgroundColor(DesignTokens.surface)
+    .backgroundColor(DesignTokens.glassFill)
+    .backgroundBlurStyle(DesignTokens.glassBlur)
+    .border({ width: 1, color: DesignTokens.glassBorder })
     .borderRadius(DesignTokens.radiusMd)
     .width('100%')
     .shadow({ radius: 8, color: DesignTokens.shadow, offsetX: 0, offsetY: 2 })
@@ -194,13 +202,15 @@ export struct LibraryPage {
         .fontSize(10)
         .fontColor(DesignTokens.muted)
         .padding({ left: 6, right: 6, top: 2, bottom: 2 })
-        .backgroundColor(DesignTokens.surfaceVariant)
+        .backgroundColor(DesignTokens.glassFillSoft)
+        .border({ width: 1, color: DesignTokens.glassBorderSoft })
         .borderRadius(DesignTokens.radiusPill)
     }
     .padding({ left: 12, right: 10, top: 9, bottom: 9 })
-    .backgroundColor(DesignTokens.surface)
+    .backgroundColor(DesignTokens.glassFill)
+    .backgroundBlurStyle(DesignTokens.glassBlur)
     .borderRadius(DesignTokens.radiusPill)
-    .border({ width: 1, color: DesignTokens.outlineSoft })
+    .border({ width: 1, color: DesignTokens.glassBorder })
   }
 
   @Builder
@@ -222,10 +232,9 @@ export struct LibraryPage {
         .justifyContent(FlexAlign.Center)
         .alignItems(HorizontalAlign.Center)
         .borderRadius(14)
-        .linearGradient({
-          angle: 155,
-          colors: [[DesignTokens.heroStart, 0], [DesignTokens.heroEnd, 1]]
-        })
+        .backgroundColor(DesignTokens.glassAccent)
+        .backgroundBlurStyle(DesignTokens.glassBlur)
+        .border({ width: 1, color: DesignTokens.glassBorder })
 
         Column({ space: 5 }) {
           Text(item.title)
@@ -245,7 +254,8 @@ export struct LibraryPage {
               .fontSize(10)
               .fontColor(DesignTokens.lake)
               .padding({ left: 7, right: 7, top: 2, bottom: 2 })
-              .backgroundColor(DesignTokens.surfaceVariant)
+              .backgroundColor(DesignTokens.glassFillSoft)
+              .border({ width: 1, color: DesignTokens.glassBorderSoft })
               .borderRadius(DesignTokens.radiusPill)
             if (this.isJoined(item.id)) {
               Row({ space: 3 }) {
@@ -257,7 +267,8 @@ export struct LibraryPage {
                   .fontColor(DesignTokens.success)
               }
               .padding({ left: 7, right: 7, top: 2, bottom: 2 })
-              .backgroundColor(DesignTokens.successBg)
+              .backgroundColor(DesignTokens.glassSuccessBg)
+              .border({ width: 1, color: DesignTokens.glassBorderSoft })
               .borderRadius(DesignTokens.radiusPill)
             }
           }
@@ -282,7 +293,9 @@ export struct LibraryPage {
         }
         .width('100%')
         .height(44)
-        .backgroundColor(DesignTokens.forest)
+        .backgroundColor(DesignTokens.glassAccent)
+        .backgroundBlurStyle(DesignTokens.glassBlur)
+        .border({ width: 1, color: DesignTokens.glassBorder })
         .borderRadius(DesignTokens.radiusPill)
         .onClick(() => { this.onStartCollection(item.id, item.title); })
       } else {
@@ -292,14 +305,18 @@ export struct LibraryPage {
           .fontSize(14)
           .fontWeight(FontWeight.Medium)
           .fontColor(DesignTokens.forest)
-          .backgroundColor(DesignTokens.primaryContainer)
+          .backgroundColor(DesignTokens.glassFillSoft)
+          .backgroundBlurStyle(DesignTokens.glassBlur)
+          .border({ width: 1, color: DesignTokens.glassBorder })
           .borderRadius(DesignTokens.radiusPill)
           .enabled(!this.busyCollectionId)
           .onClick(() => { this.joinCollection(item); })
       }
     }
     .padding(14)
-    .backgroundColor(DesignTokens.surface)
+    .backgroundColor(DesignTokens.glassFill)
+    .backgroundBlurStyle(DesignTokens.glassBlur)
+    .border({ width: 1, color: DesignTokens.glassBorder })
     .borderRadius(DesignTokens.radiusLg)
     .width('100%')
     .shadow({ radius: 10, color: DesignTokens.shadow, offsetX: 0, offsetY: 3 })
@@ -420,6 +437,5 @@ export struct LibraryPage {
     .padding({ left: 20, right: 20, top: 28, bottom: 6 })
     .width('100%')
     .height('100%')
-    .backgroundColor(DesignTokens.canvas)
   }
 }

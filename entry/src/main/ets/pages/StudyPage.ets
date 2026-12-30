@@ -140,11 +140,11 @@ export struct StudyPage {
     return DesignTokens.ratingEasy;
   }
 
-  private ratingBackground(rating: string): Resource {
-    if (rating === 'again') return DesignTokens.ratingAgainBg;
-    if (rating === 'hard') return DesignTokens.ratingHardBg;
-    if (rating === 'good') return DesignTokens.ratingGoodBg;
-    return DesignTokens.ratingEasyBg;
+  private ratingBackground(rating: string): string {
+    if (rating === 'again') return DesignTokens.glassRatingAgainBg;
+    if (rating === 'hard') return DesignTokens.glassRatingHardBg;
+    if (rating === 'good') return DesignTokens.glassRatingGoodBg;
+    return DesignTokens.glassRatingEasyBg;
   }
 
   private async selectMode(mode: string): Promise<void> {
@@ -233,7 +233,9 @@ export struct StudyPage {
           Column()
             .width(48)
             .height(48)
-            .backgroundColor(DesignTokens.surface)
+            .backgroundColor(DesignTokens.glassFillSoft)
+            .backgroundBlurStyle(DesignTokens.glassBlur)
+            .border({ width: 1, color: DesignTokens.glassBorder })
             .borderRadius(16)
           SymbolGlyph(this.modeIcon())
             .fontSize(24)
@@ -262,7 +264,9 @@ export struct StudyPage {
     }
     .padding(18)
     .width('100%')
-    .backgroundColor(DesignTokens.primaryContainer)
+    .backgroundColor(DesignTokens.glassFillSoft)
+    .backgroundBlurStyle(DesignTokens.glassBlur)
+    .border({ width: 1, color: DesignTokens.glassBorder })
     .borderRadius(DesignTokens.radiusLg)
   }
 
@@ -289,7 +293,9 @@ export struct StudyPage {
               .fontColor(DesignTokens.forest)
           }
           .padding({ left: 12, right: 12, top: 8, bottom: 8 })
-          .backgroundColor(DesignTokens.primaryContainer)
+          .backgroundColor(DesignTokens.glassFillSoft)
+          .backgroundBlurStyle(DesignTokens.glassBlur)
+          .border({ width: 1, color: DesignTokens.glassBorder })
           .borderRadius(DesignTokens.radiusPill)
           .onClick(() => { this.onExitCollection(); })
         }
@@ -336,7 +342,9 @@ export struct StudyPage {
           }
           .width('100%')
           .height(52)
-          .backgroundColor(DesignTokens.forest)
+          .backgroundColor(DesignTokens.glassAccent)
+          .backgroundBlurStyle(DesignTokens.glassBlur)
+          .border({ width: 1, color: DesignTokens.glassBorder })
           .borderRadius(DesignTokens.radiusPill)
           .stateEffect(true)
           .onClick(() => { this.startSession(); })
@@ -372,6 +380,8 @@ export struct StudyPage {
     .justifyContent(FlexAlign.Center)
     .alignItems(HorizontalAlign.Center)
     .backgroundColor(this.ratingBackground(rating))
+    .backgroundBlurStyle(DesignTokens.glassBlur)
+    .border({ width: 1, color: DesignTokens.glassBorder })
     .borderRadius(DesignTokens.radiusMd)
     .opacity(this.saving ? 0.5 : 1)
     .onClick(() => { this.rateWord(rating); })
@@ -386,7 +396,8 @@ export struct StudyPage {
             .fontSize(11)
             .fontColor(DesignTokens.lake)
             .padding({ left: 8, right: 8, top: 3, bottom: 3 })
-            .backgroundColor(DesignTokens.surfaceVariant)
+            .backgroundColor(DesignTokens.glassFillSoft)
+            .border({ width: 1, color: DesignTokens.glassBorderSoft })
             .borderRadius(DesignTokens.radiusPill)
         }
         if (this.currentWord().topic) {
@@ -394,7 +405,8 @@ export struct StudyPage {
             .fontSize(11)
             .fontColor(DesignTokens.forest)
             .padding({ left: 8, right: 8, top: 3, bottom: 3 })
-            .backgroundColor(DesignTokens.primaryContainer)
+            .backgroundColor(DesignTokens.glassFillSoft)
+            .border({ width: 1, color: DesignTokens.glassBorderSoft })
             .borderRadius(DesignTokens.radiusPill)
         }
         Blank()
@@ -469,14 +481,18 @@ export struct StudyPage {
           }
           .padding(12)
           .width('100%')
-          .backgroundColor(DesignTokens.surfaceVariant)
+          .backgroundColor(DesignTokens.glassFillSoft)
+          .backgroundBlurStyle(DesignTokens.glassBlur)
+          .border({ width: 1, color: DesignTokens.glassBorderSoft })
           .borderRadius(DesignTokens.radiusSm)
         }
       }
     }
     .padding(20)
     .width('100%')
-    .backgroundColor(DesignTokens.surface)
+    .backgroundColor(DesignTokens.glassFill)
+    .backgroundBlurStyle(DesignTokens.glassBlur)
+    .border({ width: 1, color: DesignTokens.glassBorder })
     .borderRadius(DesignTokens.radiusLg)
     .shadow({ radius: 16, color: DesignTokens.shadow, offsetX: 0, offsetY: 6 })
     .onClick(() => {
@@ -492,7 +508,9 @@ export struct StudyPage {
           Column()
             .width(40)
             .height(40)
-            .backgroundColor(DesignTokens.surface)
+            .backgroundColor(DesignTokens.glassFillSoft)
+            .backgroundBlurStyle(DesignTokens.glassBlur)
+            .border({ width: 1, color: DesignTokens.glassBorder })
             .borderRadius(20)
           SymbolGlyph($r('sys.symbol.arrow_left'))
             .fontSize(18)
@@ -521,7 +539,9 @@ export struct StudyPage {
           .fontWeight(FontWeight.Bold)
           .fontColor(DesignTokens.forest)
           .padding({ left: 10, right: 10, top: 6, bottom: 6 })
-          .backgroundColor(DesignTokens.primaryContainer)
+          .backgroundColor(DesignTokens.glassFillSoft)
+          .backgroundBlurStyle(DesignTokens.glassBlur)
+          .border({ width: 1, color: DesignTokens.glassBorder })
           .borderRadius(DesignTokens.radiusPill)
       }
       .width('100%')
@@ -531,7 +551,7 @@ export struct StudyPage {
         .width('100%')
         .height(6)
         .color(DesignTokens.forest)
-        .backgroundColor(DesignTokens.barTrack)
+        .backgroundColor(DesignTokens.glassTrack)
         .borderRadius(3)
         .style({ strokeWidth: 6 })
 
@@ -557,7 +577,9 @@ export struct StudyPage {
             .fontSize(15)
             .fontWeight(FontWeight.Bold)
             .fontColor(DesignTokens.onPrimary)
-            .backgroundColor(DesignTokens.forest)
+            .backgroundColor(DesignTokens.glassAccent)
+            .backgroundBlurStyle(DesignTokens.glassBlur)
+            .border({ width: 1, color: DesignTokens.glassBorder })
             .borderRadius(DesignTokens.radiusPill)
             .onClick(() => { this.revealed = true; })
           Text('实在想不起来？点击后查看释义，再如实评价。')
@@ -629,7 +651,9 @@ export struct StudyPage {
           Column()
             .width(86)
             .height(86)
-            .backgroundColor(DesignTokens.successBg)
+            .backgroundColor(DesignTokens.glassSuccessBg)
+            .backgroundBlurStyle(DesignTokens.glassBlur)
+            .border({ width: 1, color: DesignTokens.glassBorder })
             .borderRadius(43)
           SymbolGlyph($r('sys.symbol.checkmark_circle_fill'))
             .fontSize(46)
@@ -661,7 +685,9 @@ export struct StudyPage {
       }
       .padding(18)
       .width('100%')
-      .backgroundColor(DesignTokens.surface)
+      .backgroundColor(DesignTokens.glassFill)
+      .backgroundBlurStyle(DesignTokens.glassBlur)
+      .border({ width: 1, color: DesignTokens.glassBorder })
       .borderRadius(DesignTokens.radiusLg)
       .shadow({ radius: 12, color: DesignTokens.shadow, offsetX: 0, offsetY: 4 })
 
@@ -671,7 +697,9 @@ export struct StudyPage {
         .fontSize(15)
         .fontWeight(FontWeight.Bold)
         .fontColor(DesignTokens.onPrimary)
-        .backgroundColor(DesignTokens.forest)
+        .backgroundColor(DesignTokens.glassAccent)
+        .backgroundBlurStyle(DesignTokens.glassBlur)
+        .border({ width: 1, color: DesignTokens.glassBorder })
         .borderRadius(DesignTokens.radiusPill)
         .onClick(() => { this.restartSession(); })
 
@@ -681,7 +709,9 @@ export struct StudyPage {
         .fontSize(14)
         .fontWeight(FontWeight.Medium)
         .fontColor(DesignTokens.forest)
-        .backgroundColor(DesignTokens.primaryContainer)
+        .backgroundColor(DesignTokens.glassFillSoft)
+        .backgroundBlurStyle(DesignTokens.glassBlur)
+        .border({ width: 1, color: DesignTokens.glassBorder })
         .borderRadius(DesignTokens.radiusPill)
         .onClick(() => { this.backToSetup(); })
 
@@ -704,6 +734,5 @@ export struct StudyPage {
     }
     .width('100%')
     .height('100%')
-    .backgroundColor(DesignTokens.canvas)
   }
 }

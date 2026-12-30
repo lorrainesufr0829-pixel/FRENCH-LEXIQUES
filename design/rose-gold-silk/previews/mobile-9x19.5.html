@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rose Gold Silk — Mobile Preview (9:19.5)</title>
+  <link rel="stylesheet" href="../css/rose-gold-silk.css">
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      color: var(--silk-text);
+      font-family: "Avenir Next", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .stage {
+      width: 100vw;
+      height: 100vh;
+    }
+
+    /* Primary content column: x 120–960, leaving the right edge
+       outside the column for the single gold-leaf accent cluster. */
+    .page {
+      width: 840px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 150px 0 88px;
+      display: flex;
+      flex-direction: column;
+      gap: 34px;
+    }
+
+    .app-head {
+      text-align: center;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 20px;
+      letter-spacing: 0.32em;
+      font-weight: 600;
+      color: var(--silk-text);
+      margin-bottom: 12px;
+    }
+
+    .brand-mark {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--silk-accent-70);
+      box-shadow: 0 0 0 4px rgba(201, 162, 39, 0.16);
+    }
+
+    .app-head p {
+      margin: 0;
+      font-size: 14px;
+      letter-spacing: 0.05em;
+      color: var(--silk-text-muted);
+    }
+
+    .hero-card {
+      padding: 40px 38px;
+      border-radius: 34px;
+    }
+
+    .eyebrow {
+      margin: 0 0 16px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.26em;
+      color: var(--silk-text-muted);
+    }
+
+    .hero-card h1 {
+      margin: 0 0 18px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 50px;
+      line-height: 1.1;
+      font-weight: 500;
+      letter-spacing: -0.015em;
+      color: var(--silk-text);
+    }
+
+    .hero-card p {
+      margin: 0 0 30px;
+      font-size: 17px;
+      line-height: 1.7;
+      color: var(--silk-text);
+    }
+
+    .progress-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--silk-text-muted);
+      margin-bottom: 12px;
+    }
+
+    .progress-track {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(58, 50, 48, 0.08);
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+
+    .progress-fill {
+      width: 78%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(201, 162, 39, 0.7), rgba(240, 216, 154, 0.9));
+    }
+
+    .hero-card .silk-btn {
+      width: 100%;
+      padding: 18px 24px;
+      font-size: 16px;
+    }
+
+    .stat-row {
+      display: flex;
+      gap: 22px;
+    }
+
+    .stat-tile {
+      flex: 1;
+      padding: 28px 26px;
+      border-radius: 26px;
+    }
+
+    .stat-tile span {
+      display: block;
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      color: var(--silk-text-muted);
+      margin-bottom: 8px;
+    }
+
+    .stat-tile strong {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 32px;
+      font-weight: 500;
+      color: var(--silk-text);
+    }
+
+    .section-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      color: var(--silk-text-muted);
+      margin-bottom: -18px;
+    }
+
+    .list-card {
+      padding: 14px;
+      border-radius: 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 20px 20px;
+      border-radius: 22px;
+      background: rgba(253, 251, 248, 0.5);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+    }
+
+    .list-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--silk-accent-70);
+      flex: 0 0 12px;
+    }
+
+    .list-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .list-main strong {
+      display: block;
+      font-size: 17px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--silk-text);
+    }
+
+    .list-main span {
+      font-size: 13px;
+      color: var(--silk-text-muted);
+    }
+
+    .list-time {
+      font-size: 13px;
+      color: var(--silk-text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tab-bar {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-radius: 999px;
+    }
+
+    .tab {
+      flex: 1;
+      text-align: center;
+      font-size: 13px;
+      letter-spacing: 0.06em;
+      padding: 15px 10px;
+      border-radius: 999px;
+      color: var(--silk-text-muted);
+    }
+
+    .tab.is-active {
+      color: var(--silk-text);
+      background: var(--silk-accent-70);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="silk-bg silk-bg--mobile stage">
+    <div class="silk-layer silk-layer--soft-light"></div>
+    <div class="silk-layer silk-layer--particle"></div>
+
+    <main class="silk-content page">
+      <header class="app-head">
+        <div class="brand"><span class="brand-mark"></span>ROSÉ SILK</div>
+        <p>Quiet luxury for every day</p>
+      </header>
+
+      <section class="silk-card hero-card">
+        <p class="eyebrow">TUESDAY · 30 DECEMBER</p>
+        <h1>Your rose gold ritual.</h1>
+        <p class="silk-text">
+          Warm blush and champagne light settle into pearl white, with soft silk
+          folds resting at the edges. A calm surface for daily reading.
+        </p>
+        <div class="progress-row">
+          <span>Today's progress</span>
+          <span>78%</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill"></div></div>
+        <button class="silk-btn">Begin today's ritual</button>
+      </section>
+
+      <section class="stat-row">
+        <div class="silk-card stat-tile">
+          <span>CALM MINUTES</span>
+          <strong>12</strong>
+        </div>
+        <div class="silk-card stat-tile">
+          <span>RITUAL STREAK</span>
+          <strong>9 days</strong>
+        </div>
+      </section>
+
+      <div class="section-label">
+        <span>RECOMMENDED</span>
+        <span>VIEW ALL</span>
+      </div>
+
+      <section class="silk-card list-card">
+        <div class="list-item">
+          <span class="list-dot"></span>
+          <div class="list-main">
+            <strong>Silk cleanse</strong>
+            <span>Warm water · soft cotton</span>
+          </div>
+          <span class="list-time">2 min</span>
+        </div>
+        <div class="list-item">
+          <span class="list-dot"></span>
+          <div class="list-main">
+            <strong>Gold serum</strong>
+            <span>Three gentle presses</span>
+          </div>
+          <span class="list-time">4 min</span>
+        </div>
+        <div class="list-item">
+          <span class="list-dot"></span>
+          <div class="list-main">
+            <strong>Pearl veil</strong>
+            <span>Let the day settle</span>
+          </div>
+          <span class="list-time">3 min</span>
+        </div>
+      </section>
+
+      <nav class="silk-card tab-bar">
+        <span class="tab is-active">Today</span>
+        <span class="tab">Rituals</span>
+        <span class="tab">Journal</span>
+      </nav>
+    </main>
+  </div>
+</body>
+</html>

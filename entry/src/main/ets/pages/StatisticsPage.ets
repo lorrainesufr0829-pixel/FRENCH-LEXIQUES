@@ -122,7 +122,9 @@ export struct StatisticsPage {
           Column()
             .width(62)
             .height(62)
-            .backgroundColor('#26FFFFFF')
+            .backgroundColor(DesignTokens.glassFillSoft)
+            .backgroundBlurStyle(DesignTokens.glassBlur)
+            .border({ width: 1, color: DesignTokens.glassBorder })
             .borderRadius(31)
           SymbolGlyph($r('sys.symbol.flame_fill'))
             .fontSize(32)
@@ -140,10 +142,9 @@ export struct StatisticsPage {
     .padding(20)
     .width('100%')
     .borderRadius(DesignTokens.radiusLg)
-    .linearGradient({
-      angle: 155,
-      colors: [[DesignTokens.heroStart, 0], [DesignTokens.heroEnd, 1]]
-    })
+    .backgroundColor(DesignTokens.glassAccent)
+    .backgroundBlurStyle(DesignTokens.glassBlur)
+    .border({ width: 1, color: DesignTokens.glassBorder })
     .shadow({ radius: 16, color: DesignTokens.shadow, offsetX: 0, offsetY: 7 })
   }
 
@@ -162,7 +163,7 @@ export struct StatisticsPage {
           .width('100%')
           .height(7)
           .color(DesignTokens.forest)
-          .backgroundColor(DesignTokens.barTrack)
+          .backgroundColor(DesignTokens.glassTrack)
           .borderRadius(4)
           .style({ strokeWidth: 7 })
       }
@@ -179,7 +180,9 @@ export struct StatisticsPage {
     }
     .padding(18)
     .width('100%')
-    .backgroundColor(DesignTokens.primaryContainer)
+    .backgroundColor(DesignTokens.glassFillSoft)
+    .backgroundBlurStyle(DesignTokens.glassBlur)
+    .border({ width: 1, color: DesignTokens.glassBorder })
     .borderRadius(DesignTokens.radiusLg)
     .alignItems(VerticalAlign.Center)
   }
@@ -209,7 +212,7 @@ export struct StatisticsPage {
             Column()
               .width(18)
               .height(this.barHeight(day.count))
-              .backgroundColor(day.count > 0 ? DesignTokens.forest : DesignTokens.barTrack)
+              .backgroundColor(day.count > 0 ? DesignTokens.forest : DesignTokens.glassTrack)
               .borderRadius(6)
             Text(day.label)
               .fontSize(10)
@@ -232,7 +235,9 @@ export struct StatisticsPage {
     }
     .padding(18)
     .width('100%')
-    .backgroundColor(DesignTokens.surface)
+    .backgroundColor(DesignTokens.glassFill)
+    .backgroundBlurStyle(DesignTokens.glassBlur)
+    .border({ width: 1, color: DesignTokens.glassBorder })
     .borderRadius(DesignTokens.radiusLg)
     .shadow({ radius: 10, color: DesignTokens.shadow, offsetX: 0, offsetY: 3 })
   }
@@ -287,7 +292,9 @@ export struct StatisticsPage {
               .fontColor(DesignTokens.inkSecondary)
           }
           .padding({ left: 14, right: 14, top: 10, bottom: 10 })
-          .backgroundColor(DesignTokens.surface)
+          .backgroundColor(DesignTokens.glassFillSoft)
+          .backgroundBlurStyle(DesignTokens.glassBlur)
+          .border({ width: 1, color: DesignTokens.glassBorder })
           .borderRadius(DesignTokens.radiusPill)
         }
 
@@ -299,6 +306,5 @@ export struct StatisticsPage {
     .scrollBar(BarState.Off)
     .width('100%')
     .height('100%')
-    .backgroundColor(DesignTokens.canvas)
   }
 }

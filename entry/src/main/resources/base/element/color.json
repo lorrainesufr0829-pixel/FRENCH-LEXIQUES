@@ -36,6 +36,16 @@
     { "name": "shadow", "value": "#1F244D3C" },
     { "name": "bar_track", "value": "#E6EDE6" },
     { "name": "on_hero", "value": "#F7FBF6" },
-    { "name": "on_hero_muted", "value": "#BFD6C8" }
+    { "name": "on_hero_muted", "value": "#BFD6C8" },
+    { "name": "hero_gold_brown", "value": "#4A3A1F" },
+    { "name": "hero_gold_brown_muted", "value": "#B34A3A1F" },
+    { "name": "hero_beige_gold", "value": "#C9A77E" },
+    { "name": "hero_mist_pink", "value": "#D5BBB5" },
+    { "name": "hero_pearl", "value": "#EDE2D6" },
+    { "name": "hero_gold_foil", "value": "#F0D89A" },
+    { "name": "hero_on_dark", "value": "#F7F0E2" },
+    { "name": "hero_on_dark_muted", "value": "#D9C7AA" },
+    { "name": "hero_track", "value": "#334A3A1F" },
+    { "name": "hero_chip_bg", "value": "#26F0D89A" }
   ]
 }

@@ -41,6 +41,40 @@ export class DesignTokens {
   static readonly onHero: Resource = $r('app.color.on_hero');
   static readonly onHeroMuted: Resource = $r('app.color.on_hero_muted');
 
+  static readonly heroGlassPearl: string = '#CCEDE2D6';
+  static readonly heroGlassGoldFoil: string = '#CCF0D89A';
+  static readonly heroGlassBeigeGold: string = '#B3C9A77E';
+  static readonly heroGlassGoldBrown: string = '#E64A3A1F';
+
+  static readonly heroGoldBrown: Resource = $r('app.color.hero_gold_brown');
+  static readonly heroGoldBrownMuted: Resource = $r('app.color.hero_gold_brown_muted');
+  static readonly heroBeigeGold: Resource = $r('app.color.hero_beige_gold');
+  static readonly heroMistPink: Resource = $r('app.color.hero_mist_pink');
+  static readonly heroPearl: Resource = $r('app.color.hero_pearl');
+  static readonly heroGoldFoil: Resource = $r('app.color.hero_gold_foil');
+  static readonly heroOnDark: Resource = $r('app.color.hero_on_dark');
+  static readonly heroOnDarkMuted: Resource = $r('app.color.hero_on_dark_muted');
+  static readonly heroTrack: Resource = $r('app.color.hero_track');
+  static readonly heroChipBg: Resource = $r('app.color.hero_chip_bg');
+
+  static readonly glassFill: string = '#59FFFFFF';
+  static readonly glassFillSoft: string = '#3DFFFFFF';
+  static readonly glassFillStrong: string = '#73FFFFFF';
+  static readonly glassBorder: string = '#99FFFFFF';
+  static readonly glassBorderSoft: string = '#66FFFFFF';
+  static readonly glassTrack: string = '#33FFFFFF';
+  static readonly glassAccent: string = '#BF244D3C';
+  static readonly glassAccentSoft: string = '#66244D3C';
+  static readonly glassBlur: BlurStyle = BlurStyle.Thin;
+  static readonly glassSuccessBg: string = '#59E6F4EC';
+  static readonly glassErrorBg: string = '#59FBEDE9';
+  static readonly glassInfoBg: string = '#59EAF2F8';
+  static readonly glassWarningBg: string = '#59FBF3E2';
+  static readonly glassRatingAgainBg: string = '#59FBE9E6';
+  static readonly glassRatingHardBg: string = '#59FBF1E2';
+  static readonly glassRatingGoodBg: string = '#59E6F1EF';
+  static readonly glassRatingEasyBg: string = '#59E4F2E9';
+
   static readonly radiusSm: number = 12;
   static readonly radiusMd: number = 16;
   static readonly radiusLg: number = 22;

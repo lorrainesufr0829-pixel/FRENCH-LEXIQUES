@@ -127,75 +127,90 @@ struct Index {
   }
 
   build() {
-    if (!this.initialized) {
-      Column({ space: 14 }) {
-        Stack({ alignContent: Alignment.Center }) {
-          Column()
-            .width(108)
-            .height(108)
-            .backgroundColor(DesignTokens.primaryContainer)
-            .borderRadius(54)
-          Image($r('app.media.mascot_default'))
-            .width(84)
-            .height(84)
-            .objectFit(ImageFit.Contain)
-        }
-        Text('Rexique')
-          .fontSize(28)
-          .fontWeight(FontWeight.Bold)
-          .fontColor(DesignTokens.forestDeep)
-          .letterSpacing(1)
-        Text('apprendre chaque jour')
-          .fontSize(13)
-          .fontColor(DesignTokens.muted)
-        LoadingProgress()
-          .width(26)
-          .height(26)
-          .color(DesignTokens.forest)
-          .margin({ top: 12 })
-      }
-      .width('100%')
-      .height('100%')
-      .justifyContent(FlexAlign.Center)
-      .backgroundColor(DesignTokens.canvas)
-    } else if (this.recoveryMode) {
-      AuthPage({ recoveryMode: true, onPasswordUpdated: () => { this.onPasswordUpdated(); } })
-    } else if (!this.authenticated) {
-      AuthPage({
-        initialMessage: this.authMessage,
-        onAuthenticated: () => { this.onAuthenticated(); }
-      })
-    } else {
-      Column() {
-        Column() {
-          if (this.selectedTab === 0) {
-            HomePage({ onStartStudy: () => { this.startPersonalStudy(); } })
-          } else if (this.selectedTab === 1) {
-            LibraryPage({ onStartCollection: (id: string, title: string) => { this.startCollection(id, title); } })
-          } else if (this.selectedTab === 2) {
-            StudyPage({
-              collectionId: this.selectedCollectionId,
-              collectionTitle: this.selectedCollectionTitle,
-              autoStart: this.autoStartStudy,
-              onExitCollection: () => { this.exitCollection(); }
-            })
-          } else if (this.selectedTab === 3) {
-            StatisticsPage()
-          } else {
-            SettingsPage({ email: this.userEmail, onSignOut: () => { this.logout(); } })
-          }
-        }
-        .layoutWeight(1)
+    Stack({ alignContent: Alignment.TopStart }) {
+      Column()
         .width('100%')
+        .height('100%')
+        .backgroundImage($r('app.media.app_no1_pinkgoldhills'))
+        .backgroundImageSize(ImageSize.Cover)
+        .backgroundImagePosition(Alignment.Top)
+        .hitTestBehavior(HitTestMode.None)
+        .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
 
-        AppTabBar({
-          selectedIndex: this.selectedTab,
-          onSelect: (index: number) => { this.selectTab(index); }
+      if (!this.initialized) {
+        Column({ space: 14 }) {
+          Stack({ alignContent: Alignment.Center }) {
+            Column()
+              .width(108)
+              .height(108)
+              .backgroundColor(DesignTokens.glassFillSoft)
+              .backgroundBlurStyle(DesignTokens.glassBlur)
+              .border({ width: 1, color: DesignTokens.glassBorder })
+              .borderRadius(54)
+            Image($r('app.media.mascot_default'))
+              .width(84)
+              .height(84)
+              .objectFit(ImageFit.Contain)
+          }
+          Text('Rexique')
+            .fontSize(28)
+            .fontWeight(FontWeight.Bold)
+            .fontColor(DesignTokens.forestDeep)
+            .letterSpacing(1)
+            .textShadow({ radius: 12, color: '#D9FFFFFF', offsetX: 0, offsetY: 2 })
+          Text('apprendre chaque jour')
+            .fontSize(13)
+            .fontColor(DesignTokens.muted)
+          LoadingProgress()
+            .width(26)
+            .height(26)
+            .color(DesignTokens.forest)
+            .margin({ top: 12 })
+        }
+        .width('100%')
+        .height('100%')
+        .justifyContent(FlexAlign.Center)
+      } else if (this.recoveryMode) {
+        AuthPage({ recoveryMode: true, onPasswordUpdated: () => { this.onPasswordUpdated(); } })
+      } else if (!this.authenticated) {
+        AuthPage({
+          initialMessage: this.authMessage,
+          onAuthenticated: () => { this.onAuthenticated(); }
         })
+      } else {
+        Column() {
+          Column() {
+            if (this.selectedTab === 0) {
+              HomePage({ onStartStudy: () => { this.startPersonalStudy(); } })
+            } else if (this.selectedTab === 1) {
+              LibraryPage({ onStartCollection: (id: string, title: string) => { this.startCollection(id, title); } })
+            } else if (this.selectedTab === 2) {
+              StudyPage({
+                collectionId: this.selectedCollectionId,
+                collectionTitle: this.selectedCollectionTitle,
+                autoStart: this.autoStartStudy,
+                onExitCollection: () => { this.exitCollection(); }
+              })
+            } else if (this.selectedTab === 3) {
+              StatisticsPage()
+            } else {
+              SettingsPage({ email: this.userEmail, onSignOut: () => { this.logout(); } })
+            }
+          }
+          .layoutWeight(1)
+          .width('100%')
+
+          AppTabBar({
+            selectedIndex: this.selectedTab,
+            onSelect: (index: number) => { this.selectTab(index); }
+          })
+        }
+        .width('100%')
+        .height('100%')
       }
-      .width('100%')
-      .height('100%')
-      .backgroundColor(DesignTokens.canvas)
     }
+    .width('100%')
+    .height('100%')
+    .backgroundColor('#D5BBB5')
   }
 }
