@@ -1,9 +1,10 @@
 import { DesignTokens } from '../constants/DesignTokens';
 import { AuthService } from '../services/AuthService';
 import { UiNotice, UiSegmentOption, UiSegmentedControl } from '../components/UiKit';
+import { ThemeManager } from '../themes/ThemeManager';
 
 @Component
-export struct AuthPage {
+export struct  AuthPage {
   onAuthenticated: () => void = () => {};
   onPasswordUpdated: () => void = () => {};
   @Prop recoveryMode: boolean = false;
@@ -31,9 +32,14 @@ export struct AuthPage {
     }
   }
 
-  private fieldBorder(field: string): Resource {
-    if (this.focusedField === field) return DesignTokens.forest;
-    return DesignTokens.outline;
+  private fieldBorder(field: string): string {
+    const colors = ThemeManager.getCurrentTheme().colors;
+
+    if (this.focusedField === field) {
+      return colors.borderFocused;
+    }
+
+    return colors.border;
   }
 
   private async submit(): Promise<void> {

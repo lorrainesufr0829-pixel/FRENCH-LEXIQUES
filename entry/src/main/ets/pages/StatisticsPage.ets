@@ -3,6 +3,7 @@ import { SupabaseDataService, ReviewState } from '../services/SupabaseDataServic
 import { StudyProgress, Vocabulary } from '../models/Vocabulary';
 import { DateUtils } from '../utils/DateUtils';
 import { UiPageHeader, UiProgressRing, UiStatTile, UiStatusView } from '../components/UiKit';
+import { ThemeManager } from '../themes/ThemeManager';
 
 interface RexiqueDayActivity {
   key: string;
@@ -173,9 +174,9 @@ export struct StatisticsPage {
       UiProgressRing({
         percent: this.dailyPercent(),
         ringSize: 66,
-        ringColor: DesignTokens.forest,
-        ringTrack: DesignTokens.barTrack,
-        labelColor: DesignTokens.forestDeep
+        ringColor: ThemeManager.getCurrentTheme().colors.progress,
+        ringTrack: ThemeManager.getCurrentTheme().colors.progressTrack,
+        labelColor: ThemeManager.getCurrentTheme().colors.textPrimary
       })
     }
     .padding(18)

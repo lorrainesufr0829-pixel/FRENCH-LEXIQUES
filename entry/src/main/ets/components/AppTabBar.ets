@@ -1,4 +1,6 @@
 import { DesignTokens } from '../constants/DesignTokens';
+import { ThemeManager } from '../themes/ThemeManager';
+
 
 interface RexiqueTabItem {
   label: string;
@@ -62,6 +64,11 @@ export struct AppTabBar {
     .backgroundColor(DesignTokens.glassFill)
     .backgroundBlurStyle(DesignTokens.glassBlur)
     .border({ width: { top: 1 }, color: DesignTokens.glassBorder })
-    .shadow({ radius: 18, color: '#1F3A3230', offsetX: 0, offsetY: -4 })
+    .shadow({
+      radius: 18,
+      color: ThemeManager.getCurrentTheme().colors.glassShadow,
+      offsetX: 0,
+      offsetY: -4
+    })
   }
 }

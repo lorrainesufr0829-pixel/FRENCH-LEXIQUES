@@ -1,4 +1,5 @@
 import { DesignTokens } from '../constants/DesignTokens';
+import { ThemeManager } from '../themes/ThemeManager';
 
 export interface UiSegmentOption {
   key: string;
@@ -68,12 +69,16 @@ export struct UiNotice {
   @Prop message: string = '';
   @Prop tone: string = 'success';
 
-  private toneColor(): Resource {
-    if (this.tone === 'error') return DesignTokens.error;
-    if (this.tone === 'info') return DesignTokens.info;
-    if (this.tone === 'warning') return DesignTokens.warning;
-    return DesignTokens.success;
+  private toneColor(): string {
+    const colors = ThemeManager.getCurrentTheme().colors;
+
+    if (this.tone === 'error') return colors.error;
+    if (this.tone === 'info') return colors.info;
+    if (this.tone === 'warning') return colors.warning;
+
+    return colors.success;
   }
+
 
   private toneBackground(): string {
     if (this.tone === 'error') return DesignTokens.glassErrorBg;
@@ -240,22 +245,23 @@ export struct UiStatTile {
 export struct UiProgressRing {
   @Prop percent: number = 0;
   @Prop ringSize: number = 74;
-  @Prop ringColor: Resource = DesignTokens.gooseYellow;
-  @Prop ringTrack: Resource = DesignTokens.barTrack;
-  @Prop labelColor: Resource = DesignTokens.onHero;
+  @Prop ringColor: string = '';
+  @Prop ringTrack: string = '';
+  @Prop labelColor: string = '';
+
 
   build() {
     Stack({ alignContent: Alignment.Center }) {
       Progress({ value: this.percent, total: 100, type: ProgressType.Ring })
         .width(this.ringSize)
         .height(this.ringSize)
-        .color(this.ringColor)
-        .backgroundColor(this.ringTrack)
+        .color(this.ringColor || ThemeManager.getCurrentTheme().colors.progress)
+        .backgroundColor(this.ringTrack || ThemeManager.getCurrentTheme().colors.progressTrack)
         .style({ strokeWidth: 6 })
       Text(Math.round(this.percent).toString() + '%')
         .fontSize(14)
         .fontWeight(FontWeight.Bold)
-        .fontColor(this.labelColor)
+        .fontColor(this.labelColor || ThemeManager.getCurrentTheme().colors.textOnHero)
     }
     .width(this.ringSize)
     .height(this.ringSize)

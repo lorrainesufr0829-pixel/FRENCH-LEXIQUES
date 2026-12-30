@@ -5,6 +5,8 @@ import { DateUtils } from '../utils/DateUtils';
 import {
   UiNotice, UiPageHeader, UiSegmentOption, UiSegmentedControl, UiStatusView
 } from '../components/UiKit';
+import { ThemeManager } from '../themes/ThemeManager';
+
 
 @Component
 export struct StudyPage {
@@ -133,18 +135,22 @@ export struct StudyPage {
     return this.sessionIndex / this.sessionWords.length * 100;
   }
 
-  private ratingLabelColor(rating: string): Resource {
-    if (rating === 'again') return DesignTokens.ratingAgain;
-    if (rating === 'hard') return DesignTokens.ratingHard;
-    if (rating === 'good') return DesignTokens.ratingGood;
-    return DesignTokens.ratingEasy;
+  private ratingLabelColor(rating: string): Resource | string {
+    const colors = ThemeManager.getCurrentTheme().colors;
+    if (rating === 'again') return colors.ratingAgain;
+    if (rating === 'hard') return colors.ratingHard;
+    if (rating === 'good') return colors.ratingGood;
+    return colors.ratingEasy;
   }
 
   private ratingBackground(rating: string): string {
-    if (rating === 'again') return DesignTokens.glassRatingAgainBg;
-    if (rating === 'hard') return DesignTokens.glassRatingHardBg;
-    if (rating === 'good') return DesignTokens.glassRatingGoodBg;
-    return DesignTokens.glassRatingEasyBg;
+    const colors = ThemeManager.getCurrentTheme().colors;
+
+    if (rating === 'again') return colors.ratingAgainBackground;
+    if (rating === 'hard') return colors.ratingHardBackground;
+    if (rating === 'good') return colors.ratingGoodBackground;
+
+    return colors.ratingEasyBackground;
   }
 
   private async selectMode(mode: string): Promise<void> {

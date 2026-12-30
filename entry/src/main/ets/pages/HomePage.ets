@@ -3,6 +3,8 @@ import { DesignTokens } from '../constants/DesignTokens';
 import { SupabaseDataService } from '../services/SupabaseDataService';
 import { StudyProgress } from '../models/Vocabulary';
 import { UiProgressRing, UiStatTile, UiStatusView } from '../components/UiKit';
+import { ThemeManager } from '../themes/ThemeManager';
+
 
 @Component
 export struct HomePage {
@@ -170,9 +172,9 @@ export struct HomePage {
           UiProgressRing({
             percent: this.dailyPercent(),
             ringSize: 78,
-            ringColor: DesignTokens.heroGoldBrown,
-            ringTrack: DesignTokens.heroTrack,
-            labelColor: DesignTokens.heroGoldBrown
+            ringColor: ThemeManager.getCurrentTheme().colors.heroAccent,
+            ringTrack: ThemeManager.getCurrentTheme().colors.heroTrack,
+            labelColor: ThemeManager.getCurrentTheme().colors.heroText
           })
         }
         .width('100%')

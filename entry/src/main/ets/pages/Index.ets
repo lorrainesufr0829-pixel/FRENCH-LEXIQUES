@@ -8,7 +8,10 @@ import { SettingsPage } from './SettingsPage';
 import { AuthPage } from './AuthPage';
 import { common } from '@kit.AbilityKit';
 import { AuthService, AuthUser } from '../services/AuthService';
-import EntryAbility from '../entryability/EntryAbility';
+import EntryAbility from '../entryability/EntryAbility'
+import { RexiqueThemeConfig } from '../themes/ThemeConfig';
+import { ThemeManager } from '../themes/ThemeManager';
+
 
 @Entry
 @Component
@@ -22,6 +25,7 @@ struct Index {
   @State selectedCollectionId: string = '';
   @State selectedCollectionTitle: string = '';
   @State autoStartStudy: boolean = false;
+  @State currentTheme: RexiqueThemeConfig = ThemeManager.getCurrentTheme();
 
   async aboutToAppear(): Promise<void> {
     AuthService.setSessionExpiredHandler(() => { this.handleSessionExpired(); });
@@ -131,7 +135,7 @@ struct Index {
       Column()
         .width('100%')
         .height('100%')
-        .backgroundImage($r('app.media.app_no1_pinkgoldhills'))
+        .backgroundImage(this.currentTheme.backgroundImage)
         .backgroundImageSize(ImageSize.Cover)
         .backgroundImagePosition(Alignment.Top)
         .hitTestBehavior(HitTestMode.None)
@@ -211,6 +215,6 @@ struct Index {
     }
     .width('100%')
     .height('100%')
-    .backgroundColor('#D5BBB5')
+    .backgroundColor(this.currentTheme.colors.background)
   }
 }
