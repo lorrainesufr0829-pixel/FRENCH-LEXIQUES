@@ -1,7 +1,7 @@
 import { DesignTokens } from '../constants/DesignTokens';
 import { AuthService } from '../services/AuthService';
 import { UiNotice, UiSegmentOption, UiSegmentedControl } from '../components/UiKit';
-import { ThemeManager } from '../themes/ThemeManager';
+
 
 @Component
 export struct  AuthPage {
@@ -18,6 +18,7 @@ export struct  AuthPage {
   @State messageTone: string = 'info';
   @State busy: boolean = false;
   @State focusedField: string = '';
+  @Consume('themeRevision') themeRevision: number;
 
   private authOptions: UiSegmentOption[] = [
     { key: 'login', label: '登录' },
@@ -33,13 +34,12 @@ export struct  AuthPage {
   }
 
   private fieldBorder(field: string): string {
-    const colors = ThemeManager.getCurrentTheme().colors;
 
     if (this.focusedField === field) {
-      return colors.borderFocused;
+      return DesignTokens.borderFocused;
     }
 
-    return colors.border;
+    return DesignTokens.outline;
   }
 
   private async submit(): Promise<void> {

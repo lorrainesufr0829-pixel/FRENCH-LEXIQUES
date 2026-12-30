@@ -68,7 +68,7 @@ export struct AppTabBar {
     .border({ width: { top: 1 }, color: DesignTokens.glassBorder })
     .shadow({
       radius: 18,
-      color: ThemeManager.getCurrentTheme().colors.glassShadow,
+      color: DesignTokens.shadow,
       offsetX: 0,
       offsetY: -4
     })

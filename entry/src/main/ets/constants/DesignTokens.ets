@@ -94,6 +94,45 @@ export class DesignTokens {
   static get glassRatingGoodBg(): string { return this.colors.ratingGoodBackground; }
   static get glassRatingEasyBg(): string { return this.colors.ratingEasyBackground; }
 
+  // 图标颜色
+  static get iconPrimary(): string { return this.colors.iconPrimary; }
+  static get iconSecondary(): string { return this.colors.iconSecondary; }
+  static get iconSelected(): string { return this.colors.iconSelected; }
+  static get iconDisabled(): string { return this.colors.iconDisabled; }
+
+  // 边框与容器
+  static get borderFocused(): string { return this.colors.borderFocused; }
+  static get dialogBackground(): string { return this.colors.dialogBackground; }
+  static get inputBackground(): string { return this.colors.inputBackground; }
+  static get overlayBackground(): string { return this.colors.overlayBackground; }
+
+  // 按钮
+  static get buttonPrimary(): string { return this.colors.buttonPrimary; }
+  static get buttonPrimaryPressed(): string { return this.colors.buttonPrimaryPressed; }
+  static get buttonPrimaryDisabled(): string { return this.colors.buttonPrimaryDisabled; }
+  static get buttonSecondary(): string { return this.colors.buttonSecondary; }
+  static get buttonSecondaryPressed(): string { return this.colors.buttonSecondaryPressed; }
+  static get buttonText(): string { return this.colors.buttonText; }
+  static get buttonDisabledText(): string { return this.colors.buttonDisabledText; }
+
+  // 导航栏
+  static get navigationBackground(): string { return this.colors.navigationBackground; }
+  static get navigationSelectedBackground(): string { return this.colors.navigationSelectedBackground; }
+  static get navigationSelected(): string { return this.colors.navigationSelected; }
+  static get navigationUnselected(): string { return this.colors.navigationUnselected; }
+  static get navigationDisabled(): string { return this.colors.navigationDisabled; }
+
+  // 进度条
+  static get progress(): string { return this.colors.progress; }
+  static get progressCompleted(): string { return this.colors.progressCompleted; }
+
+  // 交互状态
+  static get stateSelected(): string { return this.colors.stateSelected; }
+  static get stateUnselected(): string { return this.colors.stateUnselected; }
+  static get statePressed(): string { return this.colors.statePressed; }
+  static get stateDisabled(): string { return this.colors.stateDisabled; }
+  static get stateFocused(): string { return this.colors.stateFocused; }
+
   // 圆角
   static readonly radiusSm: number = 12;
   static readonly radiusMd: number = 16;
