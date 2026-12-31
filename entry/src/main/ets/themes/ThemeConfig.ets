@@ -34,8 +34,7 @@ export const REXIQUE_THEMES: RexiqueThemePreset[] = [
   },
   {
     key: 'theme3',
-    // TODO(theme3): 背景图暂用 theme1 占位，后续背景图入库后仅替换下方 $r 引用即可生效。
-    backgroundImage: $r('app.media.app_no1_pinkgoldhills'),
+    backgroundImage: $r('app.media.app_no3_greengoldhills'),
     brand: '#477E61',
     brandSoft: '#33477E61',
     brandPressed: '#38664E',
@@ -44,8 +43,7 @@ export const REXIQUE_THEMES: RexiqueThemePreset[] = [
   },
   {
     key: 'theme4',
-    // TODO(theme4): 背景图暂用 theme1 占位，后续背景图入库后仅替换下方 $r 引用即可生效。
-    backgroundImage: $r('app.media.app_no1_pinkgoldhills'),
+    backgroundImage: $r('app.media.app_no4_whitegoldhills'),
     brand: '#9A682F',
     brandSoft: '#339A682F',
     brandPressed: '#7E5526',
@@ -54,8 +52,7 @@ export const REXIQUE_THEMES: RexiqueThemePreset[] = [
   },
   {
     key: 'theme5',
-    // TODO(theme5): 背景图暂用 theme1 占位，后续背景图入库后仅替换下方 $r 引用即可生效。
-    backgroundImage: $r('app.media.app_no1_pinkgoldhills'),
+    backgroundImage: $r('app.media.app_no5_purplegoldhills'),
     brand: '#7E6BAA',
     brandSoft: '#337E6BAA',
     brandPressed: '#665691',
