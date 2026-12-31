@@ -123,7 +123,7 @@ export struct SettingsPage {
         .objectFit(ImageFit.Cover)
         .borderRadius(10)
         .clip(true)
-        .border({ width: 1, color: theme.panelBorder })
+        .border({ width: 1, color: $r('app.color.glass_border') })
       Column({ space: 2 }) {
         Text(theme.name)
           .fontSize(14)
@@ -138,7 +138,7 @@ export struct SettingsPage {
       if (this.currentThemeKey === theme.key) {
         SymbolGlyph($r('sys.symbol.checkmark_circle_fill'))
           .fontSize(20)
-          .fontColor([theme.navSelected])
+          .fontColor([theme.brand])
       }
     }
     .width('100%')
@@ -147,7 +147,7 @@ export struct SettingsPage {
     .backgroundColor(this.currentThemeKey === theme.key ? DesignTokens.glassFillSoft : Color.Transparent)
     .border({
       width: this.currentThemeKey === theme.key ? 2 : 1,
-      color: this.currentThemeKey === theme.key ? theme.panelBorder : DesignTokens.glassBorderSoft
+      color: this.currentThemeKey === theme.key ? $r('app.color.glass_border') : DesignTokens.glassBorderSoft
     })
     .opacity(this.pressedThemeKey === theme.key ? 0.72 : 1)
     .scale({

@@ -153,6 +153,13 @@ struct Index {
         .hitTestBehavior(HitTestMode.None)
         .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
 
+      Column()
+        .width('100%')
+        .height('100%')
+        .backgroundColor($r('app.color.bg_scrim'))
+        .hitTestBehavior(HitTestMode.None)
+        .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
+
       if (!this.initialized) {
         Column({ space: 14 }) {
           Stack({ alignContent: Alignment.Center }) {
@@ -175,7 +182,7 @@ struct Index {
             .letterSpacing(1)
             .textShadow({
               radius: 12,
-              color: getThemePreset(this.currentThemeKey).panelBorder,
+              color: $r('app.color.border_subtle'),
               offsetX: 0,
               offsetY: 2
             })

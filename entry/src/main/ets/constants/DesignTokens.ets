@@ -1,137 +1,138 @@
-
-import { ThemeManager } from '../themes/ThemeManager';
-import { RexiqueThemeColors } from '../themes/ThemeConfig';
+import { getThemePreset } from '../themes/ThemeManager';
+import { RexiqueThemePreset } from '../themes/ThemeConfig';
 
 /**
  * Rexique 全局 Design Tokens
- * 所有颜色统一从当前主题读取。
+ * 中性色统一来自 base/dark color.json，系统深浅色自动切换；
+ * 品牌色来自当前预设主题。
  */
 export class DesignTokens {
-  private static get colors(): RexiqueThemeColors {
-    return ThemeManager.getCurrentTheme().colors;
+  private static get preset(): RexiqueThemePreset {
+    const key: string | undefined = AppStorage.get<string>('currentThemeKey');
+    return getThemePreset(key === undefined ? 'theme1' : key);
   }
 
   // 品牌与基础颜色
-  static get forest(): string { return this.colors.primary; }
-  static get forestDeep(): string { return this.colors.primaryPressed; }
-  static get lake(): string { return this.colors.secondary; }
-  static get gooseYellow(): string { return this.colors.accent; }
+  static get forest(): string { return this.preset.brand; }
+  static get forestDeep(): ResourceColor { return $r('app.color.text_primary'); }
+  static get lake(): string { return this.preset.brand; }
+  static get gooseYellow(): ResourceColor { return $r('app.color.hero_accent'); }
 
   // 页面基础
-  static get canvas(): string { return this.colors.background; }
-  static get surface(): string { return this.colors.surface; }
-  static get surfaceVariant(): string { return this.colors.surfaceVariant; }
-  static get ink(): string { return this.colors.textPrimary; }
-  static get inkSecondary(): string { return this.colors.textSecondary; }
-  static get muted(): string { return this.colors.textMuted; }
-  static get outline(): string { return this.colors.border; }
-  static get outlineSoft(): string { return this.colors.borderSoft; }
-  static get primaryContainer(): string { return this.colors.primarySoft; }
-  static get onPrimary(): string { return this.colors.textOnPrimary; }
-  static get softGreen(): string { return this.colors.primarySoft; }
+  static get canvas(): ResourceColor { return $r('app.color.bg_page'); }
+  static get surface(): ResourceColor { return $r('app.color.bg_card'); }
+  static get surfaceVariant(): ResourceColor { return $r('app.color.bg_input'); }
+  static get ink(): ResourceColor { return $r('app.color.text_primary'); }
+  static get inkSecondary(): ResourceColor { return $r('app.color.text_secondary'); }
+  static get muted(): ResourceColor { return $r('app.color.text_tertiary'); }
+  static get outline(): ResourceColor { return $r('app.color.border_subtle'); }
+  static get outlineSoft(): ResourceColor { return $r('app.color.divider'); }
+  static get primaryContainer(): string { return this.preset.brandSoft; }
+  static get onPrimary(): ResourceColor { return $r('app.color.text_primary'); }
+  static get softGreen(): string { return this.preset.brandSoft; }
 
   // 状态反馈
-  static get success(): string { return this.colors.success; }
-  static get successBg(): string { return this.colors.successBackground; }
-  static get error(): string { return this.colors.error; }
-  static get errorBg(): string { return this.colors.errorBackground; }
-  static get info(): string { return this.colors.info; }
-  static get infoBg(): string { return this.colors.infoBackground; }
-  static get warning(): string { return this.colors.warning; }
-  static get warningBg(): string { return this.colors.warningBackground; }
+  static get success(): ResourceColor { return $r('app.color.success_text'); }
+  static get successBg(): ResourceColor { return $r('app.color.success_bg'); }
+  static get error(): ResourceColor { return $r('app.color.danger'); }
+  static get errorBg(): ResourceColor { return $r('app.color.danger_bg'); }
+  static get info(): ResourceColor { return $r('app.color.info'); }
+  static get infoBg(): ResourceColor { return $r('app.color.info_bg'); }
+  static get warning(): ResourceColor { return $r('app.color.warning'); }
+  static get warningBg(): ResourceColor { return $r('app.color.warning_bg'); }
 
   // 学习评价
-  static get ratingAgain(): string { return this.colors.ratingAgain; }
-  static get ratingAgainBg(): string { return this.colors.ratingAgainBackground; }
-  static get ratingHard(): string { return this.colors.ratingHard; }
-  static get ratingHardBg(): string { return this.colors.ratingHardBackground; }
-  static get ratingGood(): string { return this.colors.ratingGood; }
-  static get ratingGoodBg(): string { return this.colors.ratingGoodBackground; }
-  static get ratingEasy(): string { return this.colors.ratingEasy; }
-  static get ratingEasyBg(): string { return this.colors.ratingEasyBackground; }
+  static get ratingAgain(): ResourceColor { return $r('app.color.rating_again'); }
+  static get ratingAgainBg(): ResourceColor { return $r('app.color.rating_again_bg'); }
+  static get ratingHard(): ResourceColor { return $r('app.color.rating_hard'); }
+  static get ratingHardBg(): ResourceColor { return $r('app.color.rating_hard_bg'); }
+  static get ratingGood(): ResourceColor { return $r('app.color.rating_good'); }
+  static get ratingGoodBg(): ResourceColor { return $r('app.color.rating_good_bg'); }
+  static get ratingEasy(): ResourceColor { return $r('app.color.rating_easy'); }
+  static get ratingEasyBg(): ResourceColor { return $r('app.color.rating_easy_bg'); }
 
   // Hero 区域
-  static get heroStart(): string { return this.colors.heroStart; }
-  static get heroEnd(): string { return this.colors.heroEnd; }
-  static get shadow(): string { return this.colors.glassShadow; }
-  static get barTrack(): string { return this.colors.progressTrack; }
-  static get onHero(): string { return this.colors.textOnHero; }
-  static get onHeroMuted(): string { return this.colors.textOnHeroMuted; }
+  static get heroStart(): ResourceColor { return $r('app.color.hero_start'); }
+  static get heroEnd(): ResourceColor { return $r('app.color.hero_end'); }
+  static get shadow(): ResourceColor { return $r('app.color.glass_shadow'); }
+  static get barTrack(): ResourceColor { return $r('app.color.glass_track'); }
+  static get onHero(): ResourceColor { return $r('app.color.hero_text'); }
+  static get onHeroMuted(): ResourceColor { return $r('app.color.hero_text_muted'); }
 
-  static get heroGlassPearl(): string { return this.colors.glassFillSoft; }
-  static get heroGlassGoldFoil(): string { return this.colors.heroAccentSoft; }
-  static get heroGlassBeigeGold(): string { return this.colors.heroAccentSoft; }
-  static get heroGlassGoldBrown(): string { return this.colors.heroEnd; }
+  static get heroGlassPearl(): ResourceColor { return $r('app.color.glass_fill_soft'); }
+  static get heroGlassGoldFoil(): ResourceColor { return $r('app.color.hero_accent_soft'); }
+  static get heroGlassBeigeGold(): ResourceColor { return $r('app.color.hero_accent_soft'); }
+  static get heroGlassGoldBrown(): ResourceColor { return $r('app.color.hero_end'); }
 
-  static get heroGoldBrown(): string { return this.colors.heroText; }
-  static get heroGoldBrownMuted(): string { return this.colors.heroTextMuted; }
-  static get heroBeigeGold(): string { return this.colors.heroAccent; }
-  static get heroMistPink(): string { return this.colors.primarySoft; }
-  static get heroPearl(): string { return this.colors.background; }
-  static get heroGoldFoil(): string { return this.colors.heroAccent; }
-  static get heroOnDark(): string { return this.colors.textOnHero; }
-  static get heroOnDarkMuted(): string { return this.colors.textOnHeroMuted; }
-  static get heroTrack(): string { return this.colors.heroTrack; }
-  static get heroChipBg(): string { return this.colors.heroChipBackground; }
+  static get heroGoldBrown(): ResourceColor { return $r('app.color.hero_text'); }
+  static get heroGoldBrownMuted(): ResourceColor { return $r('app.color.hero_text_muted'); }
+  static get heroBeigeGold(): ResourceColor { return $r('app.color.hero_accent'); }
+  static get heroMistPink(): string { return this.preset.brandSoft; }
+  static get heroPearl(): ResourceColor { return $r('app.color.bg_page'); }
+  static get heroGoldFoil(): ResourceColor { return $r('app.color.hero_accent'); }
+  static get heroOnDark(): ResourceColor { return $r('app.color.hero_text'); }
+  static get heroOnDarkMuted(): ResourceColor { return $r('app.color.hero_text_muted'); }
+  static get heroTrack(): ResourceColor { return $r('app.color.hero_track'); }
+  static get heroChipBg(): ResourceColor { return $r('app.color.hero_chip_bg'); }
 
   // 玻璃效果
-  static get glassFill(): string { return this.colors.glassFill; }
-  static get glassFillSoft(): string { return this.colors.glassFillSoft; }
-  static get glassFillStrong(): string { return this.colors.glassFillStrong; }
-  static get glassBorder(): string { return this.colors.glassBorder; }
-  static get glassBorderSoft(): string { return this.colors.glassBorderSoft; }
-  static get glassTrack(): string { return this.colors.glassTrack; }
-  static get glassAccent(): string { return this.colors.cardBackground; }
-  static get glassAccentSoft(): string { return this.colors.primarySoft; }
-  static get glassBlur(): BlurStyle { return this.colors.glassBlur; }
+  static get glassFill(): ResourceColor { return $r('app.color.glass_fill'); }
+  static get glassFillSoft(): ResourceColor { return $r('app.color.glass_fill_soft'); }
+  static get glassFillStrong(): ResourceColor { return $r('app.color.glass_fill_strong'); }
+  static get glassBorder(): ResourceColor { return $r('app.color.glass_border'); }
+  static get glassBorderSoft(): ResourceColor { return $r('app.color.glass_border_soft'); }
+  static get glassTrack(): ResourceColor { return $r('app.color.glass_track'); }
+  static get glassAccent(): ResourceColor { return $r('app.color.glass_fill_soft'); }
+  static get glassAccentSoft(): string { return this.preset.brandSoft; }
+  static get glassBlur(): BlurStyle { return BlurStyle.Thin; }
 
-  static get glassSuccessBg(): string { return this.colors.successBackground; }
-  static get glassErrorBg(): string { return this.colors.errorBackground; }
-  static get glassInfoBg(): string { return this.colors.infoBackground; }
-  static get glassWarningBg(): string { return this.colors.warningBackground; }
-  static get glassRatingAgainBg(): string { return this.colors.ratingAgainBackground; }
-  static get glassRatingHardBg(): string { return this.colors.ratingHardBackground; }
-  static get glassRatingGoodBg(): string { return this.colors.ratingGoodBackground; }
-  static get glassRatingEasyBg(): string { return this.colors.ratingEasyBackground; }
+  static get glassSuccessBg(): ResourceColor { return $r('app.color.success_bg'); }
+  static get glassErrorBg(): ResourceColor { return $r('app.color.danger_bg'); }
+  static get glassInfoBg(): ResourceColor { return $r('app.color.info_bg'); }
+  static get glassWarningBg(): ResourceColor { return $r('app.color.warning_bg'); }
+  static get glassRatingAgainBg(): ResourceColor { return $r('app.color.rating_again_bg'); }
+  static get glassRatingHardBg(): ResourceColor { return $r('app.color.rating_hard_bg'); }
+  static get glassRatingGoodBg(): ResourceColor { return $r('app.color.rating_good_bg'); }
+  static get glassRatingEasyBg(): ResourceColor { return $r('app.color.rating_easy_bg'); }
 
   // 图标颜色
-  static get iconPrimary(): string { return this.colors.iconPrimary; }
-  static get iconSecondary(): string { return this.colors.iconSecondary; }
-  static get iconSelected(): string { return this.colors.iconSelected; }
-  static get iconDisabled(): string { return this.colors.iconDisabled; }
+  static get iconPrimary(): ResourceColor { return $r('app.color.text_primary'); }
+  static get iconSecondary(): ResourceColor { return $r('app.color.text_secondary'); }
+  static get iconSelected(): string { return this.preset.brand; }
+  static get iconDisabled(): ResourceColor { return $r('app.color.text_tertiary'); }
 
   // 边框与容器
-  static get borderFocused(): string { return this.colors.borderFocused; }
-  static get dialogBackground(): string { return this.colors.dialogBackground; }
-  static get inputBackground(): string { return this.colors.inputBackground; }
-  static get overlayBackground(): string { return this.colors.overlayBackground; }
+  static get borderFocused(): string { return this.preset.brand; }
+  static get dialogBackground(): ResourceColor { return $r('app.color.bg_card'); }
+  static get inputBackground(): ResourceColor { return $r('app.color.bg_input'); }
+  static get overlayBackground(): ResourceColor { return $r('app.color.bg_scrim'); }
 
   // 按钮
-  static get buttonPrimary(): string { return this.colors.buttonPrimary; }
-  static get buttonPrimaryPressed(): string { return this.colors.buttonPrimaryPressed; }
-  static get buttonPrimaryDisabled(): string { return this.colors.buttonPrimaryDisabled; }
-  static get buttonSecondary(): string { return this.colors.buttonSecondary; }
-  static get buttonSecondaryPressed(): string { return this.colors.buttonSecondaryPressed; }
-  static get buttonText(): string { return this.colors.buttonText; }
-  static get buttonDisabledText(): string { return this.colors.buttonDisabledText; }
+  static get buttonPrimary(): string { return this.preset.brand; }
+  static get buttonPrimaryPressed(): string { return this.preset.brandPressed; }
+  static get buttonPrimaryDisabled(): ResourceColor { return $r('app.color.border_subtle'); }
+  static get buttonSecondary(): ResourceColor { return $r('app.color.bg_input'); }
+  static get buttonSecondaryPressed(): ResourceColor { return $r('app.color.divider'); }
+  static get buttonText(): string { return this.preset.onBrand; }
+  static get buttonDisabledText(): ResourceColor { return $r('app.color.text_tertiary'); }
 
   // 导航栏
-  static get navigationBackground(): string { return this.colors.navigationBackground; }
-  static get navigationSelectedBackground(): string { return this.colors.navigationSelectedBackground; }
-  static get navigationSelected(): string { return this.colors.navigationSelected; }
-  static get navigationUnselected(): string { return this.colors.navigationUnselected; }
-  static get navigationDisabled(): string { return this.colors.navigationDisabled; }
+  static get navigationBackground(): ResourceColor { return $r('app.color.bg_nav'); }
+  static get navigationSelectedBackground(): string { return this.preset.brandSoft; }
+  static get navigationSelected(): string { return this.preset.brand; }
+  static get navigationUnselected(): ResourceColor { return $r('app.color.text_secondary'); }
+  static get navigationDisabled(): ResourceColor { return $r('app.color.text_tertiary'); }
 
   // 进度条
-  static get progress(): string { return this.colors.progress; }
-  static get progressCompleted(): string { return this.colors.progressCompleted; }
+  static get progress(): string { return this.preset.brand; }
+  static get progressCompleted(): ResourceColor { return $r('app.color.hero_accent'); }
 
   // 交互状态
-  static get stateSelected(): string { return this.colors.stateSelected; }
-  static get stateUnselected(): string { return this.colors.stateUnselected; }
-  static get statePressed(): string { return this.colors.statePressed; }
-  static get stateDisabled(): string { return this.colors.stateDisabled; }
-  static get stateFocused(): string { return this.colors.stateFocused; }
+  static get stateSelected(): string { return this.preset.brandSoft; }
+  static get stateUnselected(): ResourceColor { return $r('app.color.bg_input'); }
+  static get statePressed(): ResourceColor { return $r('app.color.divider'); }
+  static get stateDisabled(): ResourceColor { return $r('app.color.bg_input'); }
+  static get stateFocused(): string { return this.preset.brand; }
 
   // 圆角
   static readonly radiusSm: number = 12;

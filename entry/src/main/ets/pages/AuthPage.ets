@@ -33,7 +33,7 @@ export struct  AuthPage {
     }
   }
 
-  private fieldBorder(field: string): string {
+  private fieldBorder(field: string): ResourceColor {
 
     if (this.focusedField === field) {
       return DesignTokens.borderFocused;

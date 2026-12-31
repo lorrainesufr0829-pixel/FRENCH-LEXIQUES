@@ -91,20 +91,20 @@ export struct HomePage {
             Row({ space: 6 }) {
               SymbolGlyph($r('sys.symbol.sun_max_fill'))
                 .fontSize(15)
-                .fontColor([this.currentTheme().textPrimary])
+                .fontColor([$r('app.color.text_primary')])
               Text('今日学习')
                 .fontSize(12)
-                .fontColor(this.currentTheme().textSecondary)
+                .fontColor($r('app.color.text_secondary'))
                 .letterSpacing(1)
             }
             Row({ space: 4 }) {
               Text(this.progress.learnedToday.toString())
                 .fontSize(38)
                 .fontWeight(FontWeight.Bold)
-                .fontColor(this.currentTheme().textPrimary)
+                .fontColor($r('app.color.text_primary'))
               Text('/ ' + this.progress.dailyGoal.toString() + ' 个新词')
                 .fontSize(13)
-                .fontColor(this.currentTheme().textSecondary)
+                .fontColor($r('app.color.text_secondary'))
                 .margin({ bottom: 8 })
             }
             .alignItems(VerticalAlign.Bottom)
@@ -115,9 +115,9 @@ export struct HomePage {
           UiProgressRing({
             percent: this.dailyPercent(),
             ringSize: 78,
-            ringColor: this.currentTheme().accentLineColor,
-            ringTrack: this.currentTheme().panelBorder,
-            labelColor: this.currentTheme().textPrimary
+            ringColor: this.currentTheme().brand,
+            ringTrack: $r('app.color.glass_border'),
+            labelColor: $r('app.color.text_primary')
           })
         }
         .width('100%')
@@ -126,8 +126,8 @@ export struct HomePage {
         Progress({ value: this.dailyPercent(), total: 100 })
           .width('100%')
           .height(8)
-          .color(this.currentTheme().accentLineColor)
-          .backgroundColor(this.currentTheme().panelBorder)
+          .color(this.currentTheme().brand)
+          .backgroundColor($r('app.color.glass_border'))
           .borderRadius(4)
           .style({ strokeWidth: 8 })
 
@@ -136,10 +136,10 @@ export struct HomePage {
             Column()
               .width(8)
               .height(1)
-              .backgroundColor(this.currentTheme().accentLineColor)
+              .backgroundColor(this.currentTheme().brand)
             Text('连续 ' + this.progress.streak.toString() + ' 天')
               .fontSize(11)
-              .fontColor(this.currentTheme().textPrimary)
+              .fontColor($r('app.color.text_primary'))
           }
           .alignItems(VerticalAlign.Center)
 
@@ -147,10 +147,10 @@ export struct HomePage {
             Column()
               .width(8)
               .height(1)
-              .backgroundColor(this.currentTheme().accentLineColor)
+              .backgroundColor(this.currentTheme().brand)
             Text('今日复习 ' + this.progress.reviewedToday.toString() + ' 词')
               .fontSize(11)
-              .fontColor(this.currentTheme().textPrimary)
+              .fontColor($r('app.color.text_primary'))
           }
           .alignItems(VerticalAlign.Center)
         }
@@ -159,7 +159,7 @@ export struct HomePage {
 
         Text(this.goalMessage())
           .fontSize(12)
-          .fontColor(this.currentTheme().textSecondary)
+          .fontColor($r('app.color.text_secondary'))
           .width('100%')
       }
       .width('100%')
@@ -174,21 +174,21 @@ export struct HomePage {
         Column()
           .width(4)
           .height(12)
-          .backgroundColor(this.currentTheme().accentLineColor)
+          .backgroundColor(this.currentTheme().brand)
           .borderRadius(2)
         Text(title)
           .fontSize(12)
-          .fontColor(this.currentTheme().textSecondary)
+          .fontColor($r('app.color.text_secondary'))
       }
       .alignItems(VerticalAlign.Center)
       Row({ space: 4 }) {
         Text(value)
           .fontSize(26)
           .fontWeight(FontWeight.Bold)
-          .fontColor(this.currentTheme().textPrimary)
+          .fontColor($r('app.color.text_primary'))
         Text('词')
           .fontSize(11)
-          .fontColor(this.currentTheme().textSecondary)
+          .fontColor($r('app.color.text_secondary'))
           .margin({ bottom: 4 })
       }
       .alignItems(VerticalAlign.Bottom)
@@ -204,11 +204,11 @@ export struct HomePage {
         Text('快速开始')
           .fontSize(16)
           .fontWeight(FontWeight.Bold)
-          .fontColor(this.currentTheme().textPrimary)
+          .fontColor($r('app.color.text_primary'))
         Blank()
         Text('每日推荐')
           .fontSize(11)
-          .fontColor(this.currentTheme().textSecondary)
+          .fontColor($r('app.color.text_secondary'))
       }
       .width('100%')
 
@@ -218,9 +218,9 @@ export struct HomePage {
             Column()
               .width(54)
               .height(54)
-              .backgroundColor(this.currentTheme().panelBackground)
+              .backgroundColor($r('app.color.glass_fill'))
               .backgroundBlurStyle(BlurStyle.Thin)
-              .border({ width: 1, color: this.currentTheme().panelBorder })
+              .border({ width: 1, color: $r('app.color.glass_border') })
               .borderRadius(18)
             Image($r('app.media.mascot_default'))
               .width(40)
@@ -231,10 +231,10 @@ export struct HomePage {
             Text('进入今日训练')
               .fontSize(17)
               .fontWeight(FontWeight.Bold)
-              .fontColor(this.currentTheme().textPrimary)
+              .fontColor($r('app.color.text_primary'))
             Text('新词、到期复习与薄弱词汇，一次练完')
               .fontSize(12)
-              .fontColor(this.currentTheme().textSecondary)
+              .fontColor($r('app.color.text_secondary'))
               .lineHeight(18)
           }
           .alignItems(HorizontalAlign.Start)
@@ -246,18 +246,18 @@ export struct HomePage {
           Row({ space: 6 }) {
             SymbolGlyph($r('sys.symbol.play_fill'))
               .fontSize(15)
-              .fontColor([this.currentTheme().textPrimary])
+              .fontColor([$r('app.color.text_primary')])
             Text('开始训练')
               .fontSize(15)
               .fontWeight(FontWeight.Bold)
-              .fontColor(this.currentTheme().textPrimary)
+              .fontColor($r('app.color.text_primary'))
           }
           .justifyContent(FlexAlign.Center)
         }
         .width('100%')
         .height(48)
-        .backgroundColor(this.currentTheme().navBackground)
-        .border({ width: 1, color: this.currentTheme().accentLineColor })
+        .backgroundColor($r('app.color.glass_fill'))
+        .border({ width: 1, color: this.currentTheme().brand })
         .borderRadius(999)
         .stateEffect(true)
         .onClick(() => { this.onStartStudy(); })
@@ -275,16 +275,16 @@ export struct HomePage {
             Text('BONJOUR !')
               .fontSize(11)
               .fontWeight(FontWeight.Bold)
-              .fontColor(this.currentTheme().textSecondary)
+              .fontColor($r('app.color.text_secondary'))
               .letterSpacing(2)
             Text('今天，继续积累你的法语。')
               .fontSize(24)
               .fontWeight(FontWeight.Bold)
-              .fontColor(this.currentTheme().textPrimary)
-              .textShadow({ radius: 12, color: this.currentTheme().panelBorder, offsetX: 0, offsetY: 2 })
+              .fontColor($r('app.color.text_primary'))
+              .textShadow({ radius: 12, color: $r('app.color.glass_border'), offsetX: 0, offsetY: 2 })
             Text(this.todayLabel())
               .fontSize(12)
-              .fontColor(this.currentTheme().textSecondary)
+              .fontColor($r('app.color.text_secondary'))
           }
           .alignItems(HorizontalAlign.Start)
           .layoutWeight(1)
@@ -293,9 +293,9 @@ export struct HomePage {
             Column()
               .width(52)
               .height(52)
-              .backgroundColor(this.currentTheme().panelBackground)
+              .backgroundColor($r('app.color.glass_fill'))
               .backgroundBlurStyle(BlurStyle.Thin)
-              .border({ width: 1, color: this.currentTheme().panelBorder })
+              .border({ width: 1, color: $r('app.color.glass_border') })
               .borderRadius(26)
             Image($r('app.media.mascot_default'))
               .width(40)
@@ -325,23 +325,23 @@ export struct HomePage {
         } else {
           Column() {
             GlassPanel({
-              panelBackground: this.currentTheme().panelBackground,
-              panelBorder: this.currentTheme().panelBorder,
-              panelShadow: this.currentTheme().panelShadow
+              panelBackground: $r('app.color.glass_fill'),
+              panelBorder: $r('app.color.glass_border'),
+              panelShadow: $r('app.color.glass_shadow')
             }) {
               Column({ space: 16 }) {
                 this.HeroCard()
 
                 Divider()
                   .strokeWidth(1)
-                  .color(this.currentTheme().dividerColor)
+                  .color($r('app.color.divider'))
 
                 Row() {
                   this.StatBlock('今日复习', this.progress.reviewedToday.toString())
                   Divider()
                     .vertical(true)
                     .strokeWidth(1)
-                    .color(this.currentTheme().dividerColor)
+                    .color($r('app.color.divider'))
                     .height(36)
                   this.StatBlock('掌握词汇', this.progress.masteredWords.toString())
                 }
@@ -350,7 +350,7 @@ export struct HomePage {
 
                 Divider()
                   .strokeWidth(1)
-                  .color(this.currentTheme().dividerColor)
+                  .color($r('app.color.divider'))
 
                 this.QuickStart()
               }
@@ -363,7 +363,7 @@ export struct HomePage {
 
         Text('Rexique · apprendre chaque jour')
           .fontSize(11)
-          .fontColor(this.currentTheme().textSecondary)
+          .fontColor($r('app.color.text_secondary'))
           .width('100%')
           .padding({ left: 20, right: 20 })
           .textAlign(TextAlign.Center)

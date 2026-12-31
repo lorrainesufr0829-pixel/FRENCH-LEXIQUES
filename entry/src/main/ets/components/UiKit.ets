@@ -1,5 +1,4 @@
 import { DesignTokens } from '../constants/DesignTokens';
-import { ThemeManager } from '../themes/ThemeManager';
 
 export interface UiSegmentOption {
   key: string;
@@ -13,6 +12,7 @@ function bareDefaultBuilder() {}
 export struct UiPageHeader {
   @Prop title: string = '';
   @Prop subtitle: string = '';
+  @StorageProp('currentThemeKey') currentThemeKey: string = 'theme1';
 
   build() {
     Column({ space: 4 }) {
@@ -37,6 +37,7 @@ export struct UiSegmentedControl {
   @Prop options: UiSegmentOption[] = [];
   @Prop selectedKey: string = '';
   onSelect: (key: string) => void = (_key: string) => {};
+  @StorageProp('currentThemeKey') currentThemeKey: string = 'theme1';
 
   build() {
     Row() {
@@ -68,23 +69,21 @@ export struct UiSegmentedControl {
 export struct UiNotice {
   @Prop message: string = '';
   @Prop tone: string = 'success';
+  @StorageProp('currentThemeKey') currentThemeKey: string = 'theme1';
 
-  private toneColor(): string {
-    const colors = ThemeManager.getCurrentTheme().colors;
+  private toneColor(): ResourceColor {
+    if (this.tone === 'error') return $r('app.color.danger');
+    if (this.tone === 'info') return $r('app.color.info');
+    if (this.tone === 'warning') return $r('app.color.warning');
 
-    if (this.tone === 'error') return colors.error;
-    if (this.tone === 'info') return colors.info;
-    if (this.tone === 'warning') return colors.warning;
-
-    return colors.success;
+    return $r('app.color.success_text');
   }
 
-
-  private toneBackground(): string {
-    if (this.tone === 'error') return DesignTokens.glassErrorBg;
-    if (this.tone === 'info') return DesignTokens.glassInfoBg;
-    if (this.tone === 'warning') return DesignTokens.glassWarningBg;
-    return DesignTokens.glassSuccessBg;
+  private toneBackground(): ResourceColor {
+    if (this.tone === 'error') return $r('app.color.danger_bg');
+    if (this.tone === 'info') return $r('app.color.info_bg');
+    if (this.tone === 'warning') return $r('app.color.warning_bg');
+    return $r('app.color.success_bg');
   }
 
   private toneIcon(): Resource {
@@ -126,6 +125,7 @@ export struct UiStatusView {
   @Prop emptyBody: string = '';
   onRetry: () => void = () => {};
   @Consume('themeRevision') themeRevision: number;
+  @StorageProp('currentThemeKey') currentThemeKey: string = 'theme1';
 
   build() {
     Column() {
@@ -203,6 +203,7 @@ export struct UiStatTile {
   @Prop title: string = '';
   @Prop value: string = '';
   @Prop suffix: string = '';
+  @StorageProp('currentThemeKey') currentThemeKey: string = 'theme1';
 
   build() {
     Column({ space: 6 }) {
@@ -246,23 +247,23 @@ export struct UiStatTile {
 export struct UiProgressRing {
   @Prop percent: number = 0;
   @Prop ringSize: number = 74;
-  @Prop ringColor: string = '';
-  @Prop ringTrack: string = '';
-  @Prop labelColor: string = '';
-
+  @Prop ringColor: ResourceColor = '';
+  @Prop ringTrack: ResourceColor = '';
+  @Prop labelColor: ResourceColor = '';
+  @StorageProp('currentThemeKey') currentThemeKey: string = 'theme1';
 
   build() {
     Stack({ alignContent: Alignment.Center }) {
       Progress({ value: this.percent, total: 100, type: ProgressType.Ring })
         .width(this.ringSize)
         .height(this.ringSize)
-        .color(this.ringColor || ThemeManager.getCurrentTheme().colors.progress)
-        .backgroundColor(this.ringTrack || ThemeManager.getCurrentTheme().colors.progressTrack)
+        .color(this.ringColor || DesignTokens.progress)
+        .backgroundColor(this.ringTrack || DesignTokens.barTrack)
         .style({ strokeWidth: 6 })
       Text(Math.round(this.percent).toString() + '%')
         .fontSize(14)
         .fontWeight(FontWeight.Bold)
-        .fontColor(this.labelColor || ThemeManager.getCurrentTheme().colors.textOnHero)
+        .fontColor(this.labelColor || $r('app.color.text_primary'))
     }
     .width(this.ringSize)
     .height(this.ringSize)
@@ -272,6 +273,7 @@ export struct UiProgressRing {
 @Component
 export struct UiSectionLabel {
   @Prop label: string = '';
+  @StorageProp('currentThemeKey') currentThemeKey: string = 'theme1';
 
   build() {
     Text(this.label)

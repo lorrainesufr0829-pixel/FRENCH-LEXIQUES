@@ -45,15 +45,15 @@ export struct AppTabBar {
     Column({ space: 3 }) {
       SymbolGlyph(this.selectedIndex === index ? item.iconOn : item.iconOff)
         .fontSize(21)
-        .fontColor([this.selectedIndex === index ? this.currentTheme().textPrimary : this.currentTheme().textSecondary])
+        .fontColor([this.selectedIndex === index ? $r('app.color.text_primary') : $r('app.color.text_secondary')])
       Text(item.label)
         .fontSize(10)
         .fontWeight(this.selectedIndex === index ? FontWeight.Bold : FontWeight.Regular)
-        .fontColor(this.selectedIndex === index ? this.currentTheme().textPrimary : this.currentTheme().textSecondary)
+        .fontColor(this.selectedIndex === index ? $r('app.color.text_primary') : $r('app.color.text_secondary'))
       Column()
         .width(4)
         .height(4)
-        .backgroundColor(this.selectedIndex === index ? this.currentTheme().navSelected : Color.Transparent)
+        .backgroundColor(this.selectedIndex === index ? this.currentTheme().brand : Color.Transparent)
         .borderRadius(2)
     }
     .layoutWeight(1)
@@ -72,13 +72,13 @@ export struct AppTabBar {
     .width('100%')
     .height(62)
     .padding({ left: 8, right: 8 })
-    .backgroundColor(this.currentTheme().navBackground)
+    .backgroundColor($r('app.color.glass_fill'))
     .backdropBlur(20)
-    .border({ width: 1, color: this.currentTheme().panelBorder })
+    .border({ width: 1, color: $r('app.color.glass_border') })
     .borderRadius(999)
     .shadow({
       radius: 20,
-      color: this.currentTheme().panelShadow,
+      color: $r('app.color.glass_shadow'),
       offsetX: 0,
       offsetY: 6
     })

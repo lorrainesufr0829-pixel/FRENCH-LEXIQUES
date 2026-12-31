@@ -1,8 +1,8 @@
 @Component
 export struct GlassPanel {
-  @Prop panelBackground: string = '';
-  @Prop panelBorder: string = '';
-  @Prop panelShadow: string = '';
+  @Prop panelBackground: ResourceColor = '';
+  @Prop panelBorder: ResourceColor = '';
+  @Prop panelShadow: ResourceColor = '';
 
   @Builder
   private emptyContent() {

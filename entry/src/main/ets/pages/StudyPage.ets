@@ -137,14 +137,14 @@ export struct StudyPage {
     return this.sessionIndex / this.sessionWords.length * 100;
   }
 
-  private ratingLabelColor(rating: string): Resource | string {
+  private ratingLabelColor(rating: string): ResourceColor {
     if (rating === 'again') return DesignTokens.ratingAgain;
     if (rating === 'hard') return DesignTokens.ratingHard;
     if (rating === 'good') return DesignTokens.ratingGood;
     return DesignTokens.ratingEasy;
   }
 
-  private ratingBackground(rating: string): string {
+  private ratingBackground(rating: string): ResourceColor {
     if (rating === 'again') return DesignTokens.ratingAgainBg;
     if (rating === 'hard') return DesignTokens.ratingHardBg;
     if (rating === 'good') return DesignTokens.ratingGoodBg;
@@ -633,7 +633,7 @@ export struct StudyPage {
   }
 
   @Builder
-  private ResultCount(label: string, count: number, color: string) {
+  private ResultCount(label: string, count: number, color: ResourceColor) {
     Column({ space: 4 }) {
       Text(count.toString())
         .fontSize(24)
