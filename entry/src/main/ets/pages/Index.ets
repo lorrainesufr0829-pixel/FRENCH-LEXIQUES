@@ -178,7 +178,7 @@ struct Index {
           Text('Rexique')
             .fontSize(28)
             .fontWeight(FontWeight.Bold)
-            .fontColor($r('app.color.title_gold'))
+            .fontColor($r('app.color.text_title'))
             .letterSpacing(1)
             .textShadow({
               radius: 12,

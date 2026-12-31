@@ -209,8 +209,8 @@ export struct StatisticsPage {
         ForEach(this.days, (day: RexiqueDayActivity) => {
           Column({ space: 5 }) {
             Text(day.count > 0 ? day.count.toString() : '')
-              .fontSize(10)
-              .fontColor(DesignTokens.forest)
+              .fontSize(11)
+              .fontColor(DesignTokens.textBrand)
               .height(14)
             Column()
               .width(18)
@@ -218,7 +218,7 @@ export struct StatisticsPage {
               .backgroundColor(day.count > 0 ? DesignTokens.forest : DesignTokens.glassTrack)
               .borderRadius(6)
             Text(day.label)
-              .fontSize(10)
+              .fontSize(11)
               .fontColor(DesignTokens.inkSecondary)
           }
           .height(116)

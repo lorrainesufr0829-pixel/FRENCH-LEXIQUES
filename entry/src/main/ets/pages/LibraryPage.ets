@@ -146,7 +146,7 @@ export struct LibraryPage {
         Text(this.wordInitial(item.word))
           .fontSize(17)
           .fontWeight(FontWeight.Bold)
-          .fontColor(DesignTokens.forest)
+          .fontColor(DesignTokens.textBrand)
       }
       Column({ space: 4 }) {
         Text(item.word)
@@ -160,8 +160,8 @@ export struct LibraryPage {
           .textOverflow({ overflow: TextOverflow.Ellipsis })
         if (item.topic) {
           Text(item.topic)
-            .fontSize(10)
-            .fontColor(DesignTokens.lake)
+            .fontSize(11)
+            .fontColor(DesignTokens.textBrand)
             .padding({ left: 7, right: 7, top: 2, bottom: 2 })
             .backgroundColor(DesignTokens.glassFillSoft)
             .border({ width: 1, color: DesignTokens.glassBorderSoft })
@@ -172,7 +172,7 @@ export struct LibraryPage {
       .layoutWeight(1)
 
       Text(item.isMastered ? '已掌握' : '学习中')
-        .fontSize(10)
+        .fontSize(11)
         .fontWeight(FontWeight.Medium)
         .fontColor(item.isMastered ? DesignTokens.success : DesignTokens.muted)
         .padding({ left: 8, right: 8, top: 4, bottom: 4 })
@@ -201,7 +201,7 @@ export struct LibraryPage {
         .fontWeight(FontWeight.Medium)
         .fontColor(DesignTokens.ink)
       Text(item.category_type === 'level' ? '等级' : '分类')
-        .fontSize(10)
+        .fontSize(11)
         .fontColor(DesignTokens.muted)
         .padding({ left: 6, right: 6, top: 2, bottom: 2 })
         .backgroundColor(DesignTokens.glassFillSoft)
@@ -253,8 +253,8 @@ export struct LibraryPage {
             .textOverflow({ overflow: TextOverflow.Ellipsis })
           Row({ space: 6 }) {
             Text(item.word_count.toString() + ' 词')
-              .fontSize(10)
-              .fontColor(DesignTokens.lake)
+              .fontSize(11)
+              .fontColor(DesignTokens.textBrand)
               .padding({ left: 7, right: 7, top: 2, bottom: 2 })
               .backgroundColor(DesignTokens.glassFillSoft)
               .border({ width: 1, color: DesignTokens.glassBorderSoft })
@@ -265,7 +265,7 @@ export struct LibraryPage {
                   .fontSize(11)
                   .fontColor([DesignTokens.success])
                 Text('已加入')
-                  .fontSize(10)
+                  .fontSize(11)
                   .fontColor(DesignTokens.success)
               }
               .padding({ left: 7, right: 7, top: 2, bottom: 2 })
@@ -289,7 +289,7 @@ export struct LibraryPage {
             Text('开始词书训练')
               .fontSize(14)
               .fontWeight(FontWeight.Bold)
-              .fontColor(DesignTokens.onPrimary)
+              .fontColor(DesignTokens.textOnGlass)
           }
           .justifyContent(FlexAlign.Center)
         }
@@ -306,7 +306,7 @@ export struct LibraryPage {
           .height(44)
           .fontSize(14)
           .fontWeight(FontWeight.Medium)
-          .fontColor(DesignTokens.forest)
+          .fontColor(DesignTokens.textBrand)
           .backgroundColor(DesignTokens.glassFillSoft)
           .backgroundBlurStyle(DesignTokens.glassBlur)
           .border({ width: 1, color: DesignTokens.glassBorder })

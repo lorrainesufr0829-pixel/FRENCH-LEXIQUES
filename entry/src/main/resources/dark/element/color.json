@@ -11,7 +11,11 @@
     { "name": "text_primary", "value": "#EAF1EC" },
     { "name": "text_secondary", "value": "#B7C4BC" },
     { "name": "text_tertiary", "value": "#93A29A" },
-    { "name": "title_gold", "value": "#E8C96A" },
+    { "name": "text_brand", "value": "#7FBFA6" },
+    { "name": "text_title", "value": "#E8C96A" },
+    { "name": "text_on_glass", "value": "#F2F7F3" },
+    { "name": "text_disabled", "value": "#7A8881" },
+    { "name": "text_inverse", "value": "#FFFFFF" },
 
     { "name": "border_subtle", "value": "#2E3A33" },
     { "name": "divider", "value": "#26312B" },

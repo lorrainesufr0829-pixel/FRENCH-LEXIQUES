@@ -47,7 +47,7 @@ export struct AppTabBar {
         .fontSize(21)
         .fontColor([this.selectedIndex === index ? $r('app.color.text_primary') : $r('app.color.text_secondary')])
       Text(item.label)
-        .fontSize(10)
+        .fontSize(11)
         .fontWeight(this.selectedIndex === index ? FontWeight.Bold : FontWeight.Regular)
         .fontColor(this.selectedIndex === index ? $r('app.color.text_primary') : $r('app.color.text_secondary'))
       Column()

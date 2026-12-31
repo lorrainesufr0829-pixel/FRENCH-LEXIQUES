@@ -130,7 +130,7 @@ export struct SettingsPage {
           .fontWeight(this.currentThemeKey === theme.key ? FontWeight.Bold : FontWeight.Medium)
           .fontColor(DesignTokens.ink)
         Text(theme.key)
-          .fontSize(10)
+          .fontSize(11)
           .fontColor(DesignTokens.inkSecondary)
       }
       .alignItems(HorizontalAlign.Start)

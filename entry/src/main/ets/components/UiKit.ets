@@ -19,7 +19,7 @@ export struct UiPageHeader {
       Text(this.title)
         .fontSize(26)
         .fontWeight(FontWeight.Bold)
-        .fontColor($r('app.color.title_gold'))
+        .fontColor($r('app.color.text_title'))
         .letterSpacing(0.3)
       if (this.subtitle) {
         Text(this.subtitle)
@@ -155,7 +155,7 @@ export struct UiStatusView {
           Button('重新加载')
             .height(40)
             .fontSize(13)
-            .fontColor(DesignTokens.onPrimary)
+            .fontColor(DesignTokens.textOnGlass)
             .backgroundColor(DesignTokens.glassAccent)
             .backgroundBlurStyle(DesignTokens.glassBlur)
             .border({ width: 1, color: DesignTokens.glassBorder })

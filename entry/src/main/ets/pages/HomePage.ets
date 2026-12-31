@@ -280,7 +280,7 @@ export struct HomePage {
             Text('今天，继续积累你的法语。')
               .fontSize(24)
               .fontWeight(FontWeight.Bold)
-              .fontColor($r('app.color.title_gold'))
+              .fontColor($r('app.color.text_title'))
               .textShadow({ radius: 12, color: $r('app.color.glass_border'), offsetX: 0, offsetY: 2 })
             Text(this.todayLabel())
               .fontSize(12)

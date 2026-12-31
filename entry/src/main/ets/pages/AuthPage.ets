@@ -170,7 +170,7 @@ export struct  AuthPage {
       Text('Rexique')
         .fontSize(30)
         .fontWeight(FontWeight.Bold)
-        .fontColor($r('app.color.title_gold'))
+        .fontColor($r('app.color.text_title'))
         .letterSpacing(1)
       Text('法语词汇学习空间')
         .fontSize(13)
@@ -188,7 +188,7 @@ export struct  AuthPage {
       Text('设置新密码')
         .fontSize(21)
         .fontWeight(FontWeight.Bold)
-        .fontColor($r('app.color.title_gold'))
+        .fontColor($r('app.color.text_title'))
         .margin({ top: 8 })
       Text('请为 Rexique 账户设置一个新密码。')
         .fontSize(13)
@@ -254,7 +254,7 @@ export struct  AuthPage {
           Text('更新密码')
             .fontSize(15)
             .fontWeight(FontWeight.Bold)
-            .fontColor(DesignTokens.onPrimary)
+            .fontColor(DesignTokens.textOnGlass)
         }
         .justifyContent(FlexAlign.Center)
       }
@@ -283,7 +283,7 @@ export struct  AuthPage {
         Text('欢迎回来')
           .fontSize(21)
           .fontWeight(FontWeight.Bold)
-          .fontColor($r('app.color.title_gold'))
+          .fontColor($r('app.color.text_title'))
           .margin({ top: 10 })
         Text('每天一点点，把法语变成你的表达。')
           .fontSize(13)
@@ -362,7 +362,7 @@ export struct  AuthPage {
           Text(this.mode === 'login' ? '登录' : '创建账户')
             .fontSize(15)
             .fontWeight(FontWeight.Bold)
-            .fontColor(DesignTokens.onPrimary)
+            .fontColor(DesignTokens.textOnGlass)
         }
         .justifyContent(FlexAlign.Center)
       }
@@ -380,13 +380,13 @@ export struct  AuthPage {
         Row() {
           Text('重新发送验证邮件')
             .fontSize(12)
-            .fontColor(DesignTokens.lake)
+            .fontColor(DesignTokens.textBrand)
             .padding({ top: 8, bottom: 8, right: 8 })
             .onClick(() => { this.resend(); })
           Blank()
           Text('忘记密码')
             .fontSize(12)
-            .fontColor(DesignTokens.lake)
+            .fontColor(DesignTokens.textBrand)
             .padding({ top: 8, bottom: 8, left: 8 })
             .onClick(() => { this.recover(); })
         }

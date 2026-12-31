@@ -25,10 +25,15 @@ export class DesignTokens {
   static get ink(): ResourceColor { return $r('app.color.text_primary'); }
   static get inkSecondary(): ResourceColor { return $r('app.color.text_secondary'); }
   static get muted(): ResourceColor { return $r('app.color.text_tertiary'); }
+  static get textBrand(): ResourceColor { return $r('app.color.text_brand'); }
+  static get textTitle(): ResourceColor { return $r('app.color.text_title'); }
+  static get textOnGlass(): ResourceColor { return $r('app.color.text_on_glass'); }
+  static get textDisabled(): ResourceColor { return $r('app.color.text_disabled'); }
+  static get textInverse(): ResourceColor { return $r('app.color.text_inverse'); }
   static get outline(): ResourceColor { return $r('app.color.border_subtle'); }
   static get outlineSoft(): ResourceColor { return $r('app.color.divider'); }
   static get primaryContainer(): string { return this.preset.brandSoft; }
-  static get onPrimary(): ResourceColor { return $r('app.color.text_primary'); }
+  static get onPrimary(): ResourceColor { return $r('app.color.text_on_glass'); }
   static get softGreen(): string { return this.preset.brandSoft; }
 
   // 状态反馈
