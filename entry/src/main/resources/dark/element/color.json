@@ -17,6 +17,22 @@
     { "name": "text_disabled", "value": "#7A8881" },
     { "name": "text_inverse", "value": "#FFFFFF" },
 
+    { "name": "header_title_1", "value": "#F0B8B3" },
+    { "name": "header_label_1", "value": "#E8A5A0" },
+    { "name": "header_meta_1", "value": "#D6C3C1" },
+    { "name": "header_title_2", "value": "#A9C8EE" },
+    { "name": "header_label_2", "value": "#9DBFE8" },
+    { "name": "header_meta_2", "value": "#BFCBD9" },
+    { "name": "header_title_3", "value": "#9BD4B6" },
+    { "name": "header_label_3", "value": "#8FCCAD" },
+    { "name": "header_meta_3", "value": "#C0D1C8" },
+    { "name": "header_title_4", "value": "#E7BC86" },
+    { "name": "header_label_4", "value": "#E0B078" },
+    { "name": "header_meta_4", "value": "#D4C7B4" },
+    { "name": "header_title_5", "value": "#C4B2EB" },
+    { "name": "header_label_5", "value": "#BCA9E6" },
+    { "name": "header_meta_5", "value": "#CCC3DB" },
+
     { "name": "border_subtle", "value": "#2E3A33" },
     { "name": "divider", "value": "#26312B" },
 

@@ -17,6 +17,22 @@
     { "name": "text_disabled", "value": "#8A968F" },
     { "name": "text_inverse", "value": "#FFFFFF" },
 
+    { "name": "header_title_1", "value": "#8A4E4A" },
+    { "name": "header_label_1", "value": "#8A4E4A" },
+    { "name": "header_meta_1", "value": "#5F4644" },
+    { "name": "header_title_2", "value": "#3E638C" },
+    { "name": "header_label_2", "value": "#3E638C" },
+    { "name": "header_meta_2", "value": "#3F4F63" },
+    { "name": "header_title_3", "value": "#38664E" },
+    { "name": "header_label_3", "value": "#38664E" },
+    { "name": "header_meta_3", "value": "#3E5148" },
+    { "name": "header_title_4", "value": "#7E5526" },
+    { "name": "header_label_4", "value": "#7E5526" },
+    { "name": "header_meta_4", "value": "#5A4630" },
+    { "name": "header_title_5", "value": "#665691" },
+    { "name": "header_label_5", "value": "#665691" },
+    { "name": "header_meta_5", "value": "#4B4360" },
+
     { "name": "border_subtle", "value": "#D9E4DB" },
     { "name": "divider", "value": "#E9EFE8" },
 
