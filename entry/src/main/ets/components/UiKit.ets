@@ -19,7 +19,7 @@ export struct UiPageHeader {
       Text(this.title)
         .fontSize(26)
         .fontWeight(FontWeight.Bold)
-        .fontColor(DesignTokens.forestDeep)
+        .fontColor($r('app.color.title_gold'))
         .letterSpacing(0.3)
       if (this.subtitle) {
         Text(this.subtitle)

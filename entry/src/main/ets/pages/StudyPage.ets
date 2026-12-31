@@ -666,7 +666,7 @@ export struct StudyPage {
         Text('本组训练完成')
           .fontSize(22)
           .fontWeight(FontWeight.Bold)
-          .fontColor(DesignTokens.forestDeep)
+          .fontColor($r('app.color.title_gold'))
         Text('已完成 ' + (this.countAgain + this.countHard + this.countGood + this.countEasy).toString() +
           ' 个单词的复习评价，学习进度已同步。')
           .fontSize(13)

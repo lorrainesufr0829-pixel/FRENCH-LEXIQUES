@@ -11,6 +11,7 @@
     { "name": "text_primary", "value": "#1F2E27" },
     { "name": "text_secondary", "value": "#52625A" },
     { "name": "text_tertiary", "value": "#63726A" },
+    { "name": "title_gold", "value": "#856318" },
 
     { "name": "border_subtle", "value": "#D9E4DB" },
     { "name": "divider", "value": "#E9EFE8" },
