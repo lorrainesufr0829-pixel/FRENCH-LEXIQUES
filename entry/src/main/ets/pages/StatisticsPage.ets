@@ -104,16 +104,16 @@ export struct StatisticsPage {
         Column({ space: 4 }) {
           Text('连续学习')
             .fontSize(12)
-            .fontColor(DesignTokens.onHeroMuted)
+            .fontColor(DesignTokens.inkSecondary)
             .letterSpacing(1)
           Row({ space: 4 }) {
             Text(this.progress.streak.toString())
               .fontSize(40)
               .fontWeight(FontWeight.Bold)
-              .fontColor(DesignTokens.onHero)
+              .fontColor(DesignTokens.ink)
             Text('天')
               .fontSize(14)
-              .fontColor(DesignTokens.onHeroMuted)
+              .fontColor(DesignTokens.inkSecondary)
               .margin({ bottom: 10 })
           }
           .alignItems(VerticalAlign.Bottom)
@@ -139,7 +139,7 @@ export struct StatisticsPage {
 
       Text('坚持是最好的记忆法，每一次复习都在加固记忆。')
         .fontSize(12)
-        .fontColor(DesignTokens.onHeroMuted)
+        .fontColor(DesignTokens.inkSecondary)
         .width('100%')
     }
     .padding(20)
@@ -161,7 +161,7 @@ export struct StatisticsPage {
           .fontColor(DesignTokens.forestDeep)
         Text(this.progress.learnedToday.toString() + ' / ' + this.progress.dailyGoal.toString() + ' 个新词')
           .fontSize(12)
-          .fontColor(DesignTokens.muted)
+          .fontColor(DesignTokens.inkSecondary)
         Progress({ value: this.dailyPercent(), total: 100 })
           .width('100%')
           .height(7)
@@ -201,7 +201,7 @@ export struct StatisticsPage {
         Blank()
         Text('共 ' + this.totalWeekReviews().toString() + ' 次')
           .fontSize(11)
-          .fontColor(DesignTokens.muted)
+          .fontColor(DesignTokens.inkSecondary)
       }
       .width('100%')
 
@@ -219,7 +219,7 @@ export struct StatisticsPage {
               .borderRadius(6)
             Text(day.label)
               .fontSize(10)
-              .fontColor(DesignTokens.muted)
+              .fontColor(DesignTokens.inkSecondary)
           }
           .height(116)
           .justifyContent(FlexAlign.End)
@@ -233,7 +233,7 @@ export struct StatisticsPage {
 
       Text('基于个人词库最近 7 天的复习记录统计')
         .fontSize(11)
-        .fontColor(DesignTokens.muted)
+        .fontColor(DesignTokens.inkSecondary)
         .width('100%')
     }
     .padding(18)

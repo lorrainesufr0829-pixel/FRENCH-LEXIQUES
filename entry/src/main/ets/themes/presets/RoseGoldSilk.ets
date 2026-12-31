@@ -20,8 +20,8 @@ export const RoseGoldSilkTheme: RexiqueThemeConfig = {
     surfaceVariant: '#F0E4E1',
 
     textPrimary: '#493B3A',
-    textSecondary: '#796765',
-    textMuted: '#A18D89',
+    textSecondary: '#6F5854',
+    textMuted: '#88736F',
     textOnPrimary: '#FFFFFF',
     textOnHero: '#FFF9F5',
     textOnHeroMuted: '#EBDCD8',
@@ -33,7 +33,7 @@ export const RoseGoldSilkTheme: RexiqueThemeConfig = {
     accent: '#D8B77F',
 
     iconPrimary: '#735653',
-    iconSecondary: '#A18D89',
+    iconSecondary: '#88736F',
     iconSelected: '#B77C78',
     iconDisabled: '#C9BDBA',
 
@@ -57,7 +57,7 @@ export const RoseGoldSilkTheme: RexiqueThemeConfig = {
     navigationBackground: '#F8F0ED',
     navigationSelectedBackground: '#EBD8D3',
     navigationSelected: '#A86F6A',
-    navigationUnselected: '#A18D89',
+    navigationUnselected: '#88736F',
     navigationDisabled: '#C9BDBA',
 
     progress: '#B77C78',
