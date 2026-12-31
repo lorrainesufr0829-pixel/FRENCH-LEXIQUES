@@ -299,7 +299,7 @@ export struct HomePage {
           .width('100%')
           .padding(16)
 
-Text('Rexique · apprendre chaque jour')
+        Text('Rexique · apprendre chaque jour')
           .fontSize(11)
           .fontColor(DesignTokens.muted)
           .width('100%')
