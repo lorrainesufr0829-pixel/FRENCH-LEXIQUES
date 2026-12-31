@@ -1,13 +1,27 @@
 ﻿import { DesignTokens } from '../constants/DesignTokens';
 import { UiPageHeader, UiSectionLabel } from '../components/UiKit';
-import { ThemeManager } from '../themes/ThemeManager';
+import { getThemePreset, setTheme } from '../themes/ThemeManager';
+import { REXIQUE_THEMES, RexiqueThemePreset } from '../themes/ThemeConfig';
 
 @Component
 export struct SettingsPage {
   email: string = '';
   onSignOut: () => void = () => {};
-  @State currentThemeName: string = ThemeManager.getCurrentTheme().name;
+  @StorageProp('currentThemeKey') currentThemeKey: string = 'theme1';
   @Consume('themeRevision') themeRevision: number;
+  @State pressedThemeKey: string = '';
+
+  private currentThemeName(): string {
+    return getThemePreset(this.currentThemeKey).name;
+  }
+
+  private onThemeTouch(key: string, event: TouchEvent): void {
+    if (event.type === TouchType.Down) {
+      this.pressedThemeKey = key;
+    } else if (event.type === TouchType.Up || event.type === TouchType.Cancel) {
+      this.pressedThemeKey = '';
+    }
+  }
 
   private avatarInitial(): string {
     if (!this.email) return 'R';
@@ -100,6 +114,50 @@ export struct SettingsPage {
     .width('100%')
   }
 
+  @Builder
+  private ThemeOption(theme: RexiqueThemePreset) {
+    Row({ space: 12 }) {
+      Image(theme.backgroundImage)
+        .width(58)
+        .height(40)
+        .objectFit(ImageFit.Cover)
+        .borderRadius(10)
+        .clip(true)
+        .border({ width: 1, color: theme.panelBorder })
+      Column({ space: 2 }) {
+        Text(theme.name)
+          .fontSize(14)
+          .fontWeight(this.currentThemeKey === theme.key ? FontWeight.Bold : FontWeight.Medium)
+          .fontColor(DesignTokens.ink)
+        Text(theme.key)
+          .fontSize(10)
+          .fontColor(DesignTokens.inkSecondary)
+      }
+      .alignItems(HorizontalAlign.Start)
+      .layoutWeight(1)
+      if (this.currentThemeKey === theme.key) {
+        SymbolGlyph($r('sys.symbol.checkmark_circle_fill'))
+          .fontSize(20)
+          .fontColor([theme.navSelected])
+      }
+    }
+    .width('100%')
+    .padding({ left: 10, right: 12, top: 8, bottom: 8 })
+    .borderRadius(14)
+    .backgroundColor(this.currentThemeKey === theme.key ? DesignTokens.glassFillSoft : Color.Transparent)
+    .border({
+      width: this.currentThemeKey === theme.key ? 2 : 1,
+      color: this.currentThemeKey === theme.key ? theme.panelBorder : DesignTokens.glassBorderSoft
+    })
+    .opacity(this.pressedThemeKey === theme.key ? 0.72 : 1)
+    .scale({
+      x: this.pressedThemeKey === theme.key ? 0.98 : 1,
+      y: this.pressedThemeKey === theme.key ? 0.98 : 1
+    })
+    .onTouch((event: TouchEvent) => { this.onThemeTouch(theme.key, event); })
+    .onClick(() => { setTheme(theme.key); })
+  }
+
   build() {
     Scroll() {
       Column({ space: 16 }) {
@@ -110,6 +168,20 @@ export struct SettingsPage {
 
         this.ProfileCard()
 
+        UiSectionLabel({ label: '主题' })
+        Column({ space: 8 }) {
+          ForEach(REXIQUE_THEMES, (theme: RexiqueThemePreset) => {
+            this.ThemeOption(theme);
+          }, (theme: RexiqueThemePreset) => theme.key)
+        }
+        .padding(10)
+        .width('100%')
+        .backgroundColor(DesignTokens.glassFill)
+        .backgroundBlurStyle(DesignTokens.glassBlur)
+        .border({ width: 1, color: DesignTokens.glassBorder })
+        .borderRadius(DesignTokens.radiusLg)
+        .shadow({ radius: 10, color: DesignTokens.shadow, offsetX: 0, offsetY: 3 })
+
         UiSectionLabel({ label: '偏好' })
         Column() {
           this.SettingRow($r('sys.symbol.globe_and_keyboard'), '界面语言', '简体中文 · 默认')
@@ -117,7 +189,7 @@ export struct SettingsPage {
           this.SettingRow(
             $r('sys.symbol.sun_max_fill'),
             '外观主题',
-            this.currentThemeName
+            this.currentThemeName()
           )
         }
         .padding({ left: 14, right: 14, top: 4, bottom: 4 })

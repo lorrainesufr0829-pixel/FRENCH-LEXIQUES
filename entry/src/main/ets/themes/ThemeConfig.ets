@@ -117,3 +117,94 @@ export interface RexiqueThemeConfig {
   backgroundImage: Resource;
   colors: RexiqueThemeColors;
 }
+
+export interface RexiqueThemePreset {
+  key: string;
+  backgroundImage: Resource;
+  panelBackground: string;
+  panelBorder: string;
+  panelShadow: string;
+  dividerColor: string;
+  accentLineColor: string;
+  textPrimary: string;
+  textSecondary: string;
+  navBackground: string;
+  navSelected: string;
+  name: string;
+}
+
+export const REXIQUE_THEMES: RexiqueThemePreset[] = [
+  {
+    key: 'theme1',
+    backgroundImage: $r('app.media.app_no1_pinkgoldhills'),
+    panelBackground: '#1AFFFFFF',
+    panelBorder: '#8CFFFFFF',
+    panelShadow: '#0F785A46',
+    dividerColor: '#73C6A36E',
+    accentLineColor: '#C6A36E',
+    textPrimary: '#5B4033',
+    textSecondary: '#6B5142',
+    navBackground: '#24FFFFFF',
+    navSelected: '#C6A36E',
+    name: '玫瑰金丝绸'
+  },
+  {
+    key: 'theme2',
+    backgroundImage: $r('app.media.app_no2_bluegoldhills'),
+    panelBackground: '#3314243A',
+    panelBorder: '#66FFFFFF',
+    panelShadow: '#26081220',
+    dividerColor: '#73C6A36E',
+    accentLineColor: '#D8C39A',
+    textPrimary: '#F7F2E8',
+    textSecondary: '#D5DDEA',
+    navBackground: '#3314243A',
+    navSelected: '#D8B77F',
+    name: '蓝金夜幕'
+  },
+  {
+    key: 'theme3',
+    // TODO(theme3): 背景图暂用 theme1 占位，后续背景图入库后仅替换下方 $r 引用即可生效。
+    backgroundImage: $r('app.media.app_no1_pinkgoldhills'),
+    panelBackground: '#1AFFFFFF',
+    panelBorder: '#8CFFFFFF',
+    panelShadow: '#0F2F4A3A',
+    dividerColor: '#733E7A5E',
+    accentLineColor: '#6FA07A',
+    textPrimary: '#243D31',
+    textSecondary: '#4A6357',
+    navBackground: '#24FFFFFF',
+    navSelected: '#6FA07A',
+    name: '森林晨光'
+  },
+  {
+    key: 'theme4',
+    // TODO(theme4): 背景图暂用 theme1 占位，后续背景图入库后仅替换下方 $r 引用即可生效。
+    backgroundImage: $r('app.media.app_no1_pinkgoldhills'),
+    panelBackground: '#1AFFFFFF',
+    panelBorder: '#8CFFFFFF',
+    panelShadow: '#0F6B4A1E',
+    dividerColor: '#73B07A45',
+    accentLineColor: '#C98B4A',
+    textPrimary: '#4A3220',
+    textSecondary: '#6B4F38',
+    navBackground: '#24FFFFFF',
+    navSelected: '#C98B4A',
+    name: '琥珀暮光'
+  },
+  {
+    key: 'theme5',
+    // TODO(theme5): 背景图暂用 theme1 占位，后续背景图入库后仅替换下方 $r 引用即可生效。
+    backgroundImage: $r('app.media.app_no1_pinkgoldhills'),
+    panelBackground: '#1AFFFFFF',
+    panelBorder: '#8CFFFFFF',
+    panelShadow: '#0F4A3A5E',
+    dividerColor: '#738F7AA8',
+    accentLineColor: '#9B87C4',
+    textPrimary: '#3A2F4E',
+    textSecondary: '#5D5076',
+    navBackground: '#24FFFFFF',
+    navSelected: '#9B87C4',
+    name: '紫罗兰月光'
+  }
+];

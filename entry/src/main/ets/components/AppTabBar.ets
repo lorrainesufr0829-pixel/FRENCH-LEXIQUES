@@ -1,6 +1,6 @@
-import { DesignTokens } from '../constants/DesignTokens';
-import { ThemeManager } from '../themes/ThemeManager';
-
+import { window } from '@kit.ArkUI';
+import { RexiqueThemePreset } from '../themes/ThemeConfig';
+import { getThemePreset } from '../themes/ThemeManager';
 
 interface RexiqueTabItem {
   label: string;
@@ -13,7 +13,9 @@ interface RexiqueTabItem {
 export struct AppTabBar {
   @Prop selectedIndex: number = 0;
   onSelect: (index: number) => void = (_index: number) => {};
+  @StorageProp('currentThemeKey') currentThemeKey: string = 'theme1';
   @Consume('themeRevision') themeRevision: number;
+  @State gestureBarHeight: number = 0;
 
   private tabItems: RexiqueTabItem[] = [
     { label: '首页', iconOn: $r('sys.symbol.house_fill'), iconOff: $r('sys.symbol.house') },
@@ -23,29 +25,36 @@ export struct AppTabBar {
     { label: '设置', iconOn: $r('sys.symbol.gearshape_fill'), iconOff: $r('sys.symbol.gearshape') }
   ];
 
+  private currentTheme(): RexiqueThemePreset {
+    return getThemePreset(this.currentThemeKey);
+  }
+
+  async aboutToAppear(): Promise<void> {
+    try {
+      const mainWindow: window.Window = await window.getLastWindow(getContext(this));
+      const gestureAvoid: window.AvoidArea =
+        mainWindow.getWindowAvoidArea(window.AvoidAreaType.TYPE_NAVIGATION_INDICATOR);
+      this.gestureBarHeight = px2vp(gestureAvoid.bottomRect.height);
+    } catch (error) {
+      console.error('Rexique tab bar safe area read failed: ' + String(error));
+    }
+  }
+
   @Builder
   private TabItem(index: number, item: RexiqueTabItem) {
-    Column({ space: 4 }) {
-      Stack({ alignContent: Alignment.Center }) {
-        if (this.selectedIndex === index) {
-          Column()
-            .width(42)
-            .height(28)
-            .backgroundColor(DesignTokens.glassFillStrong)
-            .backgroundBlurStyle(DesignTokens.glassBlur)
-            .border({ width: 1, color: DesignTokens.glassBorder })
-            .borderRadius(DesignTokens.radiusPill)
-        }
-        SymbolGlyph(this.selectedIndex === index ? item.iconOn : item.iconOff)
-          .fontSize(21)
-          .fontColor([this.selectedIndex === index ? DesignTokens.forest : DesignTokens.muted])
-      }
-      .width(42)
-      .height(28)
+    Column({ space: 3 }) {
+      SymbolGlyph(this.selectedIndex === index ? item.iconOn : item.iconOff)
+        .fontSize(21)
+        .fontColor([this.selectedIndex === index ? this.currentTheme().textPrimary : this.currentTheme().textSecondary])
       Text(item.label)
         .fontSize(10)
         .fontWeight(this.selectedIndex === index ? FontWeight.Bold : FontWeight.Regular)
-        .fontColor(this.selectedIndex === index ? DesignTokens.forest : DesignTokens.muted)
+        .fontColor(this.selectedIndex === index ? this.currentTheme().textPrimary : this.currentTheme().textSecondary)
+      Column()
+        .width(4)
+        .height(4)
+        .backgroundColor(this.selectedIndex === index ? this.currentTheme().navSelected : Color.Transparent)
+        .borderRadius(2)
     }
     .layoutWeight(1)
     .height(56)
@@ -62,15 +71,17 @@ export struct AppTabBar {
     }
     .width('100%')
     .height(62)
-    .padding({ left: 8, right: 8, bottom: 4 })
-    .backgroundColor(DesignTokens.glassFill)
-    .backgroundBlurStyle(DesignTokens.glassBlur)
-    .border({ width: { top: 1 }, color: DesignTokens.glassBorder })
+    .padding({ left: 8, right: 8 })
+    .backgroundColor(this.currentTheme().navBackground)
+    .backdropBlur(20)
+    .border({ width: 1, color: this.currentTheme().panelBorder })
+    .borderRadius(999)
     .shadow({
-      radius: 18,
-      color: DesignTokens.shadow,
+      radius: 20,
+      color: this.currentTheme().panelShadow,
       offsetX: 0,
-      offsetY: -4
+      offsetY: 6
     })
+    .margin({ bottom: 16 + this.gestureBarHeight })
   }
 }

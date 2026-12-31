@@ -26,10 +26,10 @@ export class PreferencesService {
 
     const value = await PreferencesService.store.get(
       PreferencesService.THEME_KEY,
-      'system'
+      'theme1'
     );
 
-    return typeof value === 'string' ? value : 'system';
+    return typeof value === 'string' ? value : 'theme1';
   }
 
   static async setThemeMode(mode: string): Promise<void> {

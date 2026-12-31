@@ -9,8 +9,7 @@ import { AuthPage } from './AuthPage';
 import { common } from '@kit.AbilityKit';
 import { AuthService, AuthUser } from '../services/AuthService';
 import EntryAbility from '../entryability/EntryAbility'
-import { RexiqueThemeConfig } from '../themes/ThemeConfig';
-import { ThemeManager } from '../themes/ThemeManager';
+import { ThemeManager, getThemePreset } from '../themes/ThemeManager';
 
 
 @Entry
@@ -25,8 +24,16 @@ struct Index {
   @State selectedCollectionId: string = '';
   @State selectedCollectionTitle: string = '';
   @State autoStartStudy: boolean = false;
-  @State currentTheme: RexiqueThemeConfig = ThemeManager.getCurrentTheme();
+  @StorageProp('currentThemeKey') @Watch('onThemeKeyChanged') currentThemeKey: string = 'theme1';
   @Provide('themeRevision') themeRevision: number = 0;
+
+  private onThemeKeyChanged(): void {
+    this.themeRevision += 1;
+  }
+
+  private currentBackgroundImage(): Resource {
+    return getThemePreset(this.currentThemeKey).backgroundImage;
+  }
 
   async aboutToAppear(): Promise<void> {
     AuthService.setSessionExpiredHandler(() => { this.handleSessionExpired(); });
@@ -36,7 +43,6 @@ struct Index {
       await ThemeManager.initialize(
         getContext(this) as common.UIAbilityContext
       );
-      this.currentTheme = ThemeManager.getCurrentTheme();
       this.themeRevision += 1;
 
       await AuthService.initialize(getContext(this) as common.UIAbilityContext);
@@ -140,12 +146,10 @@ struct Index {
 
   build() {
     Stack({ alignContent: Alignment.TopStart }) {
-      Column()
+      Image(this.currentBackgroundImage())
         .width('100%')
         .height('100%')
-        .backgroundImage(this.currentTheme.backgroundImage)
-        .backgroundImageSize(ImageSize.Cover)
-        .backgroundImagePosition(Alignment.Top)
+        .objectFit(ImageFit.Cover)
         .hitTestBehavior(HitTestMode.None)
         .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
 
@@ -169,7 +173,12 @@ struct Index {
             .fontWeight(FontWeight.Bold)
             .fontColor(DesignTokens.forestDeep)
             .letterSpacing(1)
-            .textShadow({ radius: 12, color: '#D9FFFFFF', offsetX: 0, offsetY: 2 })
+            .textShadow({
+              radius: 12,
+              color: getThemePreset(this.currentThemeKey).panelBorder,
+              offsetX: 0,
+              offsetY: 2
+            })
           Text('apprendre chaque jour')
             .fontSize(13)
             .fontColor(DesignTokens.muted)
@@ -190,7 +199,7 @@ struct Index {
           onAuthenticated: () => { this.onAuthenticated(); }
         })
       } else {
-        Column() {
+        Stack({ alignContent: Alignment.Bottom }) {
           Column() {
             if (this.selectedTab === 0) {
               HomePage({ onStartStudy: () => { this.startPersonalStudy(); } })
@@ -209,13 +218,17 @@ struct Index {
               SettingsPage({ email: this.userEmail, onSignOut: () => { this.logout(); } })
             }
           }
-          .layoutWeight(1)
           .width('100%')
+          .height('100%')
 
-          AppTabBar({
-            selectedIndex: this.selectedTab,
-            onSelect: (index: number) => { this.selectTab(index); }
-          })
+          Row() {
+            AppTabBar({
+              selectedIndex: this.selectedTab,
+              onSelect: (index: number) => { this.selectTab(index); }
+            })
+          }
+          .width('100%')
+          .padding({ left: 16, right: 16 })
         }
         .width('100%')
         .height('100%')
@@ -223,6 +236,6 @@ struct Index {
     }
     .width('100%')
     .height('100%')
-    .backgroundColor(this.currentTheme.colors.background)
+    .backgroundColor(Color.Transparent)
   }
 }

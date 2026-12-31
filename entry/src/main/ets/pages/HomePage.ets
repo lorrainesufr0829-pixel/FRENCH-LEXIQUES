@@ -1,8 +1,10 @@
 import { window } from '@kit.ArkUI';
-import { DesignTokens } from '../constants/DesignTokens';
 import { SupabaseDataService } from '../services/SupabaseDataService';
 import { StudyProgress } from '../models/Vocabulary';
-import { UiProgressRing, UiStatTile, UiStatusView } from '../components/UiKit';
+import { UiProgressRing, UiStatusView } from '../components/UiKit';
+import { GlassPanel } from '../view/GlassPanel';
+import { RexiqueThemePreset } from '../themes/ThemeConfig';
+import { getThemePreset } from '../themes/ThemeManager';
 
 @Component
 export struct HomePage {
@@ -13,14 +15,18 @@ export struct HomePage {
   @State errorMessage: string = '';
   @State statusBarHeight: number = 0;
   @State gestureBarHeight: number = 0;
-  private tabBarHeight: number = 62;
   onStartStudy: () => void = () => {};
+  @StorageProp('currentThemeKey') currentThemeKey: string = 'theme1';
   @Consume('themeRevision') themeRevision: number;
 
 
   async aboutToAppear(): Promise<void> {
     await this.updateSafeAreaInsets();
     await this.loadProgress();
+  }
+
+  private currentTheme(): RexiqueThemePreset {
+    return getThemePreset(this.currentThemeKey);
   }
 
   private async updateSafeAreaInsets(): Promise<void> {
@@ -41,7 +47,7 @@ export struct HomePage {
   }
 
   private scrollBottomPadding(): number {
-    return 28 + this.tabBarHeight + this.gestureBarHeight;
+    return 96;
   }
 
   private async loadProgress(): Promise<void> {
@@ -85,20 +91,20 @@ export struct HomePage {
             Row({ space: 6 }) {
               SymbolGlyph($r('sys.symbol.sun_max_fill'))
                 .fontSize(15)
-                .fontColor([DesignTokens.ink])
+                .fontColor([this.currentTheme().textPrimary])
               Text('今日学习')
                 .fontSize(12)
-                .fontColor(DesignTokens.inkSecondary)
+                .fontColor(this.currentTheme().textSecondary)
                 .letterSpacing(1)
             }
             Row({ space: 4 }) {
               Text(this.progress.learnedToday.toString())
                 .fontSize(38)
                 .fontWeight(FontWeight.Bold)
-                .fontColor(DesignTokens.ink)
+                .fontColor(this.currentTheme().textPrimary)
               Text('/ ' + this.progress.dailyGoal.toString() + ' 个新词')
                 .fontSize(13)
-                .fontColor(DesignTokens.inkSecondary)
+                .fontColor(this.currentTheme().textSecondary)
                 .margin({ bottom: 8 })
             }
             .alignItems(VerticalAlign.Bottom)
@@ -109,9 +115,9 @@ export struct HomePage {
           UiProgressRing({
             percent: this.dailyPercent(),
             ringSize: 78,
-            ringColor: DesignTokens.heroBeigeGold,
-            ringTrack: DesignTokens.heroTrack,
-            labelColor: DesignTokens.ink
+            ringColor: this.currentTheme().accentLineColor,
+            ringTrack: this.currentTheme().panelBorder,
+            labelColor: this.currentTheme().textPrimary
           })
         }
         .width('100%')
@@ -120,49 +126,145 @@ export struct HomePage {
         Progress({ value: this.dailyPercent(), total: 100 })
           .width('100%')
           .height(8)
-          .color(DesignTokens.heroGoldFoil)
-          .backgroundColor(DesignTokens.heroTrack)
+          .color(this.currentTheme().accentLineColor)
+          .backgroundColor(this.currentTheme().panelBorder)
           .borderRadius(4)
           .style({ strokeWidth: 8 })
 
-        Row({ space: 8 }) {
-          Row({ space: 4 }) {
-            SymbolGlyph($r('sys.symbol.flame_fill'))
-              .fontSize(13)
-              .fontColor([DesignTokens.heroGoldFoil])
+        Row({ space: 16 }) {
+          Row({ space: 6 }) {
+            Column()
+              .width(8)
+              .height(1)
+              .backgroundColor(this.currentTheme().accentLineColor)
             Text('连续 ' + this.progress.streak.toString() + ' 天')
               .fontSize(11)
-              .fontColor(DesignTokens.ink)
+              .fontColor(this.currentTheme().textPrimary)
           }
-          .padding({ left: 10, right: 10, top: 6, bottom: 6 })
-          .backgroundColor(DesignTokens.heroChipBg)
-          .borderRadius(DesignTokens.radiusPill)
+          .alignItems(VerticalAlign.Center)
 
-          Row({ space: 4 }) {
-            SymbolGlyph($r('sys.symbol.repeat'))
-              .fontSize(13)
-              .fontColor([DesignTokens.inkSecondary])
+          Row({ space: 6 }) {
+            Column()
+              .width(8)
+              .height(1)
+              .backgroundColor(this.currentTheme().accentLineColor)
             Text('今日复习 ' + this.progress.reviewedToday.toString() + ' 词')
               .fontSize(11)
-              .fontColor(DesignTokens.ink)
+              .fontColor(this.currentTheme().textPrimary)
           }
-          .padding({ left: 10, right: 10, top: 6, bottom: 6 })
-          .backgroundColor(DesignTokens.heroChipBg)
-          .borderRadius(DesignTokens.radiusPill)
+          .alignItems(VerticalAlign.Center)
         }
         .width('100%')
+        .alignItems(VerticalAlign.Center)
 
         Text(this.goalMessage())
           .fontSize(12)
-          .fontColor(DesignTokens.ink)
+          .fontColor(this.currentTheme().textSecondary)
           .width('100%')
       }
-      .padding(20)
       .width('100%')
     }
     .width('100%')
-    .borderRadius(DesignTokens.radiusLg)
-    .clip(true)
+  }
+
+  @Builder
+  private StatBlock(title: string, value: string) {
+    Column({ space: 6 }) {
+      Row({ space: 6 }) {
+        Column()
+          .width(4)
+          .height(12)
+          .backgroundColor(this.currentTheme().accentLineColor)
+          .borderRadius(2)
+        Text(title)
+          .fontSize(12)
+          .fontColor(this.currentTheme().textSecondary)
+      }
+      .alignItems(VerticalAlign.Center)
+      Row({ space: 4 }) {
+        Text(value)
+          .fontSize(26)
+          .fontWeight(FontWeight.Bold)
+          .fontColor(this.currentTheme().textPrimary)
+        Text('词')
+          .fontSize(11)
+          .fontColor(this.currentTheme().textSecondary)
+          .margin({ bottom: 4 })
+      }
+      .alignItems(VerticalAlign.Bottom)
+    }
+    .alignItems(HorizontalAlign.Start)
+    .layoutWeight(1)
+  }
+
+  @Builder
+  private QuickStart() {
+    Column({ space: 12 }) {
+      Row() {
+        Text('快速开始')
+          .fontSize(16)
+          .fontWeight(FontWeight.Bold)
+          .fontColor(this.currentTheme().textPrimary)
+        Blank()
+        Text('每日推荐')
+          .fontSize(11)
+          .fontColor(this.currentTheme().textSecondary)
+      }
+      .width('100%')
+
+      Column({ space: 14 }) {
+        Row({ space: 12 }) {
+          Stack({ alignContent: Alignment.Center }) {
+            Column()
+              .width(54)
+              .height(54)
+              .backgroundColor(this.currentTheme().panelBackground)
+              .backgroundBlurStyle(BlurStyle.Thin)
+              .border({ width: 1, color: this.currentTheme().panelBorder })
+              .borderRadius(18)
+            Image($r('app.media.mascot_default'))
+              .width(40)
+              .height(40)
+              .objectFit(ImageFit.Contain)
+          }
+          Column({ space: 4 }) {
+            Text('进入今日训练')
+              .fontSize(17)
+              .fontWeight(FontWeight.Bold)
+              .fontColor(this.currentTheme().textPrimary)
+            Text('新词、到期复习与薄弱词汇，一次练完')
+              .fontSize(12)
+              .fontColor(this.currentTheme().textSecondary)
+              .lineHeight(18)
+          }
+          .alignItems(HorizontalAlign.Start)
+          .layoutWeight(1)
+        }
+        .width('100%')
+
+        Button() {
+          Row({ space: 6 }) {
+            SymbolGlyph($r('sys.symbol.play_fill'))
+              .fontSize(15)
+              .fontColor([this.currentTheme().textPrimary])
+            Text('开始训练')
+              .fontSize(15)
+              .fontWeight(FontWeight.Bold)
+              .fontColor(this.currentTheme().textPrimary)
+          }
+          .justifyContent(FlexAlign.Center)
+        }
+        .width('100%')
+        .height(48)
+        .backgroundColor(this.currentTheme().navBackground)
+        .border({ width: 1, color: this.currentTheme().accentLineColor })
+        .borderRadius(999)
+        .stateEffect(true)
+        .onClick(() => { this.onStartStudy(); })
+      }
+      .width('100%')
+    }
+    .width('100%')
   }
 
   build() {
@@ -173,27 +275,27 @@ export struct HomePage {
             Text('BONJOUR !')
               .fontSize(11)
               .fontWeight(FontWeight.Bold)
-              .fontColor(DesignTokens.lake)
+              .fontColor(this.currentTheme().textSecondary)
               .letterSpacing(2)
             Text('今天，继续积累你的法语。')
               .fontSize(24)
               .fontWeight(FontWeight.Bold)
-              .fontColor(DesignTokens.forestDeep)
-              .textShadow({ radius: 12, color: '#D9FFFFFF', offsetX: 0, offsetY: 2 })
+              .fontColor(this.currentTheme().textPrimary)
+              .textShadow({ radius: 12, color: this.currentTheme().panelBorder, offsetX: 0, offsetY: 2 })
             Text(this.todayLabel())
               .fontSize(12)
-              .fontColor(DesignTokens.muted)
+              .fontColor(this.currentTheme().textSecondary)
           }
           .alignItems(HorizontalAlign.Start)
           .layoutWeight(1)
 
-            Stack({ alignContent: Alignment.Center }) {
+          Stack({ alignContent: Alignment.Center }) {
             Column()
               .width(52)
               .height(52)
-              .backgroundColor(DesignTokens.glassFillSoft)
-              .backgroundBlurStyle(DesignTokens.glassBlur)
-              .border({ width: 1, color: DesignTokens.glassBorder })
+              .backgroundColor(this.currentTheme().panelBackground)
+              .backgroundBlurStyle(BlurStyle.Thin)
+              .border({ width: 1, color: this.currentTheme().panelBorder })
               .borderRadius(26)
             Image($r('app.media.mascot_default'))
               .width(40)
@@ -202,112 +304,71 @@ export struct HomePage {
           }
         }
         .width('100%')
+        .padding({ left: 20, right: 20 })
         .alignItems(VerticalAlign.Top)
 
         if (this.loading) {
-          UiStatusView({ loading: true, loadingText: '正在同步今日学习进度…' })
-        } else if (this.errorMessage) {
-          UiStatusView({
-            errorMessage: this.errorMessage,
-            onRetry: () => { this.loadProgress(); }
-          })
-        } else {
-          Column({ space: 16 }) {
-            this.HeroCard()
-
-            Row({ space: 10 }) {
-              UiStatTile({
-                title: '今日复习',
-                value: this.progress.reviewedToday.toString(),
-                suffix: '词'
-              })
-              UiStatTile({
-                title: '掌握词汇',
-                value: this.progress.masteredWords.toString(),
-                suffix: '词'
-              })
-            }
-            .width('100%')
-
-            Column({ space: 12 }) {
-              Row() {
-                Text('快速开始')
-                  .fontSize(16)
-                  .fontWeight(FontWeight.Bold)
-                  .fontColor(DesignTokens.ink)
-                Blank()
-                Text('每日推荐')
-                  .fontSize(11)
-                  .fontColor(DesignTokens.lake)
-              }
-              .width('100%')
-
-              Column({ space: 14 }) {
-                Row({ space: 12 }) {
-                  Stack({ alignContent: Alignment.Center }) {
-                    Column()
-                      .width(54)
-                      .height(54)
-                      .backgroundColor(DesignTokens.glassFillSoft)
-                      .backgroundBlurStyle(DesignTokens.glassBlur)
-                      .border({ width: 1, color: DesignTokens.glassBorder })
-                      .borderRadius(18)
-                    Image($r('app.media.mascot_default'))
-                      .width(40)
-                      .height(40)
-                      .objectFit(ImageFit.Contain)
-                  }
-                  Column({ space: 4 }) {
-                    Text('进入今日训练')
-                      .fontSize(17)
-                      .fontWeight(FontWeight.Bold)
-                      .fontColor(DesignTokens.ink)
-                    Text('新词、到期复习与薄弱词汇，一次练完')
-                      .fontSize(12)
-                      .fontColor(DesignTokens.inkSecondary)
-                      .lineHeight(18)
-                  }
-                  .alignItems(HorizontalAlign.Start)
-                  .layoutWeight(1)
-                }
-                .width('100%')
-
-                Button() {
-                  Row({ space: 6 }) {
-                    SymbolGlyph($r('sys.symbol.play_fill'))
-                      .fontSize(15)
-                      .fontColor([DesignTokens.onPrimary])
-                    Text('开始训练')
-                      .fontSize(15)
-                      .fontWeight(FontWeight.Bold)
-                      .fontColor(DesignTokens.onPrimary)
-                  }
-                  .justifyContent(FlexAlign.Center)
-                }
-                .width('100%')
-                .height(48)
-                .backgroundColor(DesignTokens.glassAccent)
-                .borderRadius(DesignTokens.radiusPill)
-                .stateEffect(true)
-                .onClick(() => { this.onStartStudy(); })
-              }
-              .padding(16)
-              .width('100%')
-            }
-            .width('100%')
+          Column() {
+            UiStatusView({ loading: true, loadingText: '正在同步今日学习进度…' })
           }
           .width('100%')
-          .padding(16)
+          .padding({ left: 20, right: 20 })
+        } else if (this.errorMessage) {
+          Column() {
+            UiStatusView({
+              errorMessage: this.errorMessage,
+              onRetry: () => { this.loadProgress(); }
+            })
+          }
+          .width('100%')
+          .padding({ left: 20, right: 20 })
+        } else {
+          Column() {
+            GlassPanel({
+              panelBackground: this.currentTheme().panelBackground,
+              panelBorder: this.currentTheme().panelBorder,
+              panelShadow: this.currentTheme().panelShadow
+            }) {
+              Column({ space: 16 }) {
+                this.HeroCard()
+
+                Divider()
+                  .strokeWidth(1)
+                  .color(this.currentTheme().dividerColor)
+
+                Row() {
+                  this.StatBlock('今日复习', this.progress.reviewedToday.toString())
+                  Divider()
+                    .vertical(true)
+                    .strokeWidth(1)
+                    .color(this.currentTheme().dividerColor)
+                    .height(36)
+                  this.StatBlock('掌握词汇', this.progress.masteredWords.toString())
+                }
+                .width('100%')
+                .alignItems(VerticalAlign.Center)
+
+                Divider()
+                  .strokeWidth(1)
+                  .color(this.currentTheme().dividerColor)
+
+                this.QuickStart()
+              }
+              .width('100%')
+            }
+          }
+          .width('100%')
+          .padding({ left: 16, right: 16 })
+        }
 
         Text('Rexique · apprendre chaque jour')
           .fontSize(11)
-          .fontColor(DesignTokens.muted)
+          .fontColor(this.currentTheme().textSecondary)
           .width('100%')
+          .padding({ left: 20, right: 20 })
           .textAlign(TextAlign.Center)
       }
       .padding({
-        left: 20,
-        right: 20,
         top: this.scrollTopPadding(),
         bottom: this.scrollBottomPadding()
       })
