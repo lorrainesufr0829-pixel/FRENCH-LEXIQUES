@@ -32,10 +32,20 @@ export interface ExamCollection {
 
 export interface ExamTrainingQueue {
   words: Vocabulary[];
+  choicePool: Vocabulary[];
   reviewStates: Record<string, ReviewState>;
   groupNumber: number;
   dueCount: number;
   freshCount: number;
+}
+
+export interface PronunciationAsset {
+  audioUrls: string[];
+  source: string;
+  sourceUrl: string;
+  attribution: string;
+  license: string;
+  licenseUrl: string;
 }
 
 interface ExamQueueWord {
@@ -108,9 +118,31 @@ interface SupabaseRequestBody {
 
 interface ExamQueueResponse {
   items: ExamQueueItem[];
+  choicePool?: ExamQueueWord[];
   groupNumber: number;
   dueCount: number;
   freshCount: number;
+}
+
+interface PronunciationSegmentRaw {
+  word?: string;
+  audioUrl?: string;
+}
+
+interface PronunciationRawResponse {
+  audioUrl?: string;
+  audioSegments?: PronunciationSegmentRaw[];
+  missingWords?: string[];
+  error?: string;
+  source?: string;
+  sourceUrl?: string;
+  attribution?: string;
+  license?: string;
+  licenseUrl?: string;
+}
+
+interface PronunciationRequestPayload {
+  word: string;
 }
 
 interface VocabularyRow {
@@ -141,6 +173,8 @@ interface ApiError {
 
 export class SupabaseDataService {
   private static readonly BASE_URL: string = 'https://uccznppecrkdbgykrucx.supabase.co/rest/v1/';
+  private static readonly PRONUNCIATION_URL: string =
+    'https://uccznppecrkdbgykrucx.supabase.co/functions/v1/french-pronunciation';
   private static readonly PUBLIC_KEY: string = 'sb_publishable_TWW6H1Xuq8gXp1xgDRKSbA_Gq2aNXwA';
 
   private static async request<T>(
@@ -249,14 +283,32 @@ export class SupabaseDataService {
     );
   }
 
-  static async getExamCollectionTrainingQueue(collectionId: string, focus: string): Promise<ExamTrainingQueue> {
+  private static mapExamQueueWord(word: ExamQueueWord): Vocabulary {
+    return {
+      id: word.id,
+      word: word.word || '',
+      meaningZh: word.meaning || word.meaning_zh || word.meaning_en || word.meaning_fr || '',
+      meaningFr: word.meaning_fr || undefined,
+      partOfSpeech: word.part_of_speech || undefined,
+      exampleFr: word.example_fr || undefined,
+      exampleTranslation: word.example_translation || undefined,
+      topic: word.topic || undefined,
+      isMastered: false
+    };
+  }
+
+  static async getExamCollectionTrainingQueue(
+    collectionId: string,
+    focus: string,
+    includeChoicePool: boolean = false
+  ): Promise<ExamTrainingQueue> {
     const payload = await SupabaseDataService.request<ExamQueueResponse>(
       'rpc/get_exam_collection_scoped_training_queue',
       http.RequestMethod.POST,
       {
         p_collection_id: collectionId,
         p_requested_group_size: null,
-        p_include_choice_pool: false,
+        p_include_choice_pool: includeChoicePool,
         p_focus: focus,
         p_topic: null
       }
@@ -265,17 +317,7 @@ export class SupabaseDataService {
     const reviewStates: Record<string, ReviewState> = {};
     (payload.items || []).forEach((item: ExamQueueItem) => {
       const word = item.word;
-      words.push({
-        id: word.id,
-        word: word.word || '',
-        meaningZh: word.meaning || word.meaning_zh || word.meaning_en || word.meaning_fr || '',
-        meaningFr: word.meaning_fr || undefined,
-        partOfSpeech: word.part_of_speech || undefined,
-        exampleFr: word.example_fr || undefined,
-        exampleTranslation: word.example_translation || undefined,
-        topic: word.topic || undefined,
-        isMastered: false
-      });
+      words.push(SupabaseDataService.mapExamQueueWord(word));
       if (item.review) {
         reviewStates[word.id] = {
           vocabulary_id: word.id,
@@ -289,13 +331,80 @@ export class SupabaseDataService {
         };
       }
     });
+    const choicePool: Vocabulary[] = (payload.choicePool || []).map(
+      (word: ExamQueueWord): Vocabulary => SupabaseDataService.mapExamQueueWord(word)
+    );
     return {
       words: words,
+      choicePool: choicePool,
       reviewStates: reviewStates,
       groupNumber: Number(payload.groupNumber || 0),
       dueCount: Number(payload.dueCount || 0),
       freshCount: Number(payload.freshCount || 0)
     };
+  }
+
+  static async getPronunciationAsset(word: string): Promise<PronunciationAsset> {
+    const cleanWord = word.trim();
+    if (!cleanWord) throw new Error('单词为空，无法获取发音。');
+    const session = await AuthService.getValidSession();
+    const request = http.createHttp();
+    try {
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'apikey': SupabaseDataService.PUBLIC_KEY,
+        'Authorization': 'Bearer ' + session.accessToken
+      };
+      const payload: PronunciationRequestPayload = { word: cleanWord };
+      const response = await request.request(SupabaseDataService.PRONUNCIATION_URL, {
+        method: http.RequestMethod.POST,
+        header: headers,
+        extraData: JSON.stringify(payload),
+        connectTimeout: 30000,
+        readTimeout: 30000
+      });
+      const responseText = String(response.result || '');
+      let raw: PronunciationRawResponse = {};
+      if (responseText) {
+        try {
+          raw = JSON.parse(responseText) as PronunciationRawResponse;
+        } catch (_) {
+          throw new Error('发音服务返回了无法识别的数据。');
+        }
+      }
+      if (response.responseCode < 200 || response.responseCode >= 300) {
+        throw new Error(raw.error || ('发音资源获取失败（HTTP ' + response.responseCode + '）。'));
+      }
+      if (raw.error) throw new Error(raw.error);
+      const missingWords = Array.isArray(raw.missingWords) ? raw.missingWords : [];
+      if (missingWords.length > 0) {
+        throw new Error('暂无真人发音：' + missingWords.join(', '));
+      }
+      const audioUrls: string[] = [];
+      const segments = Array.isArray(raw.audioSegments) ? raw.audioSegments : [];
+      if (segments.length > 0) {
+        segments.forEach((segment: PronunciationSegmentRaw) => {
+          if (segment.audioUrl) audioUrls.push(segment.audioUrl);
+        });
+        if (audioUrls.length !== segments.length) {
+          throw new Error('短语发音音频不完整，请稍后重试。');
+        }
+      } else if (raw.audioUrl) {
+        audioUrls.push(raw.audioUrl);
+      }
+      if (audioUrls.length === 0) throw new Error('没有可用的真人发音录音。');
+      return {
+        audioUrls: audioUrls,
+        source: raw.source || '',
+        sourceUrl: raw.sourceUrl || '',
+        attribution: raw.attribution || '',
+        license: raw.license || '',
+        licenseUrl: raw.licenseUrl || ''
+      };
+    } finally {
+      request.destroy();
+    }
   }
 
   static async saveExamCollectionReview(collectionId: string, wordId: string, rating: string): Promise<void> {
