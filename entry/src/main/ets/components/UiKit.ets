@@ -292,7 +292,7 @@ export struct UiSectionLabel {
     Text(this.label)
       .fontSize(13)
       .fontWeight(FontWeight.Bold)
-      .fontColor(DesignTokens.inkSecondary)
+      .fontColor($r('app.color.text_title'))
       .letterSpacing(1)
       .width('100%')
   }
