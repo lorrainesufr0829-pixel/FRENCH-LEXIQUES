@@ -53,6 +53,14 @@ export struct HomePage {
     return $r('app.color.header_meta_1');
   }
 
+  private headerShadowColor(): Resource {
+    if (this.currentThemeKey === 'theme2') return $r('app.color.header_shadow_2');
+    if (this.currentThemeKey === 'theme3') return $r('app.color.header_shadow_3');
+    if (this.currentThemeKey === 'theme4') return $r('app.color.header_shadow_4');
+    if (this.currentThemeKey === 'theme5') return $r('app.color.header_shadow_5');
+    return $r('app.color.header_shadow_1');
+  }
+
   private async updateSafeAreaInsets(): Promise<void> {
     try {
       const mainWindow: window.Window = await window.getLastWindow(getContext(this));
@@ -301,14 +309,16 @@ export struct HomePage {
               .fontWeight(FontWeight.Bold)
               .fontColor(this.headerLabelColor())
               .letterSpacing(2)
+              .textShadow({ radius: 8, color: this.headerShadowColor(), offsetX: 0, offsetY: 1 })
             Text('今天，继续积累你的法语。')
               .fontSize(24)
               .fontWeight(FontWeight.Bold)
               .fontColor(this.headerTitleColor())
-              .textShadow({ radius: 12, color: $r('app.color.glass_border'), offsetX: 0, offsetY: 2 })
+              .textShadow({ radius: 12, color: this.headerShadowColor(), offsetX: 0, offsetY: 2 })
             Text(this.todayLabel())
               .fontSize(12)
               .fontColor(this.headerMetaColor())
+              .textShadow({ radius: 8, color: this.headerShadowColor(), offsetX: 0, offsetY: 1 })
           }
           .alignItems(HorizontalAlign.Start)
           .layoutWeight(1)
@@ -349,7 +359,7 @@ export struct HomePage {
         } else {
           Column() {
             GlassPanel({
-              panelBackground: $r('app.color.glass_fill'),
+              panelBackground: $r('app.color.glass_panel'),
               panelBorder: $r('app.color.glass_border'),
               panelShadow: $r('app.color.glass_shadow')
             }) {

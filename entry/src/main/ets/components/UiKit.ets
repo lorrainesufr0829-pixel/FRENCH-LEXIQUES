@@ -1,4 +1,5 @@
 import { DesignTokens } from '../constants/DesignTokens';
+import { getHeaderMetaColor, getHeaderShadowColor, getHeaderTitleColor } from '../themes/ThemeManager';
 
 export interface UiSegmentOption {
   key: string;
@@ -19,12 +20,24 @@ export struct UiPageHeader {
       Text(this.title)
         .fontSize(26)
         .fontWeight(FontWeight.Bold)
-        .fontColor($r('app.color.text_title'))
+        .fontColor(getHeaderTitleColor(this.currentThemeKey))
         .letterSpacing(0.3)
+        .textShadow({
+          radius: 12,
+          color: getHeaderShadowColor(this.currentThemeKey),
+          offsetX: 0,
+          offsetY: 2
+        })
       if (this.subtitle) {
         Text(this.subtitle)
           .fontSize(13)
-          .fontColor(DesignTokens.muted)
+          .fontColor(getHeaderMetaColor(this.currentThemeKey))
+          .textShadow({
+            radius: 8,
+            color: getHeaderShadowColor(this.currentThemeKey),
+            offsetX: 0,
+            offsetY: 1
+          })
       }
     }
     .alignItems(HorizontalAlign.Start)

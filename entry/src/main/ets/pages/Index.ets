@@ -9,7 +9,9 @@ import { AuthPage } from './AuthPage';
 import { common } from '@kit.AbilityKit';
 import { AuthService, AuthUser } from '../services/AuthService';
 import EntryAbility from '../entryability/EntryAbility'
-import { ThemeManager, getThemePreset } from '../themes/ThemeManager';
+import {
+  ThemeManager, getThemePreset, getHeaderTitleColor, getHeaderMetaColor, getHeaderShadowColor
+} from '../themes/ThemeManager';
 
 
 @Entry
@@ -178,17 +180,23 @@ struct Index {
           Text('Rexique')
             .fontSize(28)
             .fontWeight(FontWeight.Bold)
-            .fontColor($r('app.color.text_title'))
+            .fontColor(getHeaderTitleColor(this.currentThemeKey))
             .letterSpacing(1)
             .textShadow({
               radius: 12,
-              color: $r('app.color.border_subtle'),
+              color: getHeaderShadowColor(this.currentThemeKey),
               offsetX: 0,
               offsetY: 2
             })
           Text('apprendre chaque jour')
             .fontSize(13)
-            .fontColor(DesignTokens.muted)
+            .fontColor(getHeaderMetaColor(this.currentThemeKey))
+            .textShadow({
+              radius: 8,
+              color: getHeaderShadowColor(this.currentThemeKey),
+              offsetX: 0,
+              offsetY: 1
+            })
           LoadingProgress()
             .width(26)
             .height(26)

@@ -1,6 +1,8 @@
+import { BusinessError } from '@kit.BasicServicesKit';
 import { DesignTokens } from '../constants/DesignTokens';
 import { AuthService } from '../services/AuthService';
 import { UiNotice, UiSegmentOption, UiSegmentedControl } from '../components/UiKit';
+import { getHeaderMetaColor, getHeaderShadowColor, getHeaderTitleColor } from '../themes/ThemeManager';
 
 
 @Component
@@ -19,6 +21,7 @@ export struct  AuthPage {
   @State busy: boolean = false;
   @State focusedField: string = '';
   @Consume('themeRevision') themeRevision: number;
+  @StorageProp('currentThemeKey') currentThemeKey: string = 'theme1';
 
   private authOptions: UiSegmentOption[] = [
     { key: 'login', label: '登录' },
@@ -75,8 +78,11 @@ export struct  AuthPage {
         }
       }
     } catch (error) {
-      this.message = error instanceof Error ? error.message : '操作失败，请稍后重试。';
+      const err = error as BusinessError;
+      const detail: string = err.message ? err.message : '操作失败，请稍后重试。';
+      this.message = detail;
       this.messageTone = 'error';
+      console.error('Rexique auth submit failed: ' + detail);
     } finally {
       this.busy = false;
     }
@@ -170,12 +176,24 @@ export struct  AuthPage {
       Text('Rexique')
         .fontSize(30)
         .fontWeight(FontWeight.Bold)
-        .fontColor($r('app.color.text_title'))
+        .fontColor(getHeaderTitleColor(this.currentThemeKey))
         .letterSpacing(1)
+        .textShadow({
+          radius: 12,
+          color: getHeaderShadowColor(this.currentThemeKey),
+          offsetX: 0,
+          offsetY: 2
+        })
       Text('法语词汇学习空间')
         .fontSize(13)
-        .fontColor(DesignTokens.muted)
+        .fontColor(getHeaderMetaColor(this.currentThemeKey))
         .letterSpacing(0.5)
+        .textShadow({
+          radius: 8,
+          color: getHeaderShadowColor(this.currentThemeKey),
+          offsetX: 0,
+          offsetY: 1
+        })
     }
     .width('100%')
     .alignItems(HorizontalAlign.Center)
@@ -188,12 +206,24 @@ export struct  AuthPage {
       Text('设置新密码')
         .fontSize(21)
         .fontWeight(FontWeight.Bold)
-        .fontColor($r('app.color.text_title'))
+        .fontColor(getHeaderTitleColor(this.currentThemeKey))
         .margin({ top: 8 })
+        .textShadow({
+          radius: 12,
+          color: getHeaderShadowColor(this.currentThemeKey),
+          offsetX: 0,
+          offsetY: 2
+        })
       Text('请为 Rexique 账户设置一个新密码。')
         .fontSize(13)
-        .fontColor(DesignTokens.muted)
+        .fontColor(getHeaderMetaColor(this.currentThemeKey))
         .margin({ bottom: 6 })
+        .textShadow({
+          radius: 8,
+          color: getHeaderShadowColor(this.currentThemeKey),
+          offsetX: 0,
+          offsetY: 1
+        })
 
       Column({ space: 6 }) {
         Text('新密码')
@@ -283,11 +313,23 @@ export struct  AuthPage {
         Text('欢迎回来')
           .fontSize(21)
           .fontWeight(FontWeight.Bold)
-          .fontColor($r('app.color.text_title'))
+          .fontColor(getHeaderTitleColor(this.currentThemeKey))
           .margin({ top: 10 })
+          .textShadow({
+            radius: 12,
+            color: getHeaderShadowColor(this.currentThemeKey),
+            offsetX: 0,
+            offsetY: 2
+          })
         Text('每天一点点，把法语变成你的表达。')
           .fontSize(13)
-          .fontColor(DesignTokens.muted)
+          .fontColor(getHeaderMetaColor(this.currentThemeKey))
+          .textShadow({
+            radius: 8,
+            color: getHeaderShadowColor(this.currentThemeKey),
+            offsetX: 0,
+            offsetY: 1
+          })
       }
       .alignItems(HorizontalAlign.Start)
       .width('100%')
