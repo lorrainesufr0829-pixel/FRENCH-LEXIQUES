@@ -2,7 +2,9 @@ import { BusinessError } from '@kit.BasicServicesKit';
 import { DesignTokens } from '../constants/DesignTokens';
 import { AuthService } from '../services/AuthService';
 import { UiNotice, UiSegmentOption, UiSegmentedControl } from '../components/UiKit';
-import { getHeaderMetaColor, getHeaderShadowColor, getHeaderTitleColor } from '../themes/ThemeManager';
+import {
+  getHeaderLabelColor, getHeaderMetaColor, getHeaderShadowColor, getHeaderTitleColor
+} from '../themes/ThemeManager';
 
 
 @Component
@@ -229,7 +231,13 @@ export struct  AuthPage {
         Text('新密码')
           .fontSize(12)
           .fontWeight(FontWeight.Medium)
-          .fontColor(DesignTokens.inkSecondary)
+          .fontColor(getHeaderLabelColor(this.currentThemeKey))
+          .textShadow({
+            radius: 8,
+            color: getHeaderShadowColor(this.currentThemeKey),
+            offsetX: 0,
+            offsetY: 1
+          })
         TextInput({ placeholder: '至少 6 位字符', text: this.newPassword })
           .type(InputType.Password)
           .width('100%')
@@ -253,7 +261,13 @@ export struct  AuthPage {
         Text('确认新密码')
           .fontSize(12)
           .fontWeight(FontWeight.Medium)
-          .fontColor(DesignTokens.inkSecondary)
+          .fontColor(getHeaderLabelColor(this.currentThemeKey))
+          .textShadow({
+            radius: 8,
+            color: getHeaderShadowColor(this.currentThemeKey),
+            offsetX: 0,
+            offsetY: 1
+          })
         TextInput({ placeholder: '再次输入新密码', text: this.confirmPassword })
           .type(InputType.Password)
           .width('100%')
@@ -348,7 +362,13 @@ export struct  AuthPage {
         Text('邮箱地址')
           .fontSize(12)
           .fontWeight(FontWeight.Medium)
-          .fontColor(DesignTokens.inkSecondary)
+          .fontColor(getHeaderLabelColor(this.currentThemeKey))
+          .textShadow({
+            radius: 8,
+            color: getHeaderShadowColor(this.currentThemeKey),
+            offsetX: 0,
+            offsetY: 1
+          })
         TextInput({ placeholder: 'name@example.com', text: this.email })
           .type(InputType.Email)
           .width('100%')
@@ -373,7 +393,13 @@ export struct  AuthPage {
         Text('密码')
           .fontSize(12)
           .fontWeight(FontWeight.Medium)
-          .fontColor(DesignTokens.inkSecondary)
+          .fontColor(getHeaderLabelColor(this.currentThemeKey))
+          .textShadow({
+            radius: 8,
+            color: getHeaderShadowColor(this.currentThemeKey),
+            offsetX: 0,
+            offsetY: 1
+          })
         TextInput({ placeholder: '至少 6 位字符', text: this.password })
           .type(InputType.Password)
           .width('100%')
@@ -422,13 +448,25 @@ export struct  AuthPage {
         Row() {
           Text('重新发送验证邮件')
             .fontSize(12)
-            .fontColor(DesignTokens.textBrand)
+            .fontColor(getHeaderLabelColor(this.currentThemeKey))
+            .textShadow({
+              radius: 8,
+              color: getHeaderShadowColor(this.currentThemeKey),
+              offsetX: 0,
+              offsetY: 1
+            })
             .padding({ top: 8, bottom: 8, right: 8 })
             .onClick(() => { this.resend(); })
           Blank()
           Text('忘记密码')
             .fontSize(12)
-            .fontColor(DesignTokens.textBrand)
+            .fontColor(getHeaderLabelColor(this.currentThemeKey))
+            .textShadow({
+              radius: 8,
+              color: getHeaderShadowColor(this.currentThemeKey),
+              offsetX: 0,
+              offsetY: 1
+            })
             .padding({ top: 8, bottom: 8, left: 8 })
             .onClick(() => { this.recover(); })
         }

@@ -30,6 +30,19 @@ export interface ExamCollection {
   word_count: number;
 }
 
+export interface PersonalBook {
+  id: string;
+  title: string;
+  subtitle: string | null;
+  description: string | null;
+  level: string;
+  bookType: string;
+  wordCount: number;
+  currentGroup: number;
+  groupSize: number | null;
+  lastStudiedAt: string | null;
+}
+
 export interface ExamTrainingQueue {
   words: Vocabulary[];
   choicePool: Vocabulary[];
@@ -77,6 +90,14 @@ interface ExamQueueItem {
 }
 
 interface CollectionIdRow { collection_id: string; }
+interface PersonalBookRow {
+  collection_id: string;
+  status: string;
+  current_group: number | null;
+  group_size: number | null;
+  last_studied_at: string | null;
+  exam_collections: ExamCollection | null;
+}
 interface ReviewMetricsRow {
   interval_days: number;
   ease_factor: number;
@@ -114,6 +135,11 @@ interface SupabaseRequestBody {
   mastered_words?: number;
   streak?: number;
   last_study_date?: string;
+  daily_goal?: number;
+  name?: string;
+  category_type?: string;
+  category?: string;
+  level?: string;
 }
 
 interface ExamQueueResponse {
@@ -145,6 +171,11 @@ interface PronunciationRequestPayload {
   word: string;
 }
 
+interface VocabularyCategoryLinkRow {
+  category_id: number;
+  vocabulary_categories: VocabularyCategory | null;
+}
+
 interface VocabularyRow {
   id: string;
   word: string | null;
@@ -153,6 +184,7 @@ interface VocabularyRow {
   level: string | null;
   is_mastered: boolean | null;
   last_reviewed_date: string | null;
+  vocabulary_category_links?: VocabularyCategoryLinkRow[] | null;
 }
 
 interface ProgressRow {
@@ -221,15 +253,28 @@ export class SupabaseDataService {
   static async getVocabulary(): Promise<Vocabulary[]> {
     const session = await AuthService.getValidSession();
     const rows = await SupabaseDataService.request<VocabularyRow[]>(
-      'vocabulary?select=id,word,meaning,category,level,is_mastered,last_reviewed_date&user_id=eq.' +
+      'vocabulary?select=id,word,meaning,category,level,is_mastered,last_reviewed_date,' +
+      'vocabulary_category_links(category_id,vocabulary_categories(id,name,category_type))&user_id=eq.' +
       encodeURIComponent(session.user.id) + '&order=created_at.asc&limit=1000'
     );
-    return rows.map((row: VocabularyRow): Vocabulary => ({
-      id: row.id, word: row.word || '', meaningZh: row.meaning || '',
-      topic: row.category || '', partOfSpeech: row.level || '',
-      isMastered: row.is_mastered === true,
-      lastReviewedDate: row.last_reviewed_date || undefined
-    }));
+    return rows.map((row: VocabularyRow): Vocabulary => {
+      const links = row.vocabulary_category_links || [];
+      const categoryIds: number[] = [];
+      const categoryNames: string[] = [];
+      links.forEach((link: VocabularyCategoryLinkRow) => {
+        categoryIds.push(link.category_id);
+        const category = link.vocabulary_categories;
+        if (category && category.name) categoryNames.push(category.name);
+      });
+      return {
+        id: row.id, word: row.word || '', meaningZh: row.meaning || '',
+        topic: row.category || '', partOfSpeech: row.level || '',
+        isMastered: row.is_mastered === true,
+        lastReviewedDate: row.last_reviewed_date || undefined,
+        categoryIds: categoryIds,
+        categoryNames: categoryNames
+      };
+    });
   }
 
   static async getProgress(): Promise<StudyProgress> {
@@ -252,9 +297,83 @@ export class SupabaseDataService {
     };
   }
 
+  static async updateDailyGoal(goal: number): Promise<void> {
+    if (!Number.isFinite(goal) || goal < 1 || goal > 500) throw new Error('每日学习目标需在 1–500 词之间。');
+    const session = await AuthService.getValidSession();
+    const rows = await SupabaseDataService.request<ProgressRow[]>(
+      'user_progress?select=id,learned_today,reviewed_today,streak,mastered_words,daily_goal,last_study_date&user_id=eq.' +
+      encodeURIComponent(session.user.id) + '&limit=2'
+    );
+    if (!rows || rows.length === 0) {
+      throw new Error('当前账户尚无学习进度记录，请先在网页版完成一次学习初始化。');
+    }
+    if (rows.length > 1) throw new Error('账户存在重复学习进度记录，需要先在网页版核对数据。');
+    const progress = rows[0];
+    const saved = await SupabaseDataService.request<ProgressRow[]>(
+      'user_progress?id=eq.' + encodeURIComponent(progress.id) + '&user_id=eq.' +
+      encodeURIComponent(session.user.id),
+      http.RequestMethod.PATCH,
+      { daily_goal: Math.round(goal), updated_at: new Date().toISOString() },
+      'return=representation'
+    );
+    if (!saved || saved.length === 0) throw new Error('每日学习目标没有成功写入。');
+  }
+
   static async getCategories(): Promise<VocabularyCategory[]> {
     return await SupabaseDataService.request<VocabularyCategory[]>(
       'vocabulary_categories?select=id,name,category_type&order=category_type.asc,name.asc'
+    );
+  }
+
+  static async createCategory(name: string, categoryType: string): Promise<VocabularyCategory[]> {
+    const cleanName = name.trim();
+    if (!cleanName) throw new Error('请输入分类名称。');
+    if (cleanName.length > 60) throw new Error('分类名称不能超过 60 个字符。');
+    const type = categoryType === 'level' ? 'level' : 'collection';
+    return await SupabaseDataService.request<VocabularyCategory[]>(
+      'vocabulary_categories?select=id,name,category_type',
+      http.RequestMethod.POST,
+      { name: cleanName, category_type: type },
+      'return=representation'
+    );
+  }
+
+  static async renameCategory(category: VocabularyCategory, newName: string): Promise<void> {
+    const cleanName = newName.trim();
+    if (!cleanName) throw new Error('请输入新的分类名称。');
+    if (cleanName.length > 60) throw new Error('分类名称不能超过 60 个字符。');
+    if (cleanName === category.name) return;
+    const updated = await SupabaseDataService.request<VocabularyCategory[]>(
+      'vocabulary_categories?id=eq.' + encodeURIComponent(category.id.toString()),
+      http.RequestMethod.PATCH,
+      { name: cleanName },
+      'return=representation'
+    );
+    if (!updated || updated.length === 0) throw new Error('分类重命名没有成功写入。');
+    const session = await AuthService.getValidSession();
+    if (category.category_type === 'level') {
+      await SupabaseDataService.request<null>(
+        'vocabulary?user_id=eq.' + encodeURIComponent(session.user.id) +
+        '&level=eq.' + encodeURIComponent(category.name),
+        http.RequestMethod.PATCH,
+        { level: cleanName },
+        'return=minimal'
+      );
+    } else {
+      await SupabaseDataService.request<null>(
+        'vocabulary?user_id=eq.' + encodeURIComponent(session.user.id) +
+        '&category=eq.' + encodeURIComponent(category.name),
+        http.RequestMethod.PATCH,
+        { category: cleanName },
+        'return=minimal'
+      );
+    }
+  }
+
+  static async deleteCategory(category: VocabularyCategory): Promise<void> {
+    await SupabaseDataService.request<null>(
+      'vocabulary_categories?id=eq.' + encodeURIComponent(category.id.toString()),
+      http.RequestMethod.DELETE
     );
   }
 
@@ -271,6 +390,33 @@ export class SupabaseDataService {
       '&status=eq.active&limit=1000'
     );
     return (rows || []).map((row: CollectionIdRow) => row.collection_id);
+  }
+
+  static async getPersonalBooks(): Promise<PersonalBook[]> {
+    const session = await AuthService.getValidSession();
+    const rows = await SupabaseDataService.request<PersonalBookRow[]>(
+      'user_exam_collections?select=collection_id,status,current_group,group_size,last_studied_at,' +
+      'exam_collections(id,title,subtitle,description,level,book_type,word_count)&user_id=eq.' +
+      encodeURIComponent(session.user.id) + '&status=eq.active&order=added_at.desc&limit=200'
+    );
+    const books: PersonalBook[] = [];
+    (rows || []).forEach((row: PersonalBookRow) => {
+      const book = row.exam_collections;
+      if (!book) return;
+      books.push({
+        id: book.id,
+        title: book.title,
+        subtitle: book.subtitle,
+        description: book.description,
+        level: book.level,
+        bookType: book.book_type,
+        wordCount: Number(book.word_count || 0),
+        currentGroup: Number(row.current_group || 0),
+        groupSize: row.group_size === null || row.group_size === undefined ? null : Number(row.group_size),
+        lastStudiedAt: row.last_studied_at
+      });
+    });
+    return books;
   }
 
   static async joinCollection(collectionId: string): Promise<void> {
@@ -300,14 +446,15 @@ export class SupabaseDataService {
   static async getExamCollectionTrainingQueue(
     collectionId: string,
     focus: string,
-    includeChoicePool: boolean = false
+    includeChoicePool: boolean = false,
+    requestedGroupSize: number | null = null
   ): Promise<ExamTrainingQueue> {
     const payload = await SupabaseDataService.request<ExamQueueResponse>(
       'rpc/get_exam_collection_scoped_training_queue',
       http.RequestMethod.POST,
       {
         p_collection_id: collectionId,
-        p_requested_group_size: null,
+        p_requested_group_size: requestedGroupSize === 10 || requestedGroupSize === 20 ? requestedGroupSize : null,
         p_include_choice_pool: includeChoicePool,
         p_focus: focus,
         p_topic: null

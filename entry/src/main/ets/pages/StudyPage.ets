@@ -1,6 +1,10 @@
 import { DesignTokens } from '../constants/DesignTokens';
 import { SupabaseDataService, ReviewState, PronunciationAsset } from '../services/SupabaseDataService';
 import { PronunciationPlayer } from '../services/PronunciationPlayer';
+import { PreferencesService } from '../services/PreferenceService';
+import {
+  getHeaderLabelColor, getHeaderMetaColor, getHeaderShadowColor, getHeaderTitleColor
+} from '../themes/ThemeManager';
 import { Vocabulary, StudyProgress } from '../models/Vocabulary';
 import { DateUtils } from '../utils/DateUtils';
 import {
@@ -41,6 +45,7 @@ export struct StudyPage {
   @State audioAttribution: string = '';
   @State answerCount: number = 0;
   @State correctCount: number = 0;
+  @State groupSize: number = 20;
   private audioPlayer: PronunciationPlayer = new PronunciationPlayer();
   private audioCache: Map<string, PronunciationAsset> = new Map<string, PronunciationAsset>();
   private audioWord: string = '';
@@ -63,6 +68,7 @@ export struct StudyPage {
   @State countEasy: number = 0;
   private autoStartHandled: boolean = false;
   @Consume('themeRevision') themeRevision: number;
+  @StorageProp('currentThemeKey') currentThemeKey: string = 'theme1';
 
 
   private modeOptions: UiSegmentOption[] = [
@@ -79,6 +85,11 @@ export struct StudyPage {
   ];
 
   async aboutToAppear(): Promise<void> {
+    try {
+      this.groupSize = await PreferencesService.getGroupSize();
+    } catch (_error) {
+      this.groupSize = 20;
+    }
     await this.loadStudyData();
     if (this.autoStart && !this.autoStartHandled) {
       this.autoStartHandled = true;
@@ -99,7 +110,7 @@ export struct StudyPage {
       if (this.collectionId) {
         const includeChoicePool = this.studyMode === 'choice' || this.studyMode === 'listening';
         const queue = await SupabaseDataService.getExamCollectionTrainingQueue(
-          this.collectionId, this.selectedMode, includeChoicePool
+          this.collectionId, this.selectedMode, includeChoicePool, this.groupSize
         );
         this.words = queue.words;
         this.choicePool = queue.choicePool.length > 0 ? queue.choicePool : queue.words;
@@ -141,7 +152,11 @@ export struct StudyPage {
   }
 
   private getStudyWords(): Vocabulary[] {
-    return this.getModeWords(this.selectedMode);
+    const words = this.getModeWords(this.selectedMode);
+    if (this.groupSize > 0 && words.length > this.groupSize) {
+      return words.slice(0, this.groupSize);
+    }
+    return words;
   }
 
   private modeTitle(): string {
@@ -656,7 +671,13 @@ export struct StudyPage {
         Text('训练方式')
           .fontSize(12)
           .fontWeight(FontWeight.Medium)
-          .fontColor(DesignTokens.muted)
+          .fontColor(getHeaderLabelColor(this.currentThemeKey))
+          .textShadow({
+            radius: 8,
+            color: getHeaderShadowColor(this.currentThemeKey),
+            offsetX: 0,
+            offsetY: 1
+          })
           .width('100%')
         UiSegmentedControl({
           options: this.studyModeOptions,
@@ -709,7 +730,13 @@ export struct StudyPage {
           Text('训练中会先主动作答或回忆，再评价掌握程度，系统会自动安排下次复习。')
             .fontSize(12)
             .lineHeight(19)
-            .fontColor(DesignTokens.muted)
+            .fontColor(getHeaderMetaColor(this.currentThemeKey))
+            .textShadow({
+              radius: 8,
+              color: getHeaderShadowColor(this.currentThemeKey),
+              offsetX: 0,
+              offsetY: 1
+            })
             .width('100%')
             .textAlign(TextAlign.Center)
         }
@@ -1181,7 +1208,13 @@ export struct StudyPage {
         Text('你记得怎么样？')
           .fontSize(13)
           .fontWeight(FontWeight.Medium)
-          .fontColor(DesignTokens.inkSecondary)
+          .fontColor(getHeaderLabelColor(this.currentThemeKey))
+          .textShadow({
+            radius: 8,
+            color: getHeaderShadowColor(this.currentThemeKey),
+            offsetX: 0,
+            offsetY: 1
+          })
         Blank()
         if (this.saving) {
           Row({ space: 5 }) {
@@ -1232,11 +1265,23 @@ export struct StudyPage {
           Text(this.studyModeLabel() + ' · ' + this.modeTitle())
             .fontSize(16)
             .fontWeight(FontWeight.Bold)
-            .fontColor(DesignTokens.forestDeep)
+            .fontColor(getHeaderLabelColor(this.currentThemeKey))
+            .textShadow({
+              radius: 8,
+              color: getHeaderShadowColor(this.currentThemeKey),
+              offsetX: 0,
+              offsetY: 1
+            })
           if (this.collectionId) {
             Text(this.collectionTitle)
               .fontSize(11)
-              .fontColor(DesignTokens.muted)
+              .fontColor(getHeaderMetaColor(this.currentThemeKey))
+              .textShadow({
+                radius: 8,
+                color: getHeaderShadowColor(this.currentThemeKey),
+                offsetX: 0,
+                offsetY: 1
+              })
               .maxLines(1)
               .textOverflow({ overflow: TextOverflow.Ellipsis })
           }
@@ -1303,7 +1348,13 @@ export struct StudyPage {
               .onClick(() => { this.revealed = true; })
             Text('实在想不起来？点击后查看释义，再如实评价。')
               .fontSize(11)
-              .fontColor(DesignTokens.muted)
+              .fontColor(getHeaderMetaColor(this.currentThemeKey))
+              .textShadow({
+                radius: 8,
+                color: getHeaderShadowColor(this.currentThemeKey),
+                offsetX: 0,
+                offsetY: 1
+              })
           }
           .padding({ left: 20, right: 20, bottom: 14 })
           .width('100%')
@@ -1318,7 +1369,13 @@ export struct StudyPage {
             (this.studyMode === 'recall' ? '输入拼写并检查后，即可查看答案并评价掌握程度。' :
               '听完发音后选择你听到的单词，再评价掌握程度。'))
             .fontSize(11)
-            .fontColor(DesignTokens.muted)
+            .fontColor(getHeaderMetaColor(this.currentThemeKey))
+            .textShadow({
+              radius: 8,
+              color: getHeaderShadowColor(this.currentThemeKey),
+              offsetX: 0,
+              offsetY: 1
+            })
             .textAlign(TextAlign.Center)
         }
         .padding({ left: 20, right: 20, bottom: 14 })
@@ -1364,18 +1421,36 @@ export struct StudyPage {
         Text('本组训练完成')
           .fontSize(22)
           .fontWeight(FontWeight.Bold)
-          .fontColor($r('app.color.text_title'))
+          .fontColor(getHeaderTitleColor(this.currentThemeKey))
+          .textShadow({
+            radius: 12,
+            color: getHeaderShadowColor(this.currentThemeKey),
+            offsetX: 0,
+            offsetY: 2
+          })
         Text('已完成 ' + (this.countAgain + this.countHard + this.countGood + this.countEasy).toString() +
           ' 个单词的复习评价，学习进度已同步。')
           .fontSize(13)
           .lineHeight(20)
-          .fontColor(DesignTokens.muted)
+          .fontColor(getHeaderMetaColor(this.currentThemeKey))
+          .textShadow({
+            radius: 8,
+            color: getHeaderShadowColor(this.currentThemeKey),
+            offsetX: 0,
+            offsetY: 1
+          })
           .textAlign(TextAlign.Center)
         if (this.answerCount > 0) {
           Text('答题正确率 ' + this.accuracyPercent().toString() + '%（' +
             this.correctCount.toString() + ' / ' + this.answerCount.toString() + '）')
             .fontSize(12)
-            .fontColor(DesignTokens.textBrand)
+            .fontColor(getHeaderLabelColor(this.currentThemeKey))
+            .textShadow({
+              radius: 8,
+              color: getHeaderShadowColor(this.currentThemeKey),
+              offsetX: 0,
+              offsetY: 1
+            })
             .textAlign(TextAlign.Center)
         }
       }

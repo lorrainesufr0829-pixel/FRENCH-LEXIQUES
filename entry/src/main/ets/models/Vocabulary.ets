@@ -10,6 +10,8 @@ export interface Vocabulary {
   topic?: string;
   isMastered?: boolean;
   lastReviewedDate?: string;
+  categoryIds?: number[];
+  categoryNames?: string[];
 }
 
 export interface StudyProgress {

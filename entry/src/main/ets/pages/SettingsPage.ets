@@ -1,7 +1,11 @@
 ﻿import { DesignTokens } from '../constants/DesignTokens';
-import { UiPageHeader, UiSectionLabel } from '../components/UiKit';
-import { getThemePreset, setTheme } from '../themes/ThemeManager';
+import { UiNotice, UiPageHeader, UiSectionLabel } from '../components/UiKit';
+import {
+  getHeaderMetaColor, getHeaderShadowColor, getThemePreset, setTheme
+} from '../themes/ThemeManager';
 import { REXIQUE_THEMES, RexiqueThemePreset } from '../themes/ThemeConfig';
+import { PreferencesService } from '../services/PreferenceService';
+import { SupabaseDataService } from '../services/SupabaseDataService';
 
 @Component
 export struct SettingsPage {
@@ -10,9 +14,82 @@ export struct SettingsPage {
   @StorageProp('currentThemeKey') currentThemeKey: string = 'theme1';
   @Consume('themeRevision') themeRevision: number;
   @State pressedThemeKey: string = '';
+  @State showThemePicker: boolean = false;
+  @State groupSize: number = 20;
+  @State dailyGoal: number = 20;
+  @State savingPref: boolean = false;
+  @State prefMessage: string = '';
+  @State prefError: string = '';
+
+  private groupSizeOptions: number[] = [5, 10, 15, 20, 30];
+  private dailyGoalOptions: number[] = [10, 20, 30, 50, 80, 100];
 
   private currentThemeName(): string {
     return getThemePreset(this.currentThemeKey).name;
+  }
+
+  async aboutToAppear(): Promise<void> {
+    await this.loadStudyPreferences();
+  }
+
+  private async loadStudyPreferences(): Promise<void> {
+    try {
+      this.groupSize = await PreferencesService.getGroupSize();
+      this.dailyGoal = await PreferencesService.getDailyGoal();
+    } catch (error) {
+      this.prefError = error instanceof Error ? error.message : '读取学习偏好失败。';
+    }
+    try {
+      const progress = await SupabaseDataService.getProgress();
+      if (progress.dailyGoal > 0) {
+        this.dailyGoal = progress.dailyGoal;
+        await PreferencesService.setDailyGoal(progress.dailyGoal);
+      }
+    } catch (error) {
+      console.error('Rexique daily goal sync failed: ' + String(error));
+    }
+  }
+
+  private async selectTheme(key: string): Promise<void> {
+    setTheme(key);
+    try {
+      await PreferencesService.setThemeMode(key);
+    } catch (error) {
+      console.error('Rexique theme preference save failed: ' + String(error));
+    }
+  }
+
+  private async selectGroupSize(size: number): Promise<void> {
+    if (this.savingPref || this.groupSize === size) return;
+    this.savingPref = true;
+    this.prefMessage = '';
+    this.prefError = '';
+    try {
+      await PreferencesService.setGroupSize(size);
+      this.groupSize = size;
+      this.prefMessage = '单组学习词数已更新为 ' + size.toString() + ' 词。';
+    } catch (error) {
+      this.prefError = error instanceof Error ? error.message : '保存单组学习词数失败。';
+    } finally {
+      this.savingPref = false;
+    }
+  }
+
+  private async selectDailyGoal(goal: number): Promise<void> {
+    if (this.savingPref || this.dailyGoal === goal) return;
+    this.savingPref = true;
+    this.prefMessage = '';
+    this.prefError = '';
+    try {
+      await SupabaseDataService.updateDailyGoal(goal);
+      await PreferencesService.setDailyGoal(goal);
+      this.dailyGoal = goal;
+      this.prefMessage = '每日学习目标已更新为 ' + goal.toString() + ' 个新词。';
+    } catch (error) {
+      this.prefError = error instanceof Error ? error.message : '保存每日学习目标失败。';
+    } finally {
+      this.savingPref = false;
+    }
   }
 
   private onThemeTouch(key: string, event: TouchEvent): void {
@@ -155,7 +232,64 @@ export struct SettingsPage {
       y: this.pressedThemeKey === theme.key ? 0.98 : 1
     })
     .onTouch((event: TouchEvent) => { this.onThemeTouch(theme.key, event); })
-    .onClick(() => { setTheme(theme.key); })
+    .onClick(() => { this.selectTheme(theme.key); })
+  }
+
+  @Builder
+  private ThemePreferenceRow() {
+    Row({ space: 12 }) {
+      Stack({ alignContent: Alignment.Center }) {
+        Column()
+          .width(34)
+          .height(34)
+          .backgroundColor(DesignTokens.glassFillSoft)
+          .backgroundBlurStyle(DesignTokens.glassBlur)
+          .border({ width: 1, color: DesignTokens.glassBorder })
+          .borderRadius(12)
+        SymbolGlyph($r('sys.symbol.sun_max_fill'))
+          .fontSize(17)
+          .fontColor([DesignTokens.forest])
+      }
+      Column({ space: 2 }) {
+        Text('外观主题')
+          .fontSize(14)
+          .fontWeight(FontWeight.Medium)
+          .fontColor(DesignTokens.ink)
+        Text(this.currentThemeName())
+          .fontSize(11)
+          .fontColor(DesignTokens.inkSecondary)
+      }
+      .alignItems(HorizontalAlign.Start)
+      .layoutWeight(1)
+      Text(this.showThemePicker ? '收起' : '更换')
+        .fontSize(12)
+        .fontWeight(FontWeight.Medium)
+        .fontColor(DesignTokens.textBrand)
+    }
+    .padding({ top: 12, bottom: 12 })
+    .width('100%')
+    .onClick(() => { this.showThemePicker = !this.showThemePicker; })
+  }
+
+  @Builder
+  private StudyOptionChip(label: string, selected: boolean, kind: string, value: number) {
+    Text(label)
+      .fontSize(13)
+      .fontWeight(selected ? FontWeight.Bold : FontWeight.Medium)
+      .fontColor(selected ? DesignTokens.onPrimary : DesignTokens.inkSecondary)
+      .padding({ left: 14, right: 14, top: 8, bottom: 8 })
+      .backgroundColor(selected ? DesignTokens.glassAccent : DesignTokens.glassFillSoft)
+      .backgroundBlurStyle(DesignTokens.glassBlur)
+      .border({ width: 1, color: selected ? DesignTokens.glassBorder : DesignTokens.glassBorderSoft })
+      .borderRadius(DesignTokens.radiusPill)
+      .opacity(this.savingPref ? 0.6 : 1)
+      .onClick(() => {
+        if (kind === 'group') {
+          this.selectGroupSize(value);
+        } else {
+          this.selectDailyGoal(value);
+        }
+      })
   }
 
   build() {
@@ -168,29 +302,21 @@ export struct SettingsPage {
 
         this.ProfileCard()
 
-        UiSectionLabel({ label: '主题' })
-        Column({ space: 8 }) {
-          ForEach(REXIQUE_THEMES, (theme: RexiqueThemePreset) => {
-            this.ThemeOption(theme);
-          }, (theme: RexiqueThemePreset) => theme.key)
-        }
-        .padding(10)
-        .width('100%')
-        .backgroundColor(DesignTokens.glassFill)
-        .backgroundBlurStyle(DesignTokens.glassBlur)
-        .border({ width: 1, color: DesignTokens.glassBorder })
-        .borderRadius(DesignTokens.radiusLg)
-        .shadow({ radius: 10, color: DesignTokens.shadow, offsetX: 0, offsetY: 3 })
-
         UiSectionLabel({ label: '偏好' })
         Column() {
           this.SettingRow($r('sys.symbol.globe_and_keyboard'), '界面语言', '简体中文 · 默认')
           Divider().color(DesignTokens.outlineSoft)
-          this.SettingRow(
-            $r('sys.symbol.sun_max_fill'),
-            '外观主题',
-            this.currentThemeName()
-          )
+          this.ThemePreferenceRow()
+          if (this.showThemePicker) {
+            Divider().color(DesignTokens.outlineSoft)
+            Column({ space: 8 }) {
+              ForEach(REXIQUE_THEMES, (theme: RexiqueThemePreset) => {
+                this.ThemeOption(theme);
+              }, (theme: RexiqueThemePreset) => theme.key)
+            }
+            .padding({ top: 8, bottom: 8 })
+            .width('100%')
+          }
         }
         .padding({ left: 14, right: 14, top: 4, bottom: 4 })
         .width('100%')
@@ -199,6 +325,51 @@ export struct SettingsPage {
         .border({ width: 1, color: DesignTokens.glassBorder })
         .borderRadius(DesignTokens.radiusLg)
         .shadow({ radius: 10, color: DesignTokens.shadow, offsetX: 0, offsetY: 3 })
+
+        UiSectionLabel({ label: '学习偏好' })
+        Column({ space: 14 }) {
+          this.SettingRow(
+            $r('sys.symbol.lightbulb'),
+            '单组学习词数',
+            '每次训练加载 ' + this.groupSize.toString() + ' 个词汇'
+          )
+          Flex({ wrap: FlexWrap.Wrap }) {
+            ForEach(this.groupSizeOptions, (size: number) => {
+              Column() {
+                this.StudyOptionChip(size.toString() + ' 词', this.groupSize === size, 'group', size)
+              }
+              .margin({ right: 8, bottom: 8 })
+            }, (size: number) => size.toString())
+          }
+          .width('100%')
+
+          Divider().color(DesignTokens.outlineSoft)
+
+          this.SettingRow(
+            $r('sys.symbol.sun_max_fill'),
+            '每日学习目标词数',
+            '每天掌握 ' + this.dailyGoal.toString() + ' 个新词'
+          )
+          Flex({ wrap: FlexWrap.Wrap }) {
+            ForEach(this.dailyGoalOptions, (goal: number) => {
+              Column() {
+                this.StudyOptionChip(goal.toString() + ' 词', this.dailyGoal === goal, 'goal', goal)
+              }
+              .margin({ right: 8, bottom: 8 })
+            }, (goal: number) => goal.toString())
+          }
+          .width('100%')
+        }
+        .padding({ left: 14, right: 14, top: 4, bottom: 10 })
+        .width('100%')
+        .backgroundColor(DesignTokens.glassFill)
+        .backgroundBlurStyle(DesignTokens.glassBlur)
+        .border({ width: 1, color: DesignTokens.glassBorder })
+        .borderRadius(DesignTokens.radiusLg)
+        .shadow({ radius: 10, color: DesignTokens.shadow, offsetX: 0, offsetY: 3 })
+
+        UiNotice({ message: this.prefMessage, tone: 'success' })
+        UiNotice({ message: this.prefError, tone: 'error' })
 
         UiSectionLabel({ label: '关于' })
         Column() {
@@ -229,7 +400,13 @@ export struct SettingsPage {
 
         Text('Rexique · 法语词汇学习空间')
           .fontSize(11)
-          .fontColor(DesignTokens.inkSecondary)
+          .fontColor(getHeaderMetaColor(this.currentThemeKey))
+          .textShadow({
+            radius: 8,
+            color: getHeaderShadowColor(this.currentThemeKey),
+            offsetX: 0,
+            offsetY: 1
+          })
           .width('100%')
           .textAlign(TextAlign.Center)
       }

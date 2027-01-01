@@ -79,7 +79,7 @@ export struct HomePage {
   }
 
   private scrollBottomPadding(): number {
-    return 96;
+    return 24;
   }
 
   private async loadProgress(): Promise<void> {
@@ -310,7 +310,7 @@ export struct HomePage {
               .fontColor(this.headerLabelColor())
               .letterSpacing(2)
               .textShadow({ radius: 8, color: this.headerShadowColor(), offsetX: 0, offsetY: 1 })
-            Text('今天，继续积累你的法语。')
+            Text('苟日新，日日新')
               .fontSize(24)
               .fontWeight(FontWeight.Bold)
               .fontColor(this.headerTitleColor())
@@ -397,7 +397,8 @@ export struct HomePage {
 
         Text('Rexique · apprendre chaque jour')
           .fontSize(11)
-          .fontColor($r('app.color.text_secondary'))
+          .fontColor(this.headerMetaColor())
+          .textShadow({ radius: 8, color: this.headerShadowColor(), offsetX: 0, offsetY: 1 })
           .width('100%')
           .padding({ left: 20, right: 20 })
           .textAlign(TextAlign.Center)

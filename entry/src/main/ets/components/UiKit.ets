@@ -1,5 +1,7 @@
 import { DesignTokens } from '../constants/DesignTokens';
-import { getHeaderMetaColor, getHeaderShadowColor, getHeaderTitleColor } from '../themes/ThemeManager';
+import {
+  getHeaderLabelColor, getHeaderMetaColor, getHeaderShadowColor, getHeaderTitleColor
+} from '../themes/ThemeManager';
 
 export interface UiSegmentOption {
   key: string;
@@ -150,7 +152,13 @@ export struct UiStatusView {
             .color(DesignTokens.forest)
           Text(this.loadingText)
             .fontSize(13)
-            .fontColor(DesignTokens.muted)
+            .fontColor(getHeaderMetaColor(this.currentThemeKey))
+            .textShadow({
+              radius: 8,
+              color: getHeaderShadowColor(this.currentThemeKey),
+              offsetX: 0,
+              offsetY: 1
+            })
         }
         .justifyContent(FlexAlign.Center)
         .padding({ top: 36, bottom: 36 })
@@ -292,8 +300,14 @@ export struct UiSectionLabel {
     Text(this.label)
       .fontSize(13)
       .fontWeight(FontWeight.Bold)
-      .fontColor($r('app.color.text_title'))
+      .fontColor(getHeaderLabelColor(this.currentThemeKey))
       .letterSpacing(1)
+      .textShadow({
+        radius: 8,
+        color: getHeaderShadowColor(this.currentThemeKey),
+        offsetX: 0,
+        offsetY: 1
+      })
       .width('100%')
   }
 }

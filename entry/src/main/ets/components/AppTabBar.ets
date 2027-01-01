@@ -70,18 +70,18 @@ export struct AppTabBar {
       }, (item: RexiqueTabItem) => item.label)
     }
     .width('100%')
-    .height(62)
-    .padding({ left: 8, right: 8 })
+    .height(62 + this.gestureBarHeight)
+    .padding({ left: 8, right: 8, bottom: this.gestureBarHeight })
+    .alignItems(VerticalAlign.Center)
     .backgroundColor($r('app.color.glass_fill'))
     .backdropBlur(20)
     .border({ width: 1, color: $r('app.color.glass_border') })
-    .borderRadius(999)
+    .borderRadius({ topLeft: 24, topRight: 24 })
     .shadow({
       radius: 20,
       color: $r('app.color.glass_shadow'),
       offsetX: 0,
-      offsetY: 6
+      offsetY: -4
     })
-    .margin({ bottom: 16 + this.gestureBarHeight })
   }
 }
