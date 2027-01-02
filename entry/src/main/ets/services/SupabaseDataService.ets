@@ -289,9 +289,11 @@ export class SupabaseDataService {
       return { learnedToday: 0, reviewedToday: 0, streak: 0, masteredWords: 0, dailyGoal: 20 };
     }
     const row = rows[0];
+    const today = DateUtils.localDateKey();
+    const isToday = row.last_study_date === today;
     return {
-      learnedToday: Number(row.learned_today || 0),
-      reviewedToday: Number(row.reviewed_today || 0),
+      learnedToday: isToday ? Number(row.learned_today || 0) : 0,
+      reviewedToday: isToday ? Number(row.reviewed_today || 0) : 0,
       streak: Number(row.streak || 0),
       masteredWords: Number(row.mastered_words || 0),
       dailyGoal: Number(row.daily_goal || 20),
@@ -686,6 +688,7 @@ export class SupabaseDataService {
     if (!wordRows || wordRows.length === 0) throw new Error('该单词不存在或不属于当前账户。');
     const latestWord = wordRows[0];
     const newlyReviewed = latestWord.last_reviewed_date !== today;
+    const newlyLearned = !latestWord.last_reviewed_date;
     const newlyMastered = rating === 'easy' && latestWord.is_mastered !== true;
     const wordUpdates: SupabaseRequestBody = {};
     if (newlyReviewed) wordUpdates.last_reviewed_date = today;
@@ -704,7 +707,7 @@ export class SupabaseDataService {
     const newStudyDay = lastStudyDate !== today;
     const updates: SupabaseRequestBody = {
       reviewed_today: (newStudyDay ? 0 : Number(progress.reviewed_today || 0)) + (newlyReviewed ? 1 : 0),
-      learned_today: (newStudyDay ? 0 : Number(progress.learned_today || 0)) + (newlyMastered ? 1 : 0),
+      learned_today: (newStudyDay ? 0 : Number(progress.learned_today || 0)) + (newlyLearned ? 1 : 0),
       mastered_words: Number(progress.mastered_words || 0) + (newlyMastered ? 1 : 0),
       streak: newStudyDay ? (lastStudyDate === yesterday ? Number(progress.streak || 0) + 1 : 1) :
         (Number(progress.streak || 0) === 0 ? 1 : Number(progress.streak || 0)),
