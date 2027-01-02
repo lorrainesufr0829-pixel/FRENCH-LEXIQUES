@@ -16,6 +16,10 @@ interface StudyOption {
   label: string;
 }
 
+const RECALL_SPECIAL_CHARS: string[] = [
+  'é', 'è', 'ê', 'ë', 'à', 'â', 'ä', 'ç', 'î', 'ï', 'ô', 'ö', 'ù', 'û', 'ü', 'ÿ', 'œ', 'æ'
+];
+
 function normalizeStudyText(value: string): string {
   return value.trim().normalize('NFC').toLowerCase();
 }
@@ -47,6 +51,7 @@ export struct StudyPage {
   @State correctCount: number = 0;
   @State groupSize: number = 20;
   private audioPlayer: PronunciationPlayer = new PronunciationPlayer();
+  private recallInputController: TextInputController = new TextInputController();
   private audioCache: Map<string, PronunciationAsset> = new Map<string, PronunciationAsset>();
   private audioWord: string = '';
   @State progress: StudyProgress = {
@@ -422,6 +427,16 @@ export struct StudyPage {
       this.audioPlaying = false;
       this.audioStatus = '答案已揭晓，可重新播放发音或继续评价。';
     }
+  }
+
+  private insertRecallChar(char: string): void {
+    if (this.studyMode !== 'recall' || this.answerChecked || this.saving) return;
+    const current = this.recallAnswer;
+    const caret = this.recallInputController.getCaretOffset();
+    const index = caret !== undefined && caret.index >= 0 && caret.index <= current.length
+      ? caret.index : current.length;
+    this.recallAnswer = current.substring(0, index) + char + current.substring(index);
+    this.recallInputController.caretPosition(index + char.length);
   }
 
   private submitRecall(): void {
@@ -1152,7 +1167,7 @@ export struct StudyPage {
       .alignItems(HorizontalAlign.Center)
 
       Row({ space: 8 }) {
-        TextInput({ placeholder: '输入法语单词…', text: this.recallAnswer })
+        TextInput({ placeholder: '输入法语单词…', text: this.recallAnswer, controller: this.recallInputController })
           .layoutWeight(1)
           .height(48)
           .fontSize(16)
@@ -1166,6 +1181,30 @@ export struct StudyPage {
           .onChange((value: string) => { this.recallAnswer = value; })
       }
       .width('100%')
+
+      Scroll() {
+        Row({ space: 6 }) {
+          ForEach(RECALL_SPECIAL_CHARS, (char: string) => {
+            Text(char)
+              .fontSize(16)
+              .fontWeight(FontWeight.Medium)
+              .fontColor(DesignTokens.ink)
+              .width(38)
+              .height(38)
+              .textAlign(TextAlign.Center)
+              .backgroundColor(DesignTokens.glassFillSoft)
+              .backgroundBlurStyle(DesignTokens.glassBlur)
+              .border({ width: 1, color: DesignTokens.glassBorderSoft })
+              .borderRadius(DesignTokens.radiusSm)
+              .opacity(this.answerChecked ? 0.4 : 1)
+              .onClick(() => { this.insertRecallChar(char); })
+          }, (char: string) => char)
+        }
+      }
+      .width('100%')
+      .scrollable(ScrollDirection.Horizontal)
+      .scrollBar(BarState.Off)
+      .edgeEffect(EdgeEffect.None)
 
       Button('检查拼写')
         .width('100%')

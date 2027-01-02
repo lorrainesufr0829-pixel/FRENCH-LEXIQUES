@@ -123,7 +123,7 @@ struct Index {
   private startCollection(collectionId: string, title: string): void {
     this.selectedCollectionId = collectionId;
     this.selectedCollectionTitle = title;
-    this.autoStartStudy = true;
+    this.autoStartStudy = false;
     this.selectedTab = 2;
   }
 

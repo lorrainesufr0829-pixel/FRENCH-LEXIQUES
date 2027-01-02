@@ -7,6 +7,7 @@ export class PreferencesService {
   private static readonly THEME_KEY: string = 'rexique.theme.mode';
   private static readonly GROUP_SIZE_KEY: string = 'rexique.study.group.size';
   private static readonly DAILY_GOAL_KEY: string = 'rexique.study.daily.goal';
+  private static readonly MEMORY_CURVE_KEY: string = 'rexique.memory.curve.events';
   private static readonly DEFAULT_GROUP_SIZE: number = 20;
   private static readonly DEFAULT_DAILY_GOAL: number = 20;
 
@@ -90,6 +91,25 @@ export class PreferencesService {
     }
     const normalized = Math.max(1, Math.min(500, Math.round(goal)));
     await PreferencesService.store.put(PreferencesService.DAILY_GOAL_KEY, normalized);
+    await PreferencesService.store.flush();
+  }
+
+  static async getMemoryCurveEvents(): Promise<string> {
+    if (!PreferencesService.store) {
+      return '{"events":[]}';
+    }
+    const value = await PreferencesService.store.get(
+      PreferencesService.MEMORY_CURVE_KEY,
+      '{"events":[]}'
+    );
+    return typeof value === 'string' ? value : '{"events":[]}';
+  }
+
+  static async setMemoryCurveEvents(raw: string): Promise<void> {
+    if (!PreferencesService.store) {
+      return;
+    }
+    await PreferencesService.store.put(PreferencesService.MEMORY_CURVE_KEY, raw);
     await PreferencesService.store.flush();
   }
 }

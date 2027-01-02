@@ -1,6 +1,7 @@
 import { http } from '@kit.NetworkKit';
 import { AuthService } from './AuthService';
 import { DateUtils } from '../utils/DateUtils';
+import { MemoryCurveService } from './MemoryCurveService';
 import { Vocabulary, StudyProgress } from '../models/Vocabulary';
 
 export interface ReviewState {
@@ -103,6 +104,7 @@ interface ReviewMetricsRow {
   ease_factor: number;
   repetitions: number;
   lapses: number;
+  last_reviewed_at?: string | null;
 }
 interface WordStatusRow {
   id: string;
@@ -558,7 +560,7 @@ export class SupabaseDataService {
     if (!['again', 'hard', 'good', 'easy'].includes(rating)) throw new Error('无效的复习评价。');
     const session = await AuthService.getValidSession();
     const previousRows = await SupabaseDataService.request<ReviewMetricsRow[]>(
-      'exam_collection_review_state?select=interval_days,ease_factor,repetitions,lapses&user_id=eq.' +
+      'exam_collection_review_state?select=interval_days,ease_factor,repetitions,lapses,last_reviewed_at&user_id=eq.' +
       encodeURIComponent(session.user.id) + '&collection_id=eq.' + encodeURIComponent(collectionId) +
       '&collection_word_id=eq.' + encodeURIComponent(wordId) + '&limit=1'
     );
@@ -582,6 +584,13 @@ export class SupabaseDataService {
       repetitions += 1;
     }
     const now = new Date();
+    const previousReviewedAt = previous?.last_reviewed_at ? new Date(previous.last_reviewed_at).getTime() : 0;
+    const elapsedDays = previousReviewedAt > 0 ? (now.getTime() - previousReviewedAt) / 86400000 : 0;
+    if (rating !== 'again') {
+      const multiplier = await MemoryCurveService.getIntervalMultiplier();
+      const minimumInterval = rating === 'easy' ? 2 : 1;
+      intervalDays = Math.max(minimumInterval, Math.round(intervalDays * multiplier));
+    }
     await SupabaseDataService.request<null>(
       'exam_collection_review_state?on_conflict=user_id%2Ccollection_word_id',
       http.RequestMethod.POST,
@@ -594,6 +603,7 @@ export class SupabaseDataService {
       },
       'resolution=merge-duplicates,return=minimal'
     );
+    await MemoryCurveService.recordReview(elapsedDays, rating);
   }
 
   static async getReviewStates(): Promise<Record<string, ReviewState>> {
@@ -611,7 +621,7 @@ export class SupabaseDataService {
     if (!['again', 'hard', 'good', 'easy'].includes(rating)) throw new Error('无效的复习评价。');
     const session = await AuthService.getValidSession();
     const previousRows = await SupabaseDataService.request<ReviewMetricsRow[]>(
-      'vocabulary_review_state?select=interval_days,ease_factor,repetitions,lapses&user_id=eq.' +
+      'vocabulary_review_state?select=interval_days,ease_factor,repetitions,lapses,last_reviewed_at&user_id=eq.' +
       encodeURIComponent(session.user.id) + '&vocabulary_id=eq.' + encodeURIComponent(vocabularyId) + '&limit=1'
     );
     const previous = previousRows && previousRows.length > 0 ? previousRows[0] : undefined;
@@ -634,6 +644,13 @@ export class SupabaseDataService {
       repetitions += 1;
     }
     const now = new Date();
+    const previousReviewedAt = previous?.last_reviewed_at ? new Date(previous.last_reviewed_at).getTime() : 0;
+    const elapsedDays = previousReviewedAt > 0 ? (now.getTime() - previousReviewedAt) / 86400000 : 0;
+    if (rating !== 'again') {
+      const multiplier = await MemoryCurveService.getIntervalMultiplier();
+      const minimumInterval = rating === 'easy' ? 2 : 1;
+      intervalDays = Math.max(minimumInterval, Math.round(intervalDays * multiplier));
+    }
     await SupabaseDataService.request<null>(
       'vocabulary_review_state?on_conflict=user_id%2Cvocabulary_id',
       http.RequestMethod.POST,
@@ -646,6 +663,7 @@ export class SupabaseDataService {
       },
       'resolution=merge-duplicates,return=minimal'
     );
+    await MemoryCurveService.recordReview(elapsedDays, rating);
   }
 
   static async recordStudyReview(vocabularyId: string, rating: string): Promise<StudyProgress> {
